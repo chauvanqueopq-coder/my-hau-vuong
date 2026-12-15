@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "vip": 0,
+    "goldReq": 0,
+    "staminaBuys": 1,
+    "horseTrains": 3,
+    "desc": ""
+  },
+  {
+    "id": 2,
+    "vip": 1,
+    "goldReq": 100,
+    "staminaBuys": 2,
+    "horseTrains": 3,
+    "desc": "Đạt Lv14 miễn phí|Huấn luyện Thú bằng Nguyên Bảo|Liên đấu phụ bản 5 lần|Nhận Phục Hổ La Hán (Ất)|Mỗi ngày mua 2 lần Thể Lực, làm mới Thú 2 lần."
+  },
+  {
+    "id": 3,
+    "vip": 2,
+    "goldReq": 500,
+    "staminaBuys": 3,
+    "horseTrains": 3,
+    "desc": "Đạt Lv23 miễn phí|Mua thêm số lần vào phụ bản|Kết thúc nhanh trận đấu|Nhận Hàng Long La Hán (Ất)|Mỗi ngày mua 3 lần Thể Lực, làm mới Thú 2 lần."
+  },
+  {
+    "id": 4,
+    "vip": 3,
+    "goldReq": 1000,
+    "staminaBuys": 5,
+    "horseTrains": 4,
+    "desc": "Nạp tích lũy 1000 KNB|x2 Exp phụ bản 20 lần mỗi ngày|Nhận Sa Ngộ Tĩnh (Ất)|Nhận Thú Tiên Hạc 3 thiên phú|Mỗi ngày mua 5 lần Thể Lực, làm mới Thú 5 lần."
+  },
+  {
+    "id": 5,
+    "vip": 4,
+    "goldReq": 2000,
+    "staminaBuys": 7,
+    "horseTrains": 5,
+    "desc": "Nạp tích lũy 2000 KNB|Liên đấu phụ bản 10 lần|x2 Exp phụ bản 30 lần mỗi ngày|Nhận Hằng Nga (Giáp)|Mỗi ngày mua 7 lần Thể Lực, làm mới Thú 10 lần."
+  },
+  {
+    "id": 6,
+    "vip": 5,
+    "goldReq": 5000,
+    "staminaBuys": 9,
+    "horseTrains": 6,
+    "desc": "Nạp tích lũy 5000 KNB|Mở liên tiếp Bảo Rương 10 lần|x2 Exp phụ bản 40 lần mỗi ngày|Nhận Hậu Nghệ (Giáp)|Mỗi ngày mua Thể Lực 9 lần, làm mới Thú 20 lần."
+  },
+  {
+    "id": 7,
+    "vip": 6,
+    "goldReq": 10000,
+    "staminaBuys": 12,
+    "horseTrains": 7,
+    "desc": "Nạp tích lũy 10000 KNB|Số lần mua Lục Đạo Luân Hồi|x2 Exp phụ bản 60 lần mỗi ngày|Quà nhận Thanh Loan (Giáp)|Mỗi ngày mua Thể Lực 12 lần, làm mới Thú 30 lần."
+  },
+  {
+    "id": 8,
+    "vip": 7,
+    "goldReq": 20000,
+    "staminaBuys": 15,
+    "horseTrains": 8,
+    "desc": "Nạp tích lũy 20000 KNB|Cưỡng chế hợp thành Tiên Hữu|x2 Exp phụ bản 80 lần mỗi ngày|Quà nhận Hỏa Phượng và 1 Tiên Hữu (Thần)|Mỗi ngày mua Thể Lực 15 lần, làm mới Thú 40 lần."
+  },
+  {
+    "id": 9,
+    "vip": 8,
+    "goldReq": 40000,
+    "staminaBuys": 18,
+    "horseTrains": 9,
+    "desc": "Nạp tích lũy 40000 KNB|x2 Exp phụ bản 120 lần mỗi ngày|Quà nhận Thú Tị Thủy Kim Tình Thú (Giáp)|Huấn luyện Thú 9 lần mỗi ngày|Mỗi ngày mua Thể Lực18 lần, làm mới Thú 60 lần."
+  },
+  {
+    "id": 10,
+    "vip": 9,
+    "goldReq": 70000,
+    "staminaBuys": 21,
+    "horseTrains": 10,
+    "desc": "Nạp tích lũy 70000 KNB|x2 Exp phụ bản 160 lần mỗi ngày|Quà nhận Độc Giác Ô Yên Thú (Giáp)|Huấn luyện Thú 10 lần mỗi ngày|Mỗi ngày mua Thể Lực 21 lần, làm mới Thú 80 lần."
+  },
+  {
+    "id": 11,
+    "vip": 10,
+    "goldReq": 100000,
+    "staminaBuys": 24,
+    "horseTrains": 12,
+    "desc": "Nạp tích lũy 100000 KNB|x2 Exp phụ bản 200 lần mỗi ngày|Quà nhận Tử Khí Thanh Ngưu 4 thiên phú (Giáp)|Huấn luyện Thú 12 lần mỗi ngày|Mỗi ngày mua Thể Lực 24 lần, làm mới Thú 100 lần."
+  },
+  {
+    "id": 12,
+    "vip": 11,
+    "goldReq": 150000,
+    "staminaBuys": 30,
+    "horseTrains": 14,
+    "desc": "Nạp tích lũy 150000 KNB|x2 Exp phụ bản 240 lần mỗi ngày|Quà nhận Ngũ Sắc Thần Ngưu 4 thiên phú (Giáp)|Huấn luyện Thú 14 lần mỗi ngày|Mỗi ngày mua Thể Lực 30 lần, làm mới Thú 150 lần."
+  },
+  {
+    "id": 13,
+    "vip": 12,
+    "goldReq": 200000,
+    "staminaBuys": 35,
+    "horseTrains": 16,
+    "desc": "Nạp tích lũy 200000 KNB|x2 Exp phụ bản 280 lần mỗi ngày|Quà nhận Bàn Cổ Chiến Y (Thần)|Huấn luyện Thú 16 lần mỗi ngày|Mỗi ngày mua Thể Lực 35 lần, làm mới Thú 200 lần."
+  },
+  {
+    "id": 14,
+    "vip": 13,
+    "goldReq": 300000,
+    "staminaBuys": 40,
+    "horseTrains": 20,
+    "desc": "Nạp tích lũy 300000 KNB|x2 Exp phụ bản 320 lần mỗi ngày|Quà nhận Khai Thiên Thần Phủ (Thần)|Huấn luyện Thú 20 lần mỗi ngày|Mỗi ngày mua Thể Lực 40 lần, làm mới Thú 300 lần."
+  }
+]

@@ -1,0 +1,444 @@
+import React from 'react';
+import {
+  MAGIC_MAP,
+  QUALITY_META,
+  getHeroAvatar,
+  getHeroFullBody,
+  getMagicIcon,
+  hasFullBodyArt,
+  spriteUrl,
+} from '../data/gameDb';
+import type { HeroDef } from '../types/game';
+
+interface HeroScrollCardProps {
+  hero: HeroDef;
+  displayName?: string;
+  level?: number;
+  evolve?: number;
+  goldTier?: number;
+  size?: 'lg' | 'md' | 'sm';
+  hintText?: string;
+  onClick?: () => void;
+  className?: string;
+}
+
+const QUALITY_PALETTE: Record<
+  number,
+  {
+    bgGradient: string;
+    halo: string;
+    sealBg: string;
+    ringSprite: string;
+    nameColor: string;
+    inkBg: string;
+  }
+> = {
+  0: {
+    bgGradient: 'linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 55%, #94a3b8 100%)',
+    halo: 'rgba(148, 163, 184, 0.45)',
+    sealBg: '#475569',
+    ringSprite: 'ic_051.png',
+    nameColor: '#1e293b',
+    inkBg: 'bg_tujian_01.png',
+  },
+  1: {
+    bgGradient: 'linear-gradient(180deg, #ecfdf5 0%, #bbf7d0 55%, #6ee7b7 100%)',
+    halo: 'rgba(34, 197, 94, 0.48)',
+    sealBg: '#15803d',
+    ringSprite: 'ic_053.png',
+    nameColor: '#14532d',
+    inkBg: 'bg_longgong_03.png',
+  },
+  2: {
+    bgGradient: 'linear-gradient(180deg, #f0f9ff 0%, #bae6fd 55%, #7dd3fc 100%)',
+    halo: 'rgba(14, 165, 233, 0.52)',
+    sealBg: '#0369a1',
+    ringSprite: 'ic_054.png',
+    nameColor: '#0c4a6e',
+    inkBg: 'bg_longgong_03.png',
+  },
+  3: {
+    bgGradient: 'linear-gradient(180deg, #faf5ff 0%, #e9d5ff 52%, #c084fc 100%)',
+    halo: 'rgba(168, 85, 247, 0.55)',
+    sealBg: '#7e22ce',
+    ringSprite: 'ic_052.png',
+    nameColor: '#581c87',
+    inkBg: 'bg_baishenxian_02.png',
+  },
+  4: {
+    bgGradient: 'linear-gradient(180deg, #fff7ed 0%, #fed7aa 52%, #fb923c 100%)',
+    halo: 'rgba(249, 115, 22, 0.6)',
+    sealBg: '#c2410c',
+    ringSprite: 'ic_050.png',
+    nameColor: '#7c2d12',
+    inkBg: 'bg_baishenxian_02.png',
+  },
+  5: {
+    bgGradient: 'linear-gradient(180deg, #fefce8 0%, #fef08a 50%, #eab308 100%)',
+    halo: 'rgba(250, 204, 21, 0.72)',
+    sealBg: '#b91c1c',
+    ringSprite: 'ic_049.png',
+    nameColor: '#713f12',
+    inkBg: 'bg_shenmiao_22.png',
+  },
+  6: {
+    bgGradient: 'linear-gradient(180deg, #fefce8 0%, #fde047 50%, #d97706 100%)',
+    halo: 'rgba(245, 158, 11, 0.72)',
+    sealBg: '#b91c1c',
+    ringSprite: 'ic_049.png',
+    nameColor: '#78350f',
+    inkBg: 'bg_shenmiao_22.png',
+  },
+};
+
+export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
+  hero,
+  displayName,
+  level,
+  evolve,
+  goldTier = 0,
+  size = 'lg',
+  hintText,
+  onClick,
+  className = '',
+}) => {
+  const qMeta = QUALITY_META[hero.quality] || QUALITY_META[2];
+  const pal = QUALITY_PALETTE[hero.quality] || QUALITY_PALETTE[2];
+  const innateMagic = MAGIC_MAP.get(hero.magicId);
+  const name = displayName || hero.name;
+  const isGold = goldTier >= 1;
+
+  const goldBorder = isGold ? '3px solid #fde047' : `2.5px solid ${qMeta.border}`;
+  const goldGlow = isGold
+    ? '0 0 28px rgba(250,204,21,0.95), 0 0 12px rgba(245,158,11,0.9), inset 0 0 14px rgba(254,240,138,0.65), 0 10px 22px rgba(0,0,0,0.75)'
+    : `0 0 22px ${qMeta.glow}, inset 0 0 0 1.5px rgba(254,240,138,0.35), 0 10px 22px rgba(0,0,0,0.72)`;
+
+  const goldBadge = isGold ? (
+    <span
+      style={{
+        position: 'absolute',
+        top: 5,
+        right: 5,
+        zIndex: 8,
+        background: 'linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #b45309 100%)',
+        border: '1px solid #fffbeb',
+        color: '#451a03',
+        fontSize: size === 'lg' ? 9.5 : 8.5,
+        fontWeight: 900,
+        padding: '1px 5px',
+        borderRadius: 4,
+        boxShadow: '0 0 10px rgba(250,204,21,0.95), 0 2px 4px rgba(0,0,0,0.7)',
+      }}
+    >
+      ★ HK Cấp {goldTier}
+    </span>
+  ) : null;
+
+  const dims =
+    size === 'lg'
+      ? { w: 162, h: 222, ring: 108, av: 90, titleSize: 13.5, pad: '8px 7px 7px' }
+      : size === 'md'
+      ? { w: 114, h: 156, ring: 76, av: 64, titleSize: 11.5, pad: '6px 5px 5px' }
+      : { w: 128, h: 172, ring: 84, av: 70, titleSize: 11.5, pad: '6px 5px 6px' };
+
+  if (hasFullBodyArt(hero.code)) {
+    return (
+      <div
+        onClick={onClick}
+        className={`${className} ${isGold ? 'gold-card-frame' : ''}`}
+        style={{
+          width: dims.w,
+          height: dims.h,
+          borderRadius: 11,
+          border: goldBorder,
+          background: isGold
+            ? 'radial-gradient(circle at 50% 35%, rgba(254,240,138,0.52), rgba(180,83,9,0.88))'
+            : 'radial-gradient(circle at 50% 38%, rgba(254,240,138,0.22), rgba(10,24,22,0.9))',
+          boxShadow: goldGlow,
+          overflow: 'hidden',
+          position: 'relative',
+          cursor: onClick ? 'pointer' : 'default',
+          flexShrink: 0,
+        }}
+      >
+        <img
+          src={getHeroFullBody(hero.code)}
+          alt={name}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+
+        {isGold && <div className="gold-shimmer-overlay" />}
+
+        {/* Top-left traditional cinnabar quality stamp */}
+        <span
+          style={{
+            position: 'absolute',
+            top: 5,
+            left: 5,
+            zIndex: 8,
+            background: pal.sealBg,
+            border: '1px solid #fef08a',
+            color: '#fffbeb',
+            fontSize: size === 'lg' ? 10 : 9,
+            fontWeight: 900,
+            padding: '1px 5px',
+            borderRadius: 4,
+            boxShadow: '0 2px 4px rgba(0,0,0,0.65)',
+          }}
+        >
+          {qMeta.label}
+        </span>
+
+        {goldBadge}
+
+        {/* Bottom gradient caption */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            background: 'linear-gradient(180deg, transparent 0%, rgba(12,6,2,0.92) 70%)',
+            padding: '14px 6px 5px',
+            textAlign: 'center',
+          }}
+        >
+          <div
+            style={{
+              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+              fontWeight: 900,
+              fontSize: dims.titleSize - 0.5,
+              color: '#fef08a',
+              textShadow: '0 1px 3px #000',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {name}
+            {evolve && evolve > 0 ? ` +${evolve}` : ''}
+          </div>
+          {hintText && (
+            <div style={{ fontSize: 9.5, fontWeight: 700, color: '#e5d0b1', marginTop: 1 }}>
+              {hintText}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Ornate Ink-Wash Xianxia Scroll Card for the 140+ heroes using original 93x93 APK face
+  return (
+    <div
+      onClick={onClick}
+      className={`${className} ${isGold ? 'gold-card-frame' : ''}`}
+      style={{
+        width: dims.w,
+        height: dims.h,
+        borderRadius: 11,
+        border: goldBorder,
+        background: isGold
+          ? 'linear-gradient(180deg, #fffbeb 0%, #fde047 48%, #d97706 100%)'
+          : pal.bgGradient,
+        boxShadow: isGold
+          ? goldGlow
+          : `0 0 22px ${qMeta.glow}, inset 0 0 0 2px rgba(120,53,15,0.42), 0 10px 22px rgba(0,0,0,0.68)`,
+        padding: dims.pad,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        position: 'relative',
+        overflow: 'hidden',
+        cursor: onClick ? 'pointer' : 'default',
+        flexShrink: 0,
+      }}
+    >
+      {isGold && <div className="gold-shimmer-overlay" />}
+      {goldBadge}
+      {/* Subtle Ink-Wash Landscape Layer from APK */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: `url(${spriteUrl(pal.inkBg)})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          opacity: 0.22,
+          mixBlendMode: 'multiply',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Celestial Halo Rays Behind Portrait */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '46%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: dims.w * 1.1,
+          height: dims.w * 1.1,
+          borderRadius: '50%',
+          background: `radial-gradient(circle, ${pal.halo} 0%, rgba(255,255,255,0.2) 45%, transparent 72%)`,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Auspicious Corner Ornaments */}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 4,
+          border: '1px solid rgba(120, 53, 15, 0.35)',
+          borderRadius: 7,
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Top Row: Cinnabar Quality Chop + Calligraphy Name */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          padding: '0 2px',
+        }}
+      >
+        <span
+          style={{
+            background: pal.sealBg,
+            border: '1px solid #fef08a',
+            color: '#fffbeb',
+            fontSize: size === 'lg' ? 9.5 : 8.5,
+            fontWeight: 900,
+            padding: '1px 4px',
+            borderRadius: 3,
+            flexShrink: 0,
+            lineHeight: '13px',
+          }}
+        >
+          {qMeta.label}
+        </span>
+        <span
+          style={{
+            fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+            fontWeight: 900,
+            fontSize: dims.titleSize,
+            color: pal.nameColor,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            flex: 1,
+            textShadow: '0 1px 0 rgba(255,255,255,0.75)',
+          }}
+        >
+          {name}
+        </span>
+      </div>
+
+      {/* Center Medallion: Original 93x93 Portrait inside APK Quality Ring */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: dims.ring,
+          height: dims.ring,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <img
+          src={getHeroAvatar(hero.code)}
+          alt={name}
+          style={{
+            width: dims.av,
+            height: dims.av,
+            borderRadius: '50%',
+            objectFit: 'cover',
+            boxShadow: '0 4px 10px rgba(0,0,0,0.45)',
+          }}
+        />
+        <img
+          src={spriteUrl(pal.ringSprite)}
+          alt="Khung phẩm chất"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            pointerEvents: 'none',
+          }}
+        />
+        {level !== undefined && (
+          <span
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              background: '#7c2d12',
+              border: '1px solid #fde047',
+              color: '#fef08a',
+              fontSize: 9,
+              fontWeight: 900,
+              padding: '0 6px',
+              borderRadius: 999,
+            }}
+          >
+            Lv.{level}
+            {evolve && evolve > 0 ? ` +${evolve}` : ''}
+          </span>
+        )}
+      </div>
+
+      {/* Bottom Innate Magic Treasure Badge + Hint */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          background: 'linear-gradient(90deg, rgba(69,26,3,0.9), rgba(124,45,18,0.88), rgba(69,26,3,0.9))',
+          border: '1px solid rgba(250,204,21,0.55)',
+          borderRadius: 6,
+          padding: size === 'lg' ? '3px 5px' : '2px 4px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+        }}
+      >
+        <img
+          src={getMagicIcon(innateMagic?.code || 'magic001')}
+          alt={innateMagic?.name || 'Pháp Bảo'}
+          style={{
+            width: size === 'lg' ? 20 : 16,
+            height: size === 'lg' ? 20 : 16,
+            objectFit: 'contain',
+            flexShrink: 0,
+          }}
+        />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              fontSize: size === 'lg' ? 9.5 : 8.5,
+              fontWeight: 800,
+              color: '#fef08a',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {innateMagic?.name || 'Cửu Thiên Thần Công'}
+          </div>
+          {hintText && size === 'lg' && (
+            <div style={{ fontSize: 8.5, color: '#fed7aa', fontWeight: 700 }}>{hintText}</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

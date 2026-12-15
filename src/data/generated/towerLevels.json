@@ -1,0 +1,702 @@
+[
+  {
+    "id": 1,
+    "level": 0,
+    "templeReq": 1,
+    "coinCost": 10000,
+    "meritProduce": 0
+  },
+  {
+    "id": 2,
+    "level": 1,
+    "templeReq": 1,
+    "coinCost": 10000,
+    "meritProduce": 100
+  },
+  {
+    "id": 3,
+    "level": 2,
+    "templeReq": 1,
+    "coinCost": 10000,
+    "meritProduce": 200
+  },
+  {
+    "id": 4,
+    "level": 3,
+    "templeReq": 2,
+    "coinCost": 30000,
+    "meritProduce": 300
+  },
+  {
+    "id": 5,
+    "level": 4,
+    "templeReq": 2,
+    "coinCost": 30000,
+    "meritProduce": 400
+  },
+  {
+    "id": 6,
+    "level": 5,
+    "templeReq": 2,
+    "coinCost": 30000,
+    "meritProduce": 500
+  },
+  {
+    "id": 7,
+    "level": 6,
+    "templeReq": 3,
+    "coinCost": 60000,
+    "meritProduce": 600
+  },
+  {
+    "id": 8,
+    "level": 7,
+    "templeReq": 3,
+    "coinCost": 60000,
+    "meritProduce": 700
+  },
+  {
+    "id": 9,
+    "level": 8,
+    "templeReq": 3,
+    "coinCost": 60000,
+    "meritProduce": 800
+  },
+  {
+    "id": 10,
+    "level": 9,
+    "templeReq": 4,
+    "coinCost": 100000,
+    "meritProduce": 900
+  },
+  {
+    "id": 11,
+    "level": 10,
+    "templeReq": 4,
+    "coinCost": 100000,
+    "meritProduce": 1000
+  },
+  {
+    "id": 12,
+    "level": 11,
+    "templeReq": 4,
+    "coinCost": 100000,
+    "meritProduce": 1100
+  },
+  {
+    "id": 13,
+    "level": 12,
+    "templeReq": 5,
+    "coinCost": 200000,
+    "meritProduce": 1200
+  },
+  {
+    "id": 14,
+    "level": 13,
+    "templeReq": 5,
+    "coinCost": 200000,
+    "meritProduce": 1300
+  },
+  {
+    "id": 15,
+    "level": 14,
+    "templeReq": 5,
+    "coinCost": 200000,
+    "meritProduce": 1400
+  },
+  {
+    "id": 16,
+    "level": 15,
+    "templeReq": 6,
+    "coinCost": 300000,
+    "meritProduce": 1500
+  },
+  {
+    "id": 17,
+    "level": 16,
+    "templeReq": 6,
+    "coinCost": 300000,
+    "meritProduce": 1600
+  },
+  {
+    "id": 18,
+    "level": 17,
+    "templeReq": 6,
+    "coinCost": 300000,
+    "meritProduce": 1700
+  },
+  {
+    "id": 19,
+    "level": 18,
+    "templeReq": 7,
+    "coinCost": 400000,
+    "meritProduce": 1800
+  },
+  {
+    "id": 20,
+    "level": 19,
+    "templeReq": 7,
+    "coinCost": 400000,
+    "meritProduce": 1900
+  },
+  {
+    "id": 21,
+    "level": 20,
+    "templeReq": 7,
+    "coinCost": 400000,
+    "meritProduce": 2000
+  },
+  {
+    "id": 22,
+    "level": 21,
+    "templeReq": 8,
+    "coinCost": 500000,
+    "meritProduce": 2100
+  },
+  {
+    "id": 23,
+    "level": 22,
+    "templeReq": 8,
+    "coinCost": 500000,
+    "meritProduce": 2200
+  },
+  {
+    "id": 24,
+    "level": 23,
+    "templeReq": 8,
+    "coinCost": 500000,
+    "meritProduce": 2300
+  },
+  {
+    "id": 25,
+    "level": 24,
+    "templeReq": 9,
+    "coinCost": 600000,
+    "meritProduce": 2400
+  },
+  {
+    "id": 26,
+    "level": 25,
+    "templeReq": 9,
+    "coinCost": 600000,
+    "meritProduce": 2500
+  },
+  {
+    "id": 27,
+    "level": 26,
+    "templeReq": 9,
+    "coinCost": 600000,
+    "meritProduce": 2600
+  },
+  {
+    "id": 28,
+    "level": 27,
+    "templeReq": 10,
+    "coinCost": 700000,
+    "meritProduce": 2700
+  },
+  {
+    "id": 29,
+    "level": 28,
+    "templeReq": 10,
+    "coinCost": 700000,
+    "meritProduce": 2800
+  },
+  {
+    "id": 30,
+    "level": 29,
+    "templeReq": 10,
+    "coinCost": 700000,
+    "meritProduce": 2900
+  },
+  {
+    "id": 31,
+    "level": 30,
+    "templeReq": 11,
+    "coinCost": 800000,
+    "meritProduce": 3000
+  },
+  {
+    "id": 32,
+    "level": 31,
+    "templeReq": 11,
+    "coinCost": 800000,
+    "meritProduce": 3100
+  },
+  {
+    "id": 33,
+    "level": 32,
+    "templeReq": 11,
+    "coinCost": 800000,
+    "meritProduce": 3200
+  },
+  {
+    "id": 34,
+    "level": 33,
+    "templeReq": 12,
+    "coinCost": 900000,
+    "meritProduce": 3300
+  },
+  {
+    "id": 35,
+    "level": 34,
+    "templeReq": 12,
+    "coinCost": 900000,
+    "meritProduce": 3400
+  },
+  {
+    "id": 36,
+    "level": 35,
+    "templeReq": 12,
+    "coinCost": 900000,
+    "meritProduce": 3500
+  },
+  {
+    "id": 37,
+    "level": 36,
+    "templeReq": 13,
+    "coinCost": 1000000,
+    "meritProduce": 3600
+  },
+  {
+    "id": 38,
+    "level": 37,
+    "templeReq": 13,
+    "coinCost": 1000000,
+    "meritProduce": 3700
+  },
+  {
+    "id": 39,
+    "level": 38,
+    "templeReq": 13,
+    "coinCost": 1000000,
+    "meritProduce": 3800
+  },
+  {
+    "id": 40,
+    "level": 39,
+    "templeReq": 14,
+    "coinCost": 1000000,
+    "meritProduce": 3900
+  },
+  {
+    "id": 41,
+    "level": 40,
+    "templeReq": 14,
+    "coinCost": 1000000,
+    "meritProduce": 4000
+  },
+  {
+    "id": 42,
+    "level": 41,
+    "templeReq": 14,
+    "coinCost": 1000000,
+    "meritProduce": 4100
+  },
+  {
+    "id": 43,
+    "level": 42,
+    "templeReq": 15,
+    "coinCost": 1000000,
+    "meritProduce": 4200
+  },
+  {
+    "id": 44,
+    "level": 43,
+    "templeReq": 15,
+    "coinCost": 1000000,
+    "meritProduce": 4300
+  },
+  {
+    "id": 45,
+    "level": 44,
+    "templeReq": 15,
+    "coinCost": 1000000,
+    "meritProduce": 4400
+  },
+  {
+    "id": 46,
+    "level": 45,
+    "templeReq": 16,
+    "coinCost": 1000000,
+    "meritProduce": 4500
+  },
+  {
+    "id": 47,
+    "level": 46,
+    "templeReq": 16,
+    "coinCost": 1000000,
+    "meritProduce": 4600
+  },
+  {
+    "id": 48,
+    "level": 47,
+    "templeReq": 16,
+    "coinCost": 1000000,
+    "meritProduce": 4700
+  },
+  {
+    "id": 49,
+    "level": 48,
+    "templeReq": 17,
+    "coinCost": 1000000,
+    "meritProduce": 4800
+  },
+  {
+    "id": 50,
+    "level": 49,
+    "templeReq": 17,
+    "coinCost": 1000000,
+    "meritProduce": 4900
+  },
+  {
+    "id": 51,
+    "level": 50,
+    "templeReq": 17,
+    "coinCost": 1000000,
+    "meritProduce": 5000
+  },
+  {
+    "id": 52,
+    "level": 51,
+    "templeReq": 18,
+    "coinCost": 1000000,
+    "meritProduce": 5100
+  },
+  {
+    "id": 53,
+    "level": 52,
+    "templeReq": 18,
+    "coinCost": 1000000,
+    "meritProduce": 5200
+  },
+  {
+    "id": 54,
+    "level": 53,
+    "templeReq": 18,
+    "coinCost": 1000000,
+    "meritProduce": 5300
+  },
+  {
+    "id": 55,
+    "level": 54,
+    "templeReq": 19,
+    "coinCost": 1000000,
+    "meritProduce": 5400
+  },
+  {
+    "id": 56,
+    "level": 55,
+    "templeReq": 19,
+    "coinCost": 1000000,
+    "meritProduce": 5500
+  },
+  {
+    "id": 57,
+    "level": 56,
+    "templeReq": 19,
+    "coinCost": 1000000,
+    "meritProduce": 5600
+  },
+  {
+    "id": 58,
+    "level": 57,
+    "templeReq": 20,
+    "coinCost": 1000000,
+    "meritProduce": 5700
+  },
+  {
+    "id": 59,
+    "level": 58,
+    "templeReq": 20,
+    "coinCost": 1000000,
+    "meritProduce": 5800
+  },
+  {
+    "id": 60,
+    "level": 59,
+    "templeReq": 20,
+    "coinCost": 1000000,
+    "meritProduce": 5900
+  },
+  {
+    "id": 61,
+    "level": 60,
+    "templeReq": 21,
+    "coinCost": 1000000,
+    "meritProduce": 6000
+  },
+  {
+    "id": 62,
+    "level": 61,
+    "templeReq": 21,
+    "coinCost": 1000000,
+    "meritProduce": 6100
+  },
+  {
+    "id": 63,
+    "level": 62,
+    "templeReq": 21,
+    "coinCost": 1000000,
+    "meritProduce": 6200
+  },
+  {
+    "id": 64,
+    "level": 63,
+    "templeReq": 22,
+    "coinCost": 1000000,
+    "meritProduce": 6300
+  },
+  {
+    "id": 65,
+    "level": 64,
+    "templeReq": 22,
+    "coinCost": 1000000,
+    "meritProduce": 6400
+  },
+  {
+    "id": 66,
+    "level": 65,
+    "templeReq": 22,
+    "coinCost": 1000000,
+    "meritProduce": 6500
+  },
+  {
+    "id": 67,
+    "level": 66,
+    "templeReq": 23,
+    "coinCost": 1000000,
+    "meritProduce": 6600
+  },
+  {
+    "id": 68,
+    "level": 67,
+    "templeReq": 23,
+    "coinCost": 1000000,
+    "meritProduce": 6700
+  },
+  {
+    "id": 69,
+    "level": 68,
+    "templeReq": 23,
+    "coinCost": 1000000,
+    "meritProduce": 6800
+  },
+  {
+    "id": 70,
+    "level": 69,
+    "templeReq": 24,
+    "coinCost": 1000000,
+    "meritProduce": 6900
+  },
+  {
+    "id": 71,
+    "level": 70,
+    "templeReq": 24,
+    "coinCost": 1000000,
+    "meritProduce": 7000
+  },
+  {
+    "id": 72,
+    "level": 71,
+    "templeReq": 24,
+    "coinCost": 1000000,
+    "meritProduce": 7100
+  },
+  {
+    "id": 73,
+    "level": 72,
+    "templeReq": 25,
+    "coinCost": 1000000,
+    "meritProduce": 7200
+  },
+  {
+    "id": 74,
+    "level": 73,
+    "templeReq": 25,
+    "coinCost": 1000000,
+    "meritProduce": 7300
+  },
+  {
+    "id": 75,
+    "level": 74,
+    "templeReq": 25,
+    "coinCost": 1000000,
+    "meritProduce": 7400
+  },
+  {
+    "id": 76,
+    "level": 75,
+    "templeReq": 26,
+    "coinCost": 1000000,
+    "meritProduce": 7500
+  },
+  {
+    "id": 77,
+    "level": 76,
+    "templeReq": 26,
+    "coinCost": 1000000,
+    "meritProduce": 7600
+  },
+  {
+    "id": 78,
+    "level": 77,
+    "templeReq": 26,
+    "coinCost": 1000000,
+    "meritProduce": 7700
+  },
+  {
+    "id": 79,
+    "level": 78,
+    "templeReq": 27,
+    "coinCost": 1000000,
+    "meritProduce": 7800
+  },
+  {
+    "id": 80,
+    "level": 79,
+    "templeReq": 27,
+    "coinCost": 1000000,
+    "meritProduce": 7900
+  },
+  {
+    "id": 81,
+    "level": 80,
+    "templeReq": 27,
+    "coinCost": 1000000,
+    "meritProduce": 8000
+  },
+  {
+    "id": 82,
+    "level": 81,
+    "templeReq": 28,
+    "coinCost": 1000000,
+    "meritProduce": 8100
+  },
+  {
+    "id": 83,
+    "level": 82,
+    "templeReq": 28,
+    "coinCost": 1000000,
+    "meritProduce": 8200
+  },
+  {
+    "id": 84,
+    "level": 83,
+    "templeReq": 28,
+    "coinCost": 1000000,
+    "meritProduce": 8300
+  },
+  {
+    "id": 85,
+    "level": 84,
+    "templeReq": 29,
+    "coinCost": 1000000,
+    "meritProduce": 8400
+  },
+  {
+    "id": 86,
+    "level": 85,
+    "templeReq": 29,
+    "coinCost": 1000000,
+    "meritProduce": 8500
+  },
+  {
+    "id": 87,
+    "level": 86,
+    "templeReq": 29,
+    "coinCost": 1000000,
+    "meritProduce": 8600
+  },
+  {
+    "id": 88,
+    "level": 87,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 8700
+  },
+  {
+    "id": 89,
+    "level": 88,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 8800
+  },
+  {
+    "id": 90,
+    "level": 89,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 8900
+  },
+  {
+    "id": 91,
+    "level": 90,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9000
+  },
+  {
+    "id": 92,
+    "level": 91,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9100
+  },
+  {
+    "id": 93,
+    "level": 92,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9200
+  },
+  {
+    "id": 94,
+    "level": 93,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9300
+  },
+  {
+    "id": 95,
+    "level": 94,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9400
+  },
+  {
+    "id": 96,
+    "level": 95,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9500
+  },
+  {
+    "id": 97,
+    "level": 96,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9600
+  },
+  {
+    "id": 98,
+    "level": 97,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9700
+  },
+  {
+    "id": 99,
+    "level": 98,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9800
+  },
+  {
+    "id": 100,
+    "level": 99,
+    "templeReq": 30,
+    "coinCost": 1000000,
+    "meritProduce": 9900
+  }
+]
