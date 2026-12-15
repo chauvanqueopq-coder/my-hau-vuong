@@ -132,12 +132,16 @@ export const FormationScreen: React.FC = () => {
         title={label}
         style={{
           position: 'relative',
-          width: 62,
-          height: 62,
-          borderRadius: 6,
-          border: `2.5px solid ${borderCol}`,
-          background: 'linear-gradient(180deg, rgba(16,32,28,0.88), rgba(8,16,14,0.94))',
-          boxShadow: 'inset 0 0 8px rgba(0,0,0,0.85), 0 3px 6px rgba(0,0,0,0.55)',
+          width: 64,
+          height: 64,
+          borderRadius: 8,
+          border: `3px solid ${hasEquipped ? '#9333ea' : borderCol}`,
+          background: hasEquipped
+            ? 'radial-gradient(circle at 50% 45%, rgba(126,34,206,0.45) 0%, rgba(30,10,46,0.92) 78%, rgba(16,6,26,0.98) 100%)'
+            : 'radial-gradient(circle at 50% 45%, rgba(69,36,18,0.65) 0%, rgba(28,14,8,0.88) 100%)',
+          boxShadow: hasEquipped
+            ? 'inset 0 0 0 1.5px rgba(254,240,138,0.55), 0 4px 8px rgba(69,26,3,0.45)'
+            : 'inset 0 0 6px rgba(0,0,0,0.65), 0 2px 5px rgba(69,26,3,0.35)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -327,6 +331,53 @@ export const FormationScreen: React.FC = () => {
         }}
       />
 
+      {/* Classic Carved Vermilion Header Bar: "Trận hình" (Exact Screenshot 6) */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 5,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: 32,
+          background: 'linear-gradient(180deg, #e7a56e 0%, #c87642 52%, #9a4a24 100%)',
+          borderBottom: '2px solid #78350f',
+          boxShadow: 'inset 0 1px 0 rgba(255,244,214,0.65), 0 2px 6px rgba(69,26,3,0.35)',
+        }}
+      >
+        <span
+          style={{
+            fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+            fontWeight: 900,
+            fontSize: 15,
+            color: '#450a0a',
+            textShadow: '0 1px 0 rgba(255,244,214,0.75)',
+            letterSpacing: 0.6,
+          }}
+        >
+          ❖ Trận hình ❖
+        </span>
+        <button
+          onClick={() => navigate('home')}
+          title="Đóng"
+          style={{
+            position: 'absolute',
+            right: 8,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            background: 'none',
+            border: 'none',
+            color: '#7f1d1d',
+            fontWeight: 900,
+            fontSize: 16,
+            cursor: 'pointer',
+            lineHeight: 1,
+          }}
+        >
+          ✕
+        </button>
+      </div>
+
       {/* TOP AVATAR BAR (Warm parchment + golden circular hero rings like Screenshot 6) */}
       <div
         style={{
@@ -432,17 +483,18 @@ export const FormationScreen: React.FC = () => {
             gap: 6,
           }}
         >
-          {/* Ink-Brush Name + Quality + LV + EXP bar (Screenshot 2) */}
+          {/* Authentic Jagged Calligraphy Ink-Brush Name + Quality + LV + EXP bar (Screenshot 6) */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: 6,
-              background: 'linear-gradient(90deg, rgba(28,12,6,0.88), rgba(28,12,6,0.76), rgba(28,12,6,0.88))',
-              borderRadius: 999,
-              padding: '4px 12px',
-              border: '1px solid rgba(251,191,36,0.4)',
+              background:
+                'linear-gradient(90deg, rgba(24,14,8,0.96) 0%, rgba(16,8,4,0.98) 58%, rgba(28,16,8,0.88) 92%, rgba(28,16,8,0.2) 100%)',
+              clipPath:
+                'polygon(0.5% 18%, 7% 4%, 25% 12%, 48% 2%, 74% 10%, 92% 4%, 99.5% 24%, 97% 84%, 83% 96%, 54% 88%, 20% 96%, 2% 82%)',
+              padding: '5px 14px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
@@ -502,19 +554,18 @@ export const FormationScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* 4-Stat Calligraphy Row: Máu / Công / Thủ / Pháp */}
+          {/* 4-Stat Calligraphy Row: Máu / Công / Thủ / Pháp (Direct on Parchment, Screenshot 6) */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(4, 1fr)',
               textAlign: 'center',
-              fontSize: 12.5,
+              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+              fontSize: 13,
               fontWeight: 900,
               color: '#7c2d12',
-              textShadow: STAT_SHADOW,
-              background: 'linear-gradient(90deg, rgba(254,243,199,0.08), rgba(254,243,199,0.58), rgba(254,243,199,0.08))',
-              borderRadius: 8,
-              padding: '3px 4px',
+              textShadow: '0 0 6px #fef08a, 0 1px 0 #fffbeb',
+              padding: '1px 2px',
             }}
           >
             <span>Máu {stats.hp}</span>
@@ -534,18 +585,11 @@ export const FormationScreen: React.FC = () => {
               minHeight: 240,
             }}
           >
-            {/* Left 3 slots: Thiên Thư, Pháp Bảo 1, Tuyệt Kỹ */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center' }}>
+            {/* Left 3 slots: Thiên Thư, Pháp Bảo, Tuyệt Kỹ (Exact Screenshot 6 symmetry) */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
               {renderEquipBox('book', 'Thiên Thư', 'book001_b.png')}
               {renderEquipBox('magic', 'Pháp Bảo', 'magic001_b.png')}
               {renderEquipBox('innate_magic', 'Tuyệt Kỹ', 'magic002_b.png')}
-              <button
-                onClick={() => navigate('tasks')}
-                className="mhv-btn mhv-btn-gold"
-                style={{ padding: '4px 7px', fontSize: 10 }}
-              >
-                Nhiệm Vụ
-              </button>
             </div>
 
             {/* Center Full-Body Hero on Lotus Pedestal + Đổi button */}

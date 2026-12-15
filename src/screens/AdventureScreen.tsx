@@ -5,6 +5,8 @@ import type { BattleUnit } from '../types/game';
 
 type ActTab =
   | 'tournament'
+  | 'checkin30'
+  | 'firstpay'
   | 'lantern'
   | 'wilderness'
   | 'shennong'
@@ -59,8 +61,13 @@ export const AdventureScreen: React.FC = () => {
   const [hongbaoGrabbed, setHongbaoGrabbed] = useState(false);
   const [giftcode, setGiftcode] = useState('');
   const [usedCodes, setUsedCodes] = useState<string[]>([]);
+  const [signedDays, setSignedDays] = useState<number[]>([1]);
+  const [firstPayClaimed, setFirstPayClaimed] = useState(false);
+  const [monthlyClaimed, setMonthlyClaimed] = useState(false);
 
   const tabs: { id: ActTab; label: string; sprite: string }[] = [
+    { id: 'checkin30', label: 'Điểm Danh', sprite: 'item006_b.png' },
+    { id: 'firstpay', label: 'Nạp Đầu', sprite: 'ic_005.png' },
     { id: 'tournament', label: 'Đại Minh Chủ', sprite: 'vn_ic_045.png' },
     { id: 'shennong', label: 'Thần Nông', sprite: 'ic_shennongding_01.png' },
     { id: 'wanshen', label: 'Vạn Thần', sprite: 'vn_ic_040.png' },
@@ -240,6 +247,106 @@ export const AdventureScreen: React.FC = () => {
           })}
         </div>
       </div>
+
+      {/* 0A. ĐIỂM DANH 30 NGÀY (RegistrationCell.ccbi) */}
+      {tab === 'checkin30' && (
+        <div className="mhv-parchment" style={{ padding: 11, display: 'flex', flexDirection: 'column', gap: 9 }}>
+          <div className="mhv-title" style={{ textAlign: 'center', fontSize: 18 }}>
+            ĐIỂM DANH THÁNG (30 NGÀY) • ĐÃ KÝ {signedDays.length}/30
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 5 }}>
+            {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => {
+              const done = signedDays.includes(day);
+              const isBig = day % 5 === 0;
+              return (
+                <button
+                  key={day}
+                  disabled={done}
+                  onClick={() => {
+                    setSignedDays((prev) => [...prev, day]);
+                    claimCheckin();
+                    showToast(`Điểm danh Ngày ${day} thành công! Nhận quà điểm danh.`);
+                  }}
+                  style={{
+                    padding: '6px 2px',
+                    borderRadius: 7,
+                    border: isBig ? '2px solid #b91c1c' : '1.5px solid #b45309',
+                    background: done
+                      ? 'rgba(120,53,15,0.22)'
+                      : isBig
+                      ? 'linear-gradient(180deg, #fef08a 0%, #fde047 100%)'
+                      : '#fffbeb',
+                    color: done ? '#78716c' : '#451a03',
+                    cursor: done ? 'default' : 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 1,
+                  }}
+                >
+                  <span style={{ fontSize: 9.5, fontWeight: 900 }}>Ngày {day}</span>
+                  <span style={{ fontSize: 10, fontWeight: 900, color: done ? '#15803d' : isBig ? '#b91c1c' : '#b45309' }}>
+                    {done ? '✓ Đã ký' : isBig ? 'Rương Vàng' : `+${day * 20} 💎`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 0B. QUÀ NẠP ĐẦU & THẺ THÁNG VIP (RecharShowFirst + VipYueka) */}
+      {tab === 'firstpay' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+          <div className="mhv-parchment" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ fontSize: 19 }}>QUÀ NẠP ĐẦU • TẶNG ĐẠI THÁNH</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left' }}>
+              <img
+                src={getHeroFullBody('friend068')}
+                alt="Đấu Chiến Thắng Phật"
+                style={{ width: 96, height: 112, objectFit: 'contain', flexShrink: 0 }}
+              />
+              <div style={{ fontSize: 11.5, color: '#451a03', lineHeight: 1.5, fontWeight: 700 }}>
+                <div style={{ fontWeight: 900, fontSize: 13.5, color: '#b91c1c' }}>Gói Quà Tân Thủ Nạp Đầu</div>
+                <div>• Thần Tướng <b>Đấu Chiến Thắng Phật</b></div>
+                <div>• Vũ Khí Giáp <b>Kim Cô Bổng (+5)</b></div>
+                <div>• +1.500 Kim Nguyên Bảo • +50.000 Bạc</div>
+              </div>
+            </div>
+            <button
+              disabled={firstPayClaimed}
+              onClick={() => {
+                setFirstPayClaimed(true);
+                claimSevenDay(7);
+                showToast('Đã nhận trọn bộ Quà Nạp Đầu + Đấu Chiến Thắng Phật!');
+              }}
+              className={`mhv-btn ${firstPayClaimed ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
+              style={{ width: '100%', padding: 10, fontSize: 13.5 }}
+            >
+              {firstPayClaimed ? '✓ Đã Nhận Quà Nạp Đầu' : 'Nhận Quà Nạp Đầu Ngay'}
+            </button>
+          </div>
+
+          <div className="mhv-parchment" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ fontSize: 18 }}>THẺ THÁNG TÀI LỘC (VIP YUEKA)</div>
+            <div style={{ fontSize: 12, color: '#5c3310', fontWeight: 700 }}>
+              Nhận ngay <b>+300 Kim Nguyên Bảo</b> & <b>+20.000 Bạc</b> mỗi ngày trong 30 ngày!
+            </div>
+            <button
+              disabled={monthlyClaimed}
+              onClick={() => {
+                setMonthlyClaimed(true);
+                claimCheckin();
+                showToast('Đã lĩnh phúc lợi Thẻ Tháng hôm nay (+300 Vàng • +20k Bạc)!');
+              }}
+              className={`mhv-btn ${monthlyClaimed ? 'mhv-btn-dark' : 'mhv-btn-emerald'}`}
+              style={{ width: '100%', padding: 10, fontSize: 13 }}
+            >
+              {monthlyClaimed ? '✓ Đã Lĩnh Thẻ Tháng Hôm Nay' : 'Lĩnh Phúc Lợi Thẻ Tháng'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* A. THẦN NÔNG ĐỈNH (ShennongDingPanel.ccbi) */}
       {tab === 'shennong' && (
