@@ -3,9 +3,25 @@ import { useGame } from '../context/GameContext';
 import { spriteUrl } from '../data/gameDb';
 
 export const GuildScreen: React.FC = () => {
-  const { state, navigate, donateGuild, buyGuildShop, startBattle } = useGame();
+  const { state, navigate, donateGuild, buyGuildShop, startBattle, grantEventReward } = useGame();
   const [tab, setTab] = useState<'build' | 'war' | 'shop' | 'rank'>('build');
-  const [capturedTemples, setCapturedTemples] = useState<string[]>(['Nam Thiên Môn']);
+  const savedWar = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('mhv_guild_war_v1') || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const [capturedTemples, setCapturedTemples] = useState<string[]>(savedWar.capturedTemples || ['Nam Thiên Môn']);
+  const [taxClaimed, setTaxClaimed] = useState<boolean>(Boolean(savedWar.taxClaimed));
+  const persistWar = (patch: Record<string, unknown>) => {
+    try {
+      const cur = JSON.parse(localStorage.getItem('mhv_guild_war_v1') || '{}');
+      localStorage.setItem('mhv_guild_war_v1', JSON.stringify({ ...cur, ...patch }));
+    } catch {
+      // ignore
+    }
+  };
   const g = state.guild;
   const needExp = g.level * 300;
   const pct = Math.min(100, Math.round((g.exp / needExp) * 100));
@@ -119,8 +135,27 @@ export const GuildScreen: React.FC = () => {
           ];
           return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-              <div style={{ fontSize: 11.5, color: '#fde68a', textAlign: 'center', background: 'rgba(69,26,3,0.75)', padding: '6px 8px', borderRadius: 8, border: '1px solid #b45309' }}>
-                <b>Tiên Minh Chiến</b> • Đã chiếm: <b style={{ color: '#4ade80' }}>{capturedTemples.length}/5 Thần Miếu</b>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11.5, color: '#fde68a', background: 'rgba(69,26,3,0.78)', padding: '6px 9px', borderRadius: 8, border: '1px solid #b45309' }}>
+                <span><b>Tiên Minh Chiến</b> • Đã chiếm: <b style={{ color: '#4ade80' }}>{capturedTemples.length}/5</b></span>
+                <button
+                  disabled={taxClaimed || capturedTemples.length === 0}
+                  onClick={() => {
+                    setTaxClaimed(true);
+                    persistWar({ taxClaimed: true });
+                    const sGain = capturedTemples.length * 15000;
+                    const mGain = capturedTemples.length * 120;
+                    grantEventReward({
+                      silver: sGain,
+                      merit: mGain,
+                      gold: capturedTemples.length * 40,
+                      message: `Thu thuế ${capturedTemples.length} Thần Miếu thành công! (+${sGain.toLocaleString()} Bạc • +${mGain} CĐ)`,
+                    });
+                  }}
+                  className={`mhv-btn ${taxClaimed ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
+                  style={{ padding: '4px 8px', fontSize: 10.5 }}
+                >
+                  {taxClaimed ? 'Đã Thu Thuế' : 'Thu Thuế'}
+                </button>
               </div>
               {warTemples.map((wt) => {
                 const owned = capturedTemples.includes(wt.name);
@@ -148,7 +183,11 @@ export const GuildScreen: React.FC = () => {
                       className="btn-gold"
                       style={{ padding: '6px 10px', fontSize: 11.5, flexShrink: 0 }}
                       onClick={() => {
-                        if (!owned) setCapturedTemples((prev) => [...prev, wt.name]);
+                        if (!owned) {
+                          const next = [...capturedTemples, wt.name];
+                          setCapturedTemples(next);
+                          persistWar({ capturedTemples: next });
+                        }
                         const hp = 4200 + wt.lv * 520;
                         startBattle({
                           mode: 'arena',

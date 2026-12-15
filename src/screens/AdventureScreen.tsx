@@ -1412,9 +1412,17 @@ export const AdventureScreen: React.FC = () => {
                     key={m.dmg}
                     disabled={!ready}
                     onClick={() => {
-                      setBossChestsClaimed((prev) => [...prev, m.dmg]);
-                      claimSpendMilestone(m.dmg === 5000 ? 200 : m.dmg === 25000 ? 800 : 2000);
-                      showToast(`Đã mở Rương Boss mốc ${m.label}: ${m.reward}!`);
+                      const nextClaimed = [...bossChestsClaimed, m.dmg];
+                      setBossChestsClaimed(nextClaimed);
+                      persistEv({ bossChestsClaimed: nextClaimed });
+                      const goldAmt = m.dmg === 5000 ? 150 : m.dmg === 25000 ? 350 : 700;
+                      const meritAmt = m.dmg === 5000 ? 200 : m.dmg === 25000 ? 500 : 1000;
+                      grantEventReward({
+                        gold: goldAmt,
+                        merit: meritAmt,
+                        goldChest: m.dmg >= 25000 ? 1 : 0,
+                        message: `Đã mở Rương Boss mốc ${m.label}! (+${goldAmt} Vàng • +${meritAmt} CĐ)`,
+                      });
                     }}
                     className={`mhv-btn ${claimed ? 'mhv-btn-dark' : ready ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}
                     style={{ padding: '6px 4px', flexDirection: 'column', fontSize: 10.5 }}

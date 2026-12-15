@@ -14,9 +14,15 @@ import {
 import type { PlayerState } from '../types/game';
 
 export const EquipScreen: React.FC = () => {
-  const { state, strengthenEquip, upgradeMagic, trainHorse, rerollHorseGenius, useBagItem, buyShopBundle, showToast, navigate } = useGame();
+  const { state, strengthenEquip, upgradeMagic, trainHorse, rerollHorseGenius, useBagItem, buyShopBundle, gmApply, showToast, navigate } = useGame();
   const [tab, setTab] = useState<'bag' | 'equip' | 'magic' | 'horse' | 'stone'>('bag');
-  const [stoneLv, setStoneLv] = useState<Record<string, number>>({ atk: 1, hp: 1, def: 1, mag: 1 });
+  const [stoneLv, setStoneLv] = useState<Record<string, number>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('mhv_stones_v1') || '{"atk":1,"hp":1,"def":1,"mag":1}');
+    } catch {
+      return { atk: 1, hp: 1, def: 1, mag: 1 };
+    }
+  });
 
   const bagCatalog: {
     key: keyof PlayerState['bagItems'];
@@ -381,13 +387,32 @@ export const EquipScreen: React.FC = () => {
                 </div>
                 <button
                   onClick={() => {
-                    setStoneLv((prev) => ({ ...prev, [st.id]: (prev[st.id] || 1) + 1 }));
-                    showToast(`Nâng ${st.name} lên Cấp ${lv + 1}! (+${st.perLv} ${st.stat})`);
+                    const cost = lv * 4000;
+                    if (state.silver < cost) {
+                      showToast(`Không đủ Bạc hợp ngọc (cần ${cost.toLocaleString()} Bạc)!`);
+                      return;
+                    }
+                    const nextMap = { ...stoneLv, [st.id]: lv + 1 };
+                    setStoneLv(nextMap);
+                    try {
+                      localStorage.setItem('mhv_stones_v1', JSON.stringify(nextMap));
+                    } catch {
+                      // ignore
+                    }
+                    gmApply(
+                      (prev) => ({
+                        ...prev,
+                        silver: Math.max(0, prev.silver - cost),
+                        longChauLv: st.id === 'atk' || st.id === 'mag' ? prev.longChauLv + 1 : prev.longChauLv,
+                        luyenDanLv: st.id === 'hp' || st.id === 'def' ? prev.luyenDanLv + 1 : prev.luyenDanLv,
+                      }),
+                      `Hợp ${st.name} lên Cấp ${lv + 1}! Toàn đội +${st.perLv} ${st.stat}`
+                    );
                   }}
                   className="mhv-btn mhv-btn-gold"
-                  style={{ padding: '6px 10px', fontSize: 11 }}
+                  style={{ padding: '6px 10px', fontSize: 10.5 }}
                 >
-                  Hợp Ngọc
+                  Hợp ({(lv * 4000).toLocaleString()} Bạc)
                 </button>
               </div>
             );

@@ -4,12 +4,27 @@ import { HERO_MAP, STARTER_PROFILES, getHeroAvatar, getHeroFullBody, spriteUrl }
 import { ChatModal } from './GuildAndPowerScreen';
 
 export const HomeScreen: React.FC = () => {
-  const { state, navigate, toggleMute, grantEventReward, showToast, resetGame } = useGame();
+  const { state, navigate, toggleMute, grantEventReward, gmApply, showToast, resetGame } = useGame();
   const [showChat, setShowChat] = useState(false);
   const [modal, setModal] = useState<'mail' | 'friends' | 'settings' | null>(null);
-  const [claimedMails, setClaimedMails] = useState<number[]>([]);
-  const [giftedFriends, setGiftedFriends] = useState<string[]>([]);
+  const savedHome = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('mhv_home_v1') || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const [claimedMails, setClaimedMails] = useState<number[]>(savedHome.claimedMails || []);
+  const [giftedFriends, setGiftedFriends] = useState<string[]>(savedHome.giftedFriends || []);
   const [newName, setNewName] = useState(state.name);
+  const persistHome = (patch: Record<string, unknown>) => {
+    try {
+      const cur = JSON.parse(localStorage.getItem('mhv_home_v1') || '{}');
+      localStorage.setItem('mhv_home_v1', JSON.stringify({ ...cur, ...patch }));
+    } catch {
+      // ignore
+    }
+  };
 
   const leadUid = state.formation.find(Boolean);
   const leadOwned = leadUid ? state.heroes.find((h) => h.uid === leadUid) : state.heroes[0];
@@ -342,7 +357,9 @@ export const HomeScreen: React.FC = () => {
                   <button
                     disabled={done}
                     onClick={() => {
-                      setClaimedMails((p) => [...p, m.id]);
+                      const next = [...claimedMails, m.id];
+                      setClaimedMails(next);
+                      persistHome({ claimedMails: next });
                       grantEventReward({
                         gold: 200,
                         silver: 20000,
@@ -391,7 +408,9 @@ export const HomeScreen: React.FC = () => {
                   <button
                     disabled={sent}
                     onClick={() => {
-                      setGiftedFriends((p) => [...p, f.name]);
+                      const next = [...giftedFriends, f.name];
+                      setGiftedFriends(next);
+                      persistHome({ giftedFriends: next });
                       grantEventReward({
                         stamina: 5,
                         silver: 5000,
@@ -440,9 +459,12 @@ export const HomeScreen: React.FC = () => {
               />
               <button
                 onClick={() => {
-                  if (newName.trim().length >= 2) {
-                    showToast(`Đã ghi nhận danh hiệu "${newName.trim()}"!`);
+                  const clean = newName.trim();
+                  if (clean.length < 2) {
+                    showToast('Tên nhân vật cần ít nhất 2 ký tự!');
+                    return;
                   }
+                  gmApply((prev) => ({ ...prev, name: clean }), `Đã đổi tên thành "${clean}"!`);
                 }}
                 className="mhv-btn mhv-btn-gold"
                 style={{ padding: '6px 10px', fontSize: 11.5 }}
