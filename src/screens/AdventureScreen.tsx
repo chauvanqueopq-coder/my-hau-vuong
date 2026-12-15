@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
-import { HERO_MAP, getHeroAvatar, rawUrl, spriteUrl } from '../data/gameDb';
+import { HERO_MAP, getHeroAvatar, getHeroFullBody, rawUrl, spriteUrl } from '../data/gameDb';
 import type { BattleUnit } from '../types/game';
 
 type ActTab =
@@ -46,6 +46,12 @@ export const AdventureScreen: React.FC = () => {
   const [islandTier, setIslandTier] = useState<1 | 2 | 3>(1);
   const [autoGods, setAutoGods] = useState(false);
   const [seclusionUid, setSeclusionUid] = useState<string>(state.heroes[0]?.uid || '');
+  const [bossBuff, setBossBuff] = useState<0 | 1 | 2>(0); // 0: Thường, 1: Cổ Vũ +20%, 2: Cuồng Chiến +40%
+  const [bossChestsClaimed, setBossChestsClaimed] = useState<number[]>([]);
+  const [voyageLog, setVoyageLog] = useState<string[]>([
+    '⛵ Hạm đội đã sẵn sàng xuất kích tại Đông Hải Long Cung.',
+  ]);
+  const [bowlHistory, setBowlHistory] = useState<string[]>([]);
 
   const tabs: { id: ActTab; label: string; sprite: string }[] = [
     { id: 'tournament', label: 'Đại Minh Chủ', sprite: 'vn_ic_045.png' },
@@ -67,25 +73,27 @@ export const AdventureScreen: React.FC = () => {
       showToast('Hôm nay bạn đã khiêu chiến Boss Thế Giới đủ 5 lượt!');
       return;
     }
-    const bossHp = 18000 + state.level * 2200;
+    const buffMult = bossBuff === 2 ? 1.45 : bossBuff === 1 ? 1.22 : 1;
+    const bossPhase = state.bossDamage >= 60000 ? 3 : state.bossDamage >= 20000 ? 2 : 1;
+    const bossHp = Math.round((18000 + state.level * 2200) * (1 + (bossPhase - 1) * 0.25));
     const enemies: BattleUnit[] = [
       {
         uid: 'world_boss_vothien',
         side: 'enemy',
         slot: 0,
-        name: 'Vô Thiên Tà Đế (Boss)',
+        name: `Vô Thiên Tà Đế (GĐ ${bossPhase})`,
         code: 'friend007',
         quality: 5,
-        level: state.level + 8,
+        level: state.level + 7 + bossPhase,
         maxHp: bossHp,
         hp: bossHp,
-        atk: 420 + state.level * 48,
-        def: 240 + state.level * 24,
-        mag: 520 + state.level * 55,
-        magicName: 'Hắc Liên Diệt Thế',
+        atk: Math.round((420 + state.level * 48) / buffMult),
+        def: Math.round((240 + state.level * 24) / buffMult),
+        mag: Math.round((520 + state.level * 55) / buffMult),
+        magicName: bossPhase === 3 ? 'Hắc Liên Diệt Thế • Cuồng Bạo' : bossPhase === 2 ? 'Ma Vực Thôn Thiên' : 'Hắc Liên Diệt Thế',
         magicScope: 1,
         magicElement: 3,
-        magicPower: 55,
+        magicPower: 52 + bossPhase * 6,
       },
       {
         uid: 'world_boss_guard1',
@@ -95,25 +103,57 @@ export const AdventureScreen: React.FC = () => {
         code: 'monster005',
         quality: 4,
         level: state.level + 4,
-        maxHp: Math.round(bossHp * 0.45),
-        hp: Math.round(bossHp * 0.45),
-        atk: 260 + state.level * 30,
-        def: 150 + state.level * 15,
-        mag: 280 + state.level * 30,
+        maxHp: Math.round(bossHp * 0.42),
+        hp: Math.round(bossHp * 0.42),
+        atk: 250 + state.level * 28,
+        def: 145 + state.level * 14,
+        mag: 270 + state.level * 28,
         magicName: 'Ma Khí Xung Thiên',
         magicScope: 0,
         magicElement: 1,
         magicPower: 35,
       },
+      ...(bossPhase >= 2
+        ? [
+            {
+              uid: 'world_boss_guard2',
+              side: 'enemy' as const,
+              slot: 2,
+              name: 'Hắc Liên Phân Thân',
+              code: 'friend066',
+              quality: 4,
+              level: state.level + 5,
+              maxHp: Math.round(bossHp * 0.36),
+              hp: Math.round(bossHp * 0.36),
+              atk: 260 + state.level * 26,
+              def: 140 + state.level * 14,
+              mag: 280 + state.level * 28,
+              magicName: 'U Minh Ám Ảnh',
+              magicScope: 1,
+              magicElement: 3,
+              magicPower: 38,
+            },
+          ]
+        : []),
     ];
 
     startBattle({
       mode: 'boss',
-      title: 'Vô Thiên Tà Đế',
-      subtitle: 'Boss Thế Giới Tam Giới',
+      title: `Vô Thiên Tà Đế • Giai Đoạn ${bossPhase}`,
+      subtitle:
+        bossBuff === 2
+          ? 'Chiến Thuật: Cuồng Chiến (+45% Hiệu Quả • Thưởng x1.3)'
+          : bossBuff === 1
+          ? 'Chiến Thuật: Cổ Vũ (+22% Hiệu Quả • Thưởng x1.15)'
+          : 'Boss Thế Giới Tam Giới',
       bgIndex: 4,
       staminaCost: 0,
-      rewards: { coin: 25000, exp: 1200, merit: 260, dollar: 60 },
+      rewards: {
+        coin: Math.round(25000 * buffMult),
+        exp: Math.round(1200 * buffMult),
+        merit: Math.round(260 * buffMult),
+        dollar: Math.round(60 * buffMult),
+      },
       enemies,
     });
   };
@@ -237,9 +277,9 @@ export const AdventureScreen: React.FC = () => {
       {/* 2. SỰ KIỆN ĐẠI MINH CHỦ (TRƯỜNG TÀI TỶ VÕ 00:44 + ĐẠI CHIẾN KIM THẦN 01:02) */}
       {tab === 'tournament' && (() => {
         const champions = [
-          { rank: 1, name: 'Đấu Chiến Thắng Phật', code: 'friend001', power: 198500, lv: state.level + 6 },
-          { rank: 2, name: 'Nhị Lang Hiển Thánh', code: 'friend003', power: 174200, lv: state.level + 4 },
-          { rank: 3, name: 'Bồ Đề Tổ Sư', code: 'friend004', power: 158900, lv: state.level + 2 },
+          { rank: 1, name: 'Đấu Chiến Thắng Phật', code: 'friend068', power: 198500, lv: state.level + 6 },
+          { rank: 2, name: 'Nhị Lang Hiển Thánh', code: 'friend093', power: 174200, lv: state.level + 4 },
+          { rank: 3, name: 'Bồ Đề Tổ Sư', code: 'friend059', power: 158900, lv: state.level + 2 },
         ];
         const launchMinhChuDuel = (champ: (typeof champions)[number]) => {
           const hpBase = 4800 + champ.lv * 620;
@@ -867,46 +907,155 @@ export const AdventureScreen: React.FC = () => {
         );
       })()}
 
-      {/* 3. BOSS THẾ GIỚI */}
-      {tab === 'boss' && (
-        <div className="mhv-panel" style={{ padding: 14, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="mhv-title" style={{ fontSize: 20 }}>BOSS THẾ GIỚI: VÔ THIÊN TÀ ĐẾ</div>
-          <img
-            src={spriteUrl('friend007_d.png')}
-            alt="Vô Thiên Tà Đế"
-            className="anim-float"
-            style={{ width: 108, height: 108, margin: '2px auto', borderRadius: 14, border: '2.5px solid #facc15' }}
-          />
-          <div style={{ fontSize: 12.5, color: '#fef3c7', lineHeight: 1.5 }}>
-            Hợp sức toàn Tam Giới đánh bại Vô Thiên Tà Đế! Nhận ngay <strong>+25.000 Bạc, +260 Công Đức, +60 Vàng</strong> mỗi lượt!
-          </div>
+      {/* 3. BOSS THẾ GIỚI — ĐA GIAI ĐOẠN, CHIẾN THUẬT CỔ VŨ, RƯƠNG MỐC & BXH */}
+      {tab === 'boss' && (() => {
+        const bossPhase = state.bossDamage >= 60000 ? 3 : state.bossDamage >= 20000 ? 2 : 1;
+        const phaseName =
+          bossPhase === 3
+            ? 'GĐ 3 • Cuồng Bạo Diệt Thế'
+            : bossPhase === 2
+            ? 'GĐ 2 • Hắc Liên Hộ Thể'
+            : 'GĐ 1 • Ma Khí Bộc Phát';
+        const phasePct = Math.max(8, 100 - Math.min(92, Math.round((state.bossDamage / 120000) * 100)));
+        const dmgBoard = [
+          { name: 'Thiên Đình Đế Quân', dmg: 142800 },
+          { name: 'Đại Thánh Tề Thiên', dmg: 96400 },
+          { name: `${state.name} (Bạn)`, dmg: state.bossDamage, isMe: true },
+          { name: 'Đông Hải Long Tử', dmg: 38200 },
+        ].sort((a, b) => b.dmg - a.dmg);
+        const milestones = [
+          { dmg: 5000, label: '5k ST', reward: '+150 Vàng' },
+          { dmg: 25000, label: '25k ST', reward: '+400 CĐ' },
+          { dmg: 80000, label: '80k ST', reward: '+500 Vàng' },
+        ];
+
+        return (
           <div
+            className="mhv-panel"
             style={{
-              background: 'rgba(15, 7, 3, 0.8)',
-              border: '1px solid #926227',
-              borderRadius: 8,
-              padding: 9,
-              fontSize: 12.5,
-              fontWeight: 800,
+              padding: 13,
+              textAlign: 'center',
               display: 'flex',
-              justifyContent: 'space-around',
+              flexDirection: 'column',
+              gap: 9,
+              backgroundImage: `linear-gradient(180deg, rgba(35,8,20,0.84), rgba(14,5,10,0.96)), url(${spriteUrl('bg_baishenxian_02.png')})`,
+              backgroundSize: 'cover',
             }}
           >
-            <span style={{ color: '#fca5a5' }}>Tổng ST: {state.bossDamage.toLocaleString()}</span>
-            <span style={{ color: '#fde047' }}>Lượt: {state.bossAttemptsToday}/5</span>
+            <div className="mhv-title" style={{ fontSize: 19, color: '#fde047' }}>
+              👹 BOSS THẾ GIỚI: VÔ THIÊN TÀ ĐẾ
+            </div>
+            <div style={{ fontSize: 11.5, fontWeight: 800, color: '#fca5a5' }}>{phaseName}</div>
+
+            {/* Full-Body Boss Cutout + Live Server HP Bar */}
+            <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <img
+                src={getHeroFullBody('friend007')}
+                alt="Vô Thiên Tà Đế"
+                className="anim-float"
+                style={{
+                  width: 175,
+                  height: 215,
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 0 18px rgba(220,38,38,0.85))',
+                }}
+              />
+              <div style={{ width: '100%', height: 14, borderRadius: 99, background: '#1c0b08', border: '1.5px solid #dc2626', overflow: 'hidden', position: 'relative' }}>
+                <div style={{ width: `${phasePct}%`, height: '100%', background: 'linear-gradient(90deg, #991b1b, #ef4444, #f97316)', transition: 'width 0.3s' }} />
+                <span style={{ position: 'absolute', inset: 0, fontSize: 9.5, fontWeight: 900, color: '#fffbeb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  Sinh Lực Boss Toàn Server: {phasePct}%
+                </span>
+              </div>
+            </div>
+
+            {/* 3 Chiến Thuật Cổ Vũ */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5 }}>
+              {[
+                { id: 0 as const, title: 'Tấn Công Thường', sub: 'Miễn phí • x1.0' },
+                { id: 1 as const, title: 'Cổ Vũ Chiến Ý', sub: '+22% Hiệu Quả' },
+                { id: 2 as const, title: 'Cuồng Chiến', sub: '+45% • Thưởng x1.4' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  onClick={() => setBossBuff(st.id)}
+                  style={{
+                    padding: '6px 4px',
+                    borderRadius: 8,
+                    border: bossBuff === st.id ? '2px solid #facc15' : '1px solid #78350f',
+                    background: bossBuff === st.id ? 'rgba(180,83,9,0.5)' : 'rgba(20,9,4,0.82)',
+                    color: '#fef3c7',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <div style={{ fontSize: 10.5, fontWeight: 900, color: '#fde047' }}>{st.title}</div>
+                  <div style={{ fontSize: 9.5, color: '#86efac' }}>{st.sub}</div>
+                </button>
+              ))}
+            </div>
+
+            {/* 3 Mốc Rương Sát Thương */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+              {milestones.map((m) => {
+                const claimed = bossChestsClaimed.includes(m.dmg);
+                const ready = state.bossDamage >= m.dmg && !claimed;
+                return (
+                  <button
+                    key={m.dmg}
+                    disabled={!ready}
+                    onClick={() => {
+                      setBossChestsClaimed((prev) => [...prev, m.dmg]);
+                      claimSpendMilestone(m.dmg === 5000 ? 200 : m.dmg === 25000 ? 800 : 2000);
+                      showToast(`Đã mở Rương Boss mốc ${m.label}: ${m.reward}!`);
+                    }}
+                    className={`mhv-btn ${claimed ? 'mhv-btn-dark' : ready ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}
+                    style={{ padding: '6px 4px', flexDirection: 'column', fontSize: 10.5 }}
+                  >
+                    <span>🎁 {m.label}</span>
+                    <span style={{ fontSize: 9.5, color: claimed ? '#9ca3af' : '#fef08a' }}>
+                      {claimed ? 'Đã nhận' : ready ? 'Nhận ngay!' : m.reward}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              style={{
+                background: 'rgba(15, 7, 3, 0.85)',
+                border: '1px solid #926227',
+                borderRadius: 8,
+                padding: '7px 9px',
+                fontSize: 11.5,
+                textAlign: 'left',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 3,
+              }}
+            >
+              <div style={{ fontWeight: 900, color: '#fde047', marginBottom: 2 }}>
+                🏆 BXH Sát Thương (Lượt: {state.bossAttemptsToday}/5 • ST bạn: {state.bossDamage.toLocaleString()})
+              </div>
+              {dmgBoard.map((r, i) => (
+                <div key={r.name} style={{ display: 'flex', justifyContent: 'space-between', color: r.isMe ? '#4ade80' : '#fef3c7', fontWeight: r.isMe ? 900 : 600 }}>
+                  <span>#{i + 1} {r.name}</span>
+                  <span>{r.dmg.toLocaleString()} ST</span>
+                </div>
+              ))}
+            </div>
+
+            <button onClick={launchWorldBoss} className="mhv-btn mhv-btn-gold" style={{ width: '100%', padding: 11, fontSize: 14.5 }}>
+              ⚔️ Khiêu Chiến Boss ({5 - state.bossAttemptsToday}/5 lượt)
+            </button>
           </div>
-          <button onClick={launchWorldBoss} className="mhv-btn mhv-btn-gold" style={{ width: '100%', padding: 12, fontSize: 15 }}>
-            Khiêu Chiến Boss Thế Giới
-          </button>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 4. LONG CUNG TẦM BẢO / ĐẢO ĐÀO HOA (00:49 trong video — 3 Đảo + Khai Thác & Cướp Tàu PvP thật) */}
       {tab === 'island' && (() => {
         const islands = [
-          { tier: 1 as const, name: 'Đảo San Hô', mult: 'x1.0', boss: 'Tôm Tướng Tuần Hải', code: 'monster002' },
-          { tier: 2 as const, name: 'Long Cung Ngoại Vi', mult: 'x1.5', boss: 'Quy Thừa Tướng', code: 'monster004' },
-          { tier: 3 as const, name: 'Long Vương Bảo Khố', mult: 'x2.2', boss: 'Đông Hải Long Vương', code: 'friend005' },
+          { tier: 1 as const, name: 'Đảo San Hô', mult: 'x1.0', boss: 'Tôm Tướng Tuần Hải', code: 'friend072' },
+          { tier: 2 as const, name: 'Long Cung Ngoại Vi', mult: 'x1.5', boss: 'Nam Hải Long Vương', code: 'friend074' },
+          { tier: 3 as const, name: 'Long Vương Bảo Khố', mult: 'x2.2', boss: 'Đông Hải Long Vương', code: 'friend028' },
         ];
         const curIsland = islands.find((i) => i.tier === islandTier) || islands[0];
 
@@ -1000,17 +1149,30 @@ export const AdventureScreen: React.FC = () => {
                 textAlign: 'left',
               }}
             >
-              <img src={getHeroAvatar(curIsland.code)} alt={curIsland.boss} style={{ width: 48, height: 48, borderRadius: 10, border: '2px solid #38bdf8' }} />
+              <img
+                src={getHeroFullBody(curIsland.code)}
+                alt={curIsland.boss}
+                style={{ width: 68, height: 86, objectFit: 'contain', filter: 'drop-shadow(0 0 8px rgba(56,189,248,0.65))', flexShrink: 0 }}
+              />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 13, fontWeight: 900, color: '#fef08a' }}>{curIsland.name} ({curIsland.mult})</div>
-                <div style={{ fontSize: 11, color: '#bae6fd' }}>Trấn thủ: {curIsland.boss}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 900, color: '#fef08a' }}>{curIsland.name} ({curIsland.mult})</div>
+                <div style={{ fontSize: 11, color: '#bae6fd' }}>Trấn thủ: <b>{curIsland.boss}</b></div>
+                <div style={{ fontSize: 10.5, color: '#86efac', marginTop: 3 }}>
+                  Phần thưởng cướp tàu: +{(28000 * islandTier).toLocaleString()} Bạc • +{45 * islandTier} Vàng
+                </div>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <button
                 disabled={state.islandExploresToday >= 5}
-                onClick={() => exploreIsland('mine', islandTier)}
+                onClick={() => {
+                  exploreIsland('mine', islandTier);
+                  setVoyageLog((prev) => [
+                    `⛏️ Khai thác ${curIsland.name} (${curIsland.mult}) — thu về kho báu Long Cung!`,
+                    ...prev.slice(0, 3),
+                  ]);
+                }}
                 className="mhv-btn mhv-btn-gold"
                 style={{ padding: 10, fontSize: 12 }}
               >
@@ -1018,12 +1180,26 @@ export const AdventureScreen: React.FC = () => {
               </button>
               <button
                 disabled={state.islandExploresToday >= 5}
-                onClick={launchIslandRaid}
+                onClick={() => {
+                  setVoyageLog((prev) => [
+                    `⚔️ Xuất kích cướp thuyền báu ${curIsland.boss} tại ${curIsland.name}!`,
+                    ...prev.slice(0, 3),
+                  ]);
+                  launchIslandRaid();
+                }}
                 className="mhv-btn"
                 style={{ padding: 10, fontSize: 12 }}
               >
                 ⚔️ Cướp Tàu (Đánh Thật)
               </button>
+            </div>
+
+            {/* Nhật ký hải trình */}
+            <div style={{ background: 'rgba(4,16,24,0.82)', border: '1px solid #0369a1', borderRadius: 8, padding: '7px 9px', textAlign: 'left', fontSize: 10.5, color: '#bae6fd' }}>
+              <div style={{ fontWeight: 900, color: '#38bdf8', marginBottom: 3 }}>📜 Nhật Ký Hải Trình</div>
+              {voyageLog.map((line, idx) => (
+                <div key={idx} style={{ opacity: idx === 0 ? 1 : 0.72 }}>{line}</div>
+              ))}
             </div>
           </div>
         );
@@ -1050,36 +1226,60 @@ export const AdventureScreen: React.FC = () => {
               ❄️ GIƯỜNG HÀN NGỌC • BẾ QUAN
             </div>
 
-            {activeHero && activeDef && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: 9,
-                  borderRadius: 10,
-                  background: 'rgba(12,38,56,0.85)',
-                  border: '1.5px solid #38bdf8',
-                }}
-              >
-                <img
-                  src={getHeroAvatar(activeDef.code)}
-                  alt={activeDef.name}
-                  style={{ width: 56, height: 56, borderRadius: '50%', border: '2px solid #7dd3fc', objectFit: 'cover' }}
-                />
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 900, fontSize: 14, color: '#fef08a' }}>
-                    {activeDef.quality === 6 ? state.name : activeDef.name}
-                  </div>
-                  <div style={{ fontSize: 11.5, color: '#bae6fd', marginTop: 2 }}>
-                    Cấp <b>{activeHero.level}</b> • Tiến hóa <b>+{activeHero.evolve}</b> • Kim Thân <b>{activeHero.jinshenLv || 0}</b> • Mật Pháp <b>{activeHero.mifaLv || 0}</b>
-                  </div>
-                  <div style={{ fontSize: 10.5, color: '#86efac', marginTop: 2 }}>
-                    Tổng lượt bế quan: {state.seclusionCount} lần
+            {activeHero && activeDef && (() => {
+              const realm =
+                activeHero.level >= 80
+                  ? 'Đại Thừa Kỳ'
+                  : activeHero.level >= 55
+                  ? 'Hóa Thần Kỳ'
+                  : activeHero.level >= 35
+                  ? 'Nguyên Anh Kỳ'
+                  : activeHero.level >= 20
+                  ? 'Kim Đan Kỳ'
+                  : activeHero.level >= 10
+                  ? 'Trúc Cơ Kỳ'
+                  : 'Luyện Khí Kỳ';
+              return (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: 10,
+                    borderRadius: 10,
+                    background: 'radial-gradient(circle at 25% 50%, rgba(56,189,248,0.28), rgba(12,38,56,0.92))',
+                    border: '1.5px solid #38bdf8',
+                  }}
+                >
+                  <img
+                    src={getHeroFullBody(activeDef.code)}
+                    alt={activeDef.name}
+                    className="anim-float"
+                    style={{
+                      width: 84,
+                      height: 110,
+                      objectFit: 'contain',
+                      filter: 'drop-shadow(0 0 12px rgba(125,211,252,0.85))',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 900, fontSize: 14.5, color: '#fef08a' }}>
+                      {activeDef.quality === 6 ? state.name : activeDef.name}
+                    </div>
+                    <div style={{ fontSize: 11, fontWeight: 900, color: '#38bdf8', marginTop: 2 }}>
+                      ✨ Cảnh Giới: {realm}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#bae6fd', marginTop: 3 }}>
+                      Cấp <b>{activeHero.level}</b> • Tiến hóa <b>+{activeHero.evolve}</b> • KT <b>{activeHero.jinshenLv || 0}</b> • MP <b>{activeHero.mifaLv || 0}</b>
+                    </div>
+                    <div style={{ fontSize: 10.5, color: '#86efac', marginTop: 3 }}>
+                      Tổng lượt bế quan: {state.seclusionCount} lần
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
               {state.heroes.map((h) => {
@@ -1137,59 +1337,150 @@ export const AdventureScreen: React.FC = () => {
         );
       })()}
 
-      {/* 6. TIỆC BÀN ĐÀO */}
-      {tab === 'peach' && (
-        <div
-          className="mhv-panel"
-          style={{
-            padding: 16,
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-            backgroundImage: `linear-gradient(180deg, rgba(20,10,5,0.68), rgba(20,10,5,0.88)), url(${spriteUrl('bg_tili_01.png')})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        >
-          <div className="mhv-title" style={{ fontSize: 21 }}>TIỆC BÀN ĐÀO DAO TRÌ</div>
-          <img
-            src={spriteUrl('bg_tili_04.png')}
-            alt="Vương Mẫu Bàn Đào"
-            className="anim-float"
-            style={{ width: 120, height: 120, margin: '0 auto', objectFit: 'contain' }}
-          />
-          <p style={{ fontSize: 13, color: '#fef3c7', lineHeight: 1.5 }}>
-            Ăn đào tiên Dao Trì nhận ngay <strong>+15 Thể Lực, +20.000 Bạc và +300 Vàng</strong> mỗi ngày.
-          </p>
-          <button
-            onClick={claimCheckin}
-            disabled={state.checkedInToday}
-            className="mhv-btn mhv-btn-emerald"
-            style={{ width: '100%', padding: 13, fontSize: 15 }}
-          >
-            {state.checkedInToday ? 'Đã Thưởng Thức Bàn Đào Hôm Nay' : 'Ăn Bàn Đào Ngay'}
-          </button>
-        </div>
-      )}
+      {/* 6. TIỆC BÀN ĐÀO — VƯƠNG MẪU CHỦ TRÌ + HỘ ĐÀO TRỪ YÊU */}
+      {tab === 'peach' && (() => {
+        const launchPeachDefense = () => {
+          const lv = state.level + 3;
+          const hp = 3800 + lv * 480;
+          startBattle({
+            mode: 'campaign',
+            title: 'Hộ Vệ Vườn Bàn Đào',
+            subtitle: 'Đánh đuổi Hầu Yêu Trộm Đào • Thưởng Bạc & Vàng',
+            bgIndex: 3,
+            staminaCost: 0,
+            rewards: { coin: 26000, exp: 1100, merit: 180, dollar: 55 },
+            enemies: [
+              {
+                uid: 'peach_thief_1',
+                side: 'enemy',
+                slot: 0,
+                name: 'Lục Nhĩ Trộm Đào',
+                code: 'friend066',
+                quality: 4,
+                level: lv,
+                maxHp: hp,
+                hp,
+                atk: 230 + lv * 26,
+                def: 130 + lv * 15,
+                mag: 220 + lv * 24,
+                magicName: 'Đại Náo Vườn Đào',
+                magicScope: 1,
+                magicElement: 1,
+                magicPower: 38,
+              },
+            ],
+          });
+        };
 
-      {/* 7. TỤ BẢO BỒN */}
+        return (
+          <div
+            className="mhv-panel"
+            style={{
+              padding: 14,
+              textAlign: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              backgroundImage: `linear-gradient(180deg, rgba(35,12,18,0.72), rgba(20,8,10,0.92)), url(${spriteUrl('bg_tili_01.png')})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            <div className="mhv-title" style={{ fontSize: 20 }}>🍑 TIỆC BÀN ĐÀO DAO TRÌ</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              <img
+                src={getHeroFullBody('friend009')}
+                alt="Vương Mẫu Nương Nương"
+                className="anim-float"
+                style={{ width: 118, height: 155, objectFit: 'contain', filter: 'drop-shadow(0 0 14px rgba(251,191,36,0.75))' }}
+              />
+              <div style={{ textAlign: 'left', flex: 1, fontSize: 11.5, color: '#fef3c7', lineHeight: 1.5 }}>
+                <div style={{ fontWeight: 900, color: '#fde047', fontSize: 13 }}>Vương Mẫu Mở Yến Tiệc</div>
+                <div>• Đào 3.000 năm: +15 Thể Lực</div>
+                <div>• Đào 6.000 năm: +20.000 Bạc</div>
+                <div>• Đào 9.000 năm: +300 Vàng</div>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button
+                onClick={claimCheckin}
+                disabled={state.checkedInToday}
+                className="mhv-btn mhv-btn-emerald"
+                style={{ padding: 11, fontSize: 13 }}
+              >
+                {state.checkedInToday ? '✓ Đã Ăn Đào Hôm Nay' : '🍑 Ăn Bàn Đào'}
+              </button>
+              <button
+                onClick={launchPeachDefense}
+                className="mhv-btn mhv-btn-gold"
+                style={{ padding: 11, fontSize: 13 }}
+              >
+                ⚔️ Hộ Đào Trừ Yêu
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 7. TỤ BẢO BỒN — LỘ TRÌNH 8 TẦNG & LỊCH SỬ SINH LỜI */}
       {tab === 'bowl' && (
-        <div className="mhv-panel" style={{ padding: 16, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="mhv-title" style={{ fontSize: 21 }}>TỤ BẢO BỒN THẦN TÀI</div>
+        <div className="mhv-panel" style={{ padding: 14, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="mhv-title" style={{ fontSize: 20 }}>💰 TỤ BẢO BỒN THẦN TÀI</div>
           <img
             src={spriteUrl('bg_jubaopen_02.png')}
             alt="Tụ Bảo Bồn"
             className="anim-float"
-            style={{ width: 128, height: 112, margin: '0 auto', objectFit: 'contain' }}
+            style={{ width: 118, height: 104, margin: '0 auto', objectFit: 'contain' }}
           />
-          <div style={{ fontSize: 13, color: '#fde68a', fontWeight: 800 }}>Tầng hiện tại: Cấp {state.jubaopenLevel}</div>
-          <p style={{ fontSize: 12.5, color: '#fef3c7', lineHeight: 1.5 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 5 }}>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((tier) => {
+              const reached = state.jubaopenLevel >= tier;
+              const current = state.jubaopenLevel + 1 === tier;
+              return (
+                <div
+                  key={tier}
+                  style={{
+                    padding: '5px 3px',
+                    borderRadius: 7,
+                    border: current ? '1.5px solid #fde047' : '1px solid #78350f',
+                    background: reached ? 'rgba(22,163,74,0.32)' : current ? 'rgba(217,119,6,0.42)' : 'rgba(18,9,4,0.78)',
+                    fontSize: 10,
+                    fontWeight: 800,
+                    color: reached ? '#86efac' : current ? '#fef08a' : '#a8a29e',
+                  }}
+                >
+                  Tầng {tier}
+                  <div style={{ fontSize: 9 }}>{reached ? '✓ Xong' : `${120 + tier * 6}%`}</div>
+                </div>
+              );
+            })}
+          </div>
+          <p style={{ fontSize: 12, color: '#fef3c7', lineHeight: 1.45 }}>
             Dâng <strong>{nextBowlCost} Vàng</strong> vào Tụ Bảo Bồn — chắc chắn sinh lời <strong>125%–170% Vàng</strong> cùng hàng vạn Bạc!
           </p>
-          <button onClick={spinJubaopen} className="mhv-btn mhv-btn-gold" style={{ width: '100%', padding: 13, fontSize: 15 }}>
+          <button
+            onClick={() => {
+              if (state.gold >= nextBowlCost) {
+                setBowlHistory((prev) => [
+                  `✨ Tầng ${state.jubaopenLevel + 1}: Dâng ${nextBowlCost} Vàng → Sinh lời lớn!`,
+                  ...prev.slice(0, 3),
+                ]);
+              }
+              spinJubaopen();
+            }}
+            className="mhv-btn mhv-btn-gold"
+            style={{ width: '100%', padding: 12, fontSize: 14.5 }}
+          >
             Khai Mở Tụ Bảo Bồn ({nextBowlCost} Vàng)
           </button>
+          {bowlHistory.length > 0 && (
+            <div style={{ background: 'rgba(15,7,3,0.8)', border: '1px solid #92400e', borderRadius: 8, padding: 7, textAlign: 'left', fontSize: 10.5, color: '#fde68a' }}>
+              {bowlHistory.map((h, i) => (
+                <div key={i}>{h}</div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
