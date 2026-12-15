@@ -957,7 +957,7 @@ export const FormationScreen: React.FC = () => {
                   Tăng Cấp
                 </button>
                 <button onClick={() => evolveHero(owned.uid)} className="mhv-btn mhv-btn-emerald" style={{ padding: '6px 2px', fontSize: 10.5 }}>
-                  Hóa Thần
+                  {(owned.evolve + 1) % 3 === 0 ? 'Biến Thân!' : `Hóa Thần ${owned.evolve % 3}/3`}
                 </button>
                 <button onClick={() => upgradeJinshen(owned.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '6px 2px', fontSize: 10.5 }}>
                   Kim Thân {owned.jinshenLv || 0}

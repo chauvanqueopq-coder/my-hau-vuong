@@ -217,22 +217,15 @@ const HERO_EVOLVE_MAP: Record<number, number> = {
   10073: 10352, // Thiết Phiến Công Chúa -> Tiên Thiết Phiến Công Chúa
   10074: 10353, // Lục Nhĩ Mi Hầu -> Tiên Lục Nhĩ Mi Hầu
   10075: 10354, // Đại Bàng Kim Sí Điêu -> Tiên Đại Bàng Sí Điêu
-  // Thần Tướng Cấp 5 -> Hoàn Mỹ
-  10091: 10187,
-  10092: 10188,
-  10093: 10189,
-  10095: 10191,
-  10096: 10192,
-  10097: 10193,
-  10098: 10194,
-  10099: 10195,
 };
 
 const STARTER_NEXT_CODE: Record<string, number> = {
   friend001: 10901, // Nam Chính 1 -> friend002
   friend002: 10899, // Nam Chính 2 -> friend003
+  friend003: 10084, // Nam Chính 3 -> Mỹ Hầu Vương (friend067)
   friend004: 10900, // Nữ Chính 1 -> friend005
   friend005: 10898, // Nữ Chính 2 -> friend006
+  friend006: 10336, // Nữ Chính 3 -> Cửu Thiên Huyền Nữ (friend249)
 };
 
 export function getEvolvedHeroDef(heroId: number): HeroDef | undefined {
@@ -250,6 +243,9 @@ export function getEvolvedHeroDef(heroId: number): HeroDef | undefined {
     const pool = RECRUITABLE_HEROES.filter((h) => h.quality === nextQ && h.id !== cur.id && h.code !== cur.code);
     if (pool.length > 0) return pool[heroId % pool.length];
   }
+  // Quality 5 gods without a different-code mapped form: ascend to another distinct supreme god form
+  const supremePool = RECRUITABLE_HEROES.filter((h) => h.quality === 5 && h.code !== cur.code);
+  if (supremePool.length > 0) return supremePool[heroId % supremePool.length];
   return undefined;
 }
 

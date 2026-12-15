@@ -34,6 +34,13 @@ export const HeroesScreen: React.FC = () => {
   const [detailUid, setDetailUid] = useState<string | null>(null);
   const [evolveModalUid, setEvolveModalUid] = useState<string | null>(null);
   const [transferSourceUid, setTransferSourceUid] = useState<string | null>(null);
+  const [transformShowcase, setTransformShowcase] = useState<{
+    fromCode: string;
+    fromName: string;
+    toCode: string;
+    toName: string;
+    toQuality: number;
+  } | null>(null);
   const [releaseSelected, setReleaseSelected] = useState<string[]>([]);
   const [autoBinh, setAutoBinh] = useState(false);
   const [autoAt, setAutoAt] = useState(false);
@@ -785,8 +792,22 @@ export const HeroesScreen: React.FC = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <button
                   onClick={() => {
+                    const meritCost = 200 + eh.evolve * 250;
+                    const canPay = state.merit >= meritCost;
+                    const willSwap = canPay && (eh.evolve + 1) % 3 === 0 && Boolean(nextForm);
                     evolveHero(eh.uid);
-                    playUiFx('ui_huashen');
+                    if (canPay) {
+                      playUiFx('ui_huashen');
+                      if (willSwap && nextForm) {
+                        setTransformShowcase({
+                          fromCode: ed.code,
+                          fromName: ed.quality === 6 ? state.name : ed.name,
+                          toCode: nextForm.code,
+                          toName: nextForm.name,
+                          toQuality: nextForm.quality,
+                        });
+                      }
+                    }
                   }}
                   className="mhv-btn mhv-btn-gold"
                   style={{ padding: 10, fontSize: 14 }}
@@ -852,6 +873,71 @@ export const HeroesScreen: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Full-Screen Biến Thân Thành Công Showcase */}
+      {transformShowcase && (() => {
+        const tq = QUALITY_META[transformShowcase.toQuality] || QUALITY_META[4];
+        return (
+          <div
+            onClick={() => setTransformShowcase(null)}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex: 92,
+              backgroundImage: `url(${rawUrl('ui/xianyou/disable/cardInfo_allBg.jpg')})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16,
+              gap: 12,
+              textAlign: 'center',
+            }}
+          >
+            <div
+              style={{
+                padding: '6px 22px',
+                borderRadius: 99,
+                border: '2px solid #fde047',
+                background: 'linear-gradient(90deg, rgba(127,29,29,0.92), rgba(185,28,28,0.96), rgba(127,29,29,0.92))',
+                color: '#fef08a',
+                fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                fontWeight: 900,
+                fontSize: 18,
+                boxShadow: '0 0 24px rgba(250,204,21,0.8)',
+              }}
+            >
+              HÓA THẦN BIẾN THÂN THÀNH CÔNG!
+            </div>
+
+            <div style={{ fontSize: 13, fontWeight: 900, color: '#fffbeb', textShadow: '0 2px 4px #000' }}>
+              {transformShowcase.fromName} ➜ <span style={{ color: '#fde047' }}>[{tq.label}] {transformShowcase.toName}</span>
+            </div>
+
+            <img
+              src={getHeroFullBody(transformShowcase.toCode)}
+              alt={transformShowcase.toName}
+              className="anim-float"
+              style={{
+                width: 250,
+                height: 300,
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 0 22px rgba(254,240,138,0.95)) drop-shadow(0 12px 16px rgba(0,0,0,0.65))',
+              }}
+            />
+
+            <button
+              onClick={() => setTransformShowcase(null)}
+              className="mhv-btn mhv-btn-gold"
+              style={{ padding: '10px 28px', fontSize: 14 }}
+            >
+              Xác Nhận
+            </button>
+          </div>
+        );
+      })()}
+
       {/* Original APK UI Effect Overlay (HuaShen / HeTi / ChuanCheng) */}
       {uiFx && (
         <div
