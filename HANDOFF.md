@@ -58,7 +58,8 @@ node server.mjs
 
 1. **Không dùng hiệu ứng que/tia SVG bay thẳng** trong `BattleScreen.tsx` — người dùng không thích các đường kẻ que chiêu thức, giữ nguyên hiệu ứng lao đánh và nổ trúng đích sạch sẽ.
 2. **Tách biệt rõ Map Giang Hồ và Leo Tháp** — không gộp chung hai màn hình này.
-3. **Ảnh toàn thân HD (`public/assets/sprites/`)**:
-   - Đã có **37 mã tướng** được gắn ảnh toàn thân HD trong `src/data/generated/spriteManifest.json` (gồm Ngộ Không, Dương Tiễn, Phật Tổ, Trư Bát Giới, Quan Âm, Na Tra, Ngưu Ma Vương, Vô Thiên, Ngọc Hoàng, Vương Mẫu, Lão Quân/Bồ Đề, Thông Thiên/Nguyên Thủy, Nữ Oa/Cửu Thiên, Lôi Chấn Tử, cùng các tướng khởi đầu).
-   - Các tướng còn lại hiện dùng khung thẻ cổ trang đẹp kết hợp chân dung gốc `93×93`; nếu người dùng yêu cầu vẽ thêm ảnh toàn thân cho các tướng còn lại, chỉ cần tạo ảnh lưu vào `public/assets/sprites/` và đăng ký thêm trong `src/data/generated/spriteManifest.json`.
+3. **Tài nguyên gốc 100% trích xuất từ APK `com.apowo.godhelp.uc_7273.com.apk`**:
+   - **149/149 tướng toàn thân trong suốt gốc** (`public/assets/sprites/friend*_a.png`) + **349 ảnh dải chiến đấu gốc** (`*_c.png`) + **36 ảnh Thú Cưỡi toàn thân gốc** (`pet*_a.png`) đều đã đăng ký trong `src/data/generated/spriteManifest.json`.
+   - **46 bộ animation hiệu ứng chiêu thức gốc Cocos2d** + **3 UI Effect gốc** (`ui_huashen`, `ui_heti`, `ui_chuancheng`) nằm tại `public/assets/battle_fx/` và `src/data/generated/battleFxManifest.json`, phát trực tiếp bằng `src/components/SpriteFxPlayer.tsx`.
+   - Giao diện đồng bộ chuẩn bản gốc *Mỹ Hầu Vương Mobile*: TopHud xanh ngọc trong suốt, HomeScreen bản đồ đảo nổi `bg_shenmiao_22.png` với biển gỗ chỉ đường, BattleScreen dải tướng thoáng không hộp đục, Trận Hình/Tìm Tiên 3 Tiên Sơn/Đài Chiêu Tiên/Hóa Thần/Siêu Độ/Thần Miếu Vuốt & Lắc & Cướp Tín Đồ/Thần Nông Đỉnh/Vạn Thần Điện/Tiên Minh Chiến/Kỳ Vận & Giftcode theo tông giấy cuộn sáng cổ trang.
 4. **Ngôn ngữ**: Luôn giao tiếp ngắn gọn, rõ ràng bằng tiếng Việt.

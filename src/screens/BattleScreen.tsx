@@ -607,7 +607,7 @@ export const BattleScreen: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 5, minWidth: 0, flex: 1 }}>
           <div style={{ minWidth: 0, textAlign: 'right' }}>
             <div style={{ fontSize: 10.5, fontWeight: 900, color: '#fca5a5', textShadow: OUTLINE_DARK, lineHeight: 1.1 }}>
-              Khí thế: {sim.enemyPower.toLocaleString()}
+              Tiên Lực: {sim.enemyPower.toLocaleString()}
             </div>
             <div
               style={{
@@ -620,7 +620,10 @@ export const BattleScreen: React.FC = () => {
                 textOverflow: 'ellipsis',
               }}
             >
-              {!sim.playerFirst ? '⚡ ' : ''}{activeBattle.title}
+              {!sim.playerFirst && (
+                <span style={{ color: '#38bdf8', fontWeight: 900, fontSize: 10 }}>Đánh Trước • </span>
+              )}
+              {activeBattle.title}
             </div>
           </div>
           <img

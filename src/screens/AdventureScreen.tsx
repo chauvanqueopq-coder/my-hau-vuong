@@ -288,8 +288,8 @@ export const AdventureScreen: React.FC = () => {
           { name: 'Hồng Hoang Điện', boss: 'Đông Hoàng Thái Nhất', code: 'friend223', lv: state.level + 9, gold: 180, merit: 520 },
         ];
         return (
-          <div className="mhv-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div className="mhv-title" style={{ textAlign: 'center', fontSize: 19 }}>VẠN THẦN ĐIỆN • THỬ THÁCH CHƯ THẦN</div>
+          <div className="mhv-parchment" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ textAlign: 'center', fontSize: 18 }}>VẠN THẦN ĐIỆN • THỬ THÁCH CHƯ THẦN</div>
             {halls.map((h) => (
               <div
                 key={h.name}
@@ -297,7 +297,7 @@ export const AdventureScreen: React.FC = () => {
                   padding: 9,
                   borderRadius: 9,
                   border: '1.5px solid #b45309',
-                  background: 'rgba(22,10,5,0.88)',
+                  background: '#fffbeb',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 9,
@@ -309,9 +309,9 @@ export const AdventureScreen: React.FC = () => {
                   style={{ width: 58, height: 74, objectFit: 'contain', flexShrink: 0 }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 900, fontSize: 13.5, color: '#fde047' }}>{h.name}</div>
-                  <div style={{ fontSize: 11, color: '#fed7aa' }}>Chủ Điện: {h.boss} (Lv.{h.lv})</div>
-                  <div style={{ fontSize: 10.5, color: '#86efac' }}>Thưởng: +{h.gold} Vàng • +{h.merit} Công Đức</div>
+                  <div style={{ fontWeight: 900, fontSize: 13.5, color: '#7c2d12' }}>{h.name}</div>
+                  <div style={{ fontSize: 11, color: '#5c3310' }}>Chủ Điện: <b>{h.boss}</b> (Lv.{h.lv})</div>
+                  <div style={{ fontSize: 10.5, color: '#15803d', fontWeight: 800 }}>Thưởng: +{h.gold} Vàng • +{h.merit} Công Đức</div>
                 </div>
                 <button
                   onClick={() => {
@@ -359,9 +359,9 @@ export const AdventureScreen: React.FC = () => {
       {/* C. KỲ VẬN • GIẬT HỒNG BAO • GIFTCODE (QiyunPanel + Qianghongbao + CDKey) */}
       {tab === 'qiyun' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-          <div className="mhv-panel" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="mhv-parchment" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="mhv-title" style={{ fontSize: 18 }}>KỲ VẬN TAM GIỚI • BỐC QUẺ</div>
-            <div style={{ fontSize: 12, color: '#fef3c7' }}>
+            <div style={{ fontSize: 12, color: '#5c3310', fontWeight: 700 }}>
               {qiyunResult || 'Bốc quẻ Kỳ Vận hằng ngày nhận lộc Đại Cát (Vàng, Bạc, Công Đức)!'}
             </div>
             <button
@@ -383,7 +383,7 @@ export const AdventureScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="mhv-panel" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="mhv-parchment" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="mhv-title" style={{ fontSize: 18 }}>GIẬT HỒNG BAO TOÀN SERVER</div>
             <button
               disabled={hongbaoGrabbed}
@@ -399,9 +399,9 @@ export const AdventureScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="mhv-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="mhv-parchment" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="mhv-title" style={{ fontSize: 17, textAlign: 'center' }}>NHẬP GIFTCODE (CDKEY)</div>
-            <div style={{ fontSize: 11, color: '#fde68a', textAlign: 'center' }}>
+            <div style={{ fontSize: 11, color: '#7c2d12', textAlign: 'center', fontWeight: 700 }}>
               Mã gợi ý: <b>MHV2026</b> • <b>DAITHANH</b> • <b>VIP999</b>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -1810,13 +1810,13 @@ export const AdventureScreen: React.FC = () => {
 
       {/* 10. THIÊN THƯ CÁC */}
       {tab === 'books' && (
-        <div className="mhv-panel" style={{ padding: 16, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="mhv-title" style={{ fontSize: 21 }}>TÀNG KINH CÁC • THIÊN THƯ</div>
+        <div className="mhv-parchment" style={{ padding: 16, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="mhv-title" style={{ fontSize: 20 }}>TÀNG KINH CÁC • THIÊN THƯ</div>
           <img src={spriteUrl('book001_b.png')} alt="Thiên Thư" style={{ width: 84, height: 84, margin: '0 auto' }} />
-          <div style={{ fontSize: 13, color: '#fde68a', fontWeight: 800 }}>
+          <div style={{ fontSize: 13, color: '#991b1b', fontWeight: 900 }}>
             Đang sở hữu: {state.books.length} cuốn Thiên Thư
           </div>
-          <p style={{ fontSize: 12.5, color: '#fef3c7', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12.5, color: '#5c3310', lineHeight: 1.5, fontWeight: 700 }}>
             Dùng Công Đức thỉnh 1 cuốn Thiên Thư ngẫu nhiên trong 40 cuốn gốc để lắp vào ô Thiên Thư trong Tiên Trận!
           </p>
           <button onClick={studyBook} className="mhv-btn mhv-btn-gold" style={{ width: '100%', padding: 12, fontSize: 14.5 }}>

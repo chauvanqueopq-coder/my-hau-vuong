@@ -105,11 +105,11 @@ export const ArenaScreen: React.FC = () => {
         gap: 10,
       }}
     >
-      <div className="mhv-panel" style={{ padding: 11, textAlign: 'center' }}>
+      <div className="mhv-parchment" style={{ padding: 11, textAlign: 'center' }}>
         <div className="mhv-title" style={{ fontSize: 19 }}>ĐẤU PHÁP • LUẬN TIÊN</div>
-        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5, fontWeight: 800 }}>
-          <span style={{ color: '#fde047' }}>Thứ hạng: #{state.arenaRank}</span>
-          <span style={{ color: '#7dd3fc' }}>Điểm Đấu Trường: {state.arenaPoints}</span>
+        <div style={{ marginTop: 5, display: 'flex', justifyContent: 'center', gap: 16, fontSize: 12.5, fontWeight: 900 }}>
+          <span style={{ color: '#b91c1c' }}>Thứ hạng: #{state.arenaRank}</span>
+          <span style={{ color: '#0369a1' }}>Điểm Đấu Trường: {state.arenaPoints}</span>
         </div>
         <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
           <button onClick={() => setTab('rank')} className={`mhv-btn ${tab === 'rank' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}>

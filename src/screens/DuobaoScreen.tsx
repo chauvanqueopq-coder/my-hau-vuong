@@ -73,9 +73,9 @@ export const DuobaoScreen: React.FC = () => {
         gap: 10,
       }}
     >
-      <div className="mhv-panel" style={{ padding: 11, textAlign: 'center' }}>
-        <div className="mhv-title" style={{ fontSize: 19 }}>🔮 ĐOẠT BẢO • CƯỚP MẢNH PHÁP BẢO</div>
-        <div style={{ fontSize: 11.5, color: '#fde68a', marginTop: 3 }}>
+      <div className="mhv-parchment" style={{ padding: 11, textAlign: 'center' }}>
+        <div className="mhv-title" style={{ fontSize: 19 }}>ĐOẠT BẢO • CƯỚP MẢNH PHÁP BẢO</div>
+        <div style={{ fontSize: 11.5, color: '#5c3310', marginTop: 3, fontWeight: 700 }}>
           Thu thập đủ <strong>4 mảnh</strong> để ghép thành Pháp Bảo cấp Giáp • Cực • Thần!
         </div>
       </div>
@@ -88,10 +88,10 @@ export const DuobaoScreen: React.FC = () => {
           return (
             <div
               key={m.id}
-              className="mhv-panel"
+              className="mhv-parchment"
               style={{
                 padding: 9,
-                borderColor: canCraft ? '#4ade80' : qm.border,
+                borderColor: canCraft ? '#16a34a' : '#92400e',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -111,8 +111,8 @@ export const DuobaoScreen: React.FC = () => {
                   objectFit: 'contain',
                 }}
               />
-              <div style={{ fontWeight: 900, fontSize: 12.5, color: qm.color }}>{m.name}</div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: canCraft ? '#4ade80' : '#fde68a' }}>
+              <div style={{ fontWeight: 900, fontSize: 12.5, color: '#7c2d12' }}>{m.name}</div>
+              <div style={{ fontSize: 11, fontWeight: 900, color: canCraft ? '#15803d' : '#b45309' }}>
                 Mảnh: {frags} / 4
               </div>
               {canCraft ? (
@@ -121,15 +121,15 @@ export const DuobaoScreen: React.FC = () => {
                   className="mhv-btn mhv-btn-emerald"
                   style={{ width: '100%', padding: '6px 6px', fontSize: 11.5 }}
                 >
-                  ✨ Ghép Pháp Bảo
+                  Ghép Pháp Bảo
                 </button>
               ) : (
                 <button
                   onClick={() => raidFragment(m)}
-                  className="mhv-btn"
+                  className="mhv-btn mhv-btn-gold"
                   style={{ width: '100%', padding: '6px 6px', fontSize: 11.5 }}
                 >
-                  ⚔️ Đoạt Mảnh (2 ⚡)
+                  Đoạt Mảnh (2 ⚡)
                 </button>
               )}
             </div>
