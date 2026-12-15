@@ -41,8 +41,17 @@ export const AdventureScreen: React.FC = () => {
     runWilderness,
     buyWildernessShop,
     startBattle,
+    grantEventReward,
     showToast,
   } = useGame();
+
+  const savedEv = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('mhv_events_v1') || '{}');
+    } catch {
+      return {};
+    }
+  })();
 
   const [tab, setTab] = useState<ActTab>('tournament');
   const [minhChuSub, setMinhChuSub] = useState<'arena' | 'gods'>('arena');
@@ -52,18 +61,28 @@ export const AdventureScreen: React.FC = () => {
   const [autoGods, setAutoGods] = useState(false);
   const [seclusionUid, setSeclusionUid] = useState<string>(state.heroes[0]?.uid || '');
   const [bossBuff, setBossBuff] = useState<0 | 1 | 2>(0); // 0: Thường, 1: Cổ Vũ +20%, 2: Cuồng Chiến +40%
-  const [bossChestsClaimed, setBossChestsClaimed] = useState<number[]>([]);
+  const [bossChestsClaimed, setBossChestsClaimed] = useState<number[]>(savedEv.bossChestsClaimed || []);
   const [voyageLog, setVoyageLog] = useState<string[]>([
-    '⛵ Hạm đội đã sẵn sàng xuất kích tại Đông Hải Long Cung.',
+    'Hạm đội đã sẵn sàng xuất kích tại Đông Hải Long Cung.',
   ]);
   const [bowlHistory, setBowlHistory] = useState<string[]>([]);
   const [qiyunResult, setQiyunResult] = useState<string | null>(null);
-  const [hongbaoGrabbed, setHongbaoGrabbed] = useState(false);
+  const [qiyunUsedToday, setQiyunUsedToday] = useState<boolean>(Boolean(savedEv.qiyunUsedToday));
+  const [hongbaoGrabbed, setHongbaoGrabbed] = useState<boolean>(Boolean(savedEv.hongbaoGrabbed));
   const [giftcode, setGiftcode] = useState('');
-  const [usedCodes, setUsedCodes] = useState<string[]>([]);
-  const [signedDays, setSignedDays] = useState<number[]>([1]);
-  const [firstPayClaimed, setFirstPayClaimed] = useState(false);
-  const [monthlyClaimed, setMonthlyClaimed] = useState(false);
+  const [usedCodes, setUsedCodes] = useState<string[]>(savedEv.usedCodes || []);
+  const [signedDays, setSignedDays] = useState<number[]>(savedEv.signedDays || [1]);
+  const [firstPayClaimed, setFirstPayClaimed] = useState<boolean>(Boolean(savedEv.firstPayClaimed));
+  const [monthlyClaimed, setMonthlyClaimed] = useState<boolean>(Boolean(savedEv.monthlyClaimed));
+
+  const persistEv = (patch: Record<string, unknown>) => {
+    try {
+      const cur = JSON.parse(localStorage.getItem('mhv_events_v1') || '{}');
+      localStorage.setItem('mhv_events_v1', JSON.stringify({ ...cur, ...patch }));
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const tabs: { id: ActTab; label: string; sprite: string }[] = [
     { id: 'checkin30', label: 'Điểm Danh', sprite: 'item006_b.png' },
@@ -286,9 +305,23 @@ export const AdventureScreen: React.FC = () => {
                   key={day}
                   disabled={done}
                   onClick={() => {
-                    setSignedDays((prev) => [...prev, day]);
-                    claimCheckin();
-                    showToast(`Điểm danh Ngày ${day} thành công! Nhận quà điểm danh.`);
+                    const nextDays = [...signedDays, day];
+                    setSignedDays(nextDays);
+                    persistEv({ signedDays: nextDays });
+                    if (isBig) {
+                      grantEventReward({
+                        gold: 150,
+                        goldChest: 1,
+                        merit: 150,
+                        message: `Điểm danh Ngày ${day} thành công! (+1 Rương Vàng • +150 Vàng • +150 CĐ)`,
+                      });
+                    } else {
+                      grantEventReward({
+                        gold: day * 20,
+                        silver: 5000 + day * 500,
+                        message: `Điểm danh Ngày ${day} thành công! (+${day * 20} Vàng • +${(5000 + day * 500).toLocaleString()} Bạc)`,
+                      });
+                    }
                   }}
                   style={{
                     padding: '6px 2px',
@@ -340,8 +373,14 @@ export const AdventureScreen: React.FC = () => {
               disabled={firstPayClaimed}
               onClick={() => {
                 setFirstPayClaimed(true);
+                persistEv({ firstPayClaimed: true });
                 claimSevenDay(7);
-                showToast('Đã nhận trọn bộ Quà Nạp Đầu + Đấu Chiến Thắng Phật!');
+                grantEventReward({
+                  gold: 1500,
+                  silver: 50000,
+                  goldChest: 2,
+                  message: 'Đã nhận trọn bộ Quà Nạp Đầu (+1.500 Vàng • +50.000 Bạc • 2 Rương Vàng)!',
+                });
               }}
               className={`mhv-btn ${firstPayClaimed ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
               style={{ width: '100%', padding: 10, fontSize: 13.5 }}
@@ -359,8 +398,13 @@ export const AdventureScreen: React.FC = () => {
               disabled={monthlyClaimed}
               onClick={() => {
                 setMonthlyClaimed(true);
-                claimCheckin();
-                showToast('Đã lĩnh phúc lợi Thẻ Tháng hôm nay (+300 Vàng • +20k Bạc)!');
+                persistEv({ monthlyClaimed: true });
+                grantEventReward({
+                  gold: 300,
+                  silver: 20000,
+                  stamina: 10,
+                  message: 'Đã lĩnh phúc lợi Thẻ Tháng hôm nay (+300 Vàng • +20.000 Bạc • +10 Thể Lực)!',
+                });
               }}
               className={`mhv-btn ${monthlyClaimed ? 'mhv-btn-dark' : 'mhv-btn-emerald'}`}
               style={{ width: '100%', padding: 10, fontSize: 13 }}
@@ -495,21 +539,29 @@ export const AdventureScreen: React.FC = () => {
               {qiyunResult || 'Bốc quẻ Kỳ Vận hằng ngày nhận lộc Đại Cát (Vàng, Bạc, Công Đức)!'}
             </div>
             <button
+              disabled={qiyunUsedToday}
               onClick={() => {
                 const outcomes = [
-                  'Quẻ ĐẠI CÁT: Vạn sự hanh thông! (+200 Vàng • +20.000 Bạc)',
-                  'Quẻ THƯỢNG CÁT: Quý nhân phù trợ! (+150 Vàng • +300 Công Đức)',
-                  'Quẻ HỒNG VẬN: Tài lộc dồi dào! (+300 Vàng • +15 Thể Lực)',
+                  { msg: 'Quẻ ĐẠI CÁT: Vạn sự hanh thông! (+200 Vàng • +20.000 Bạc)', gold: 200, silver: 20000 },
+                  { msg: 'Quẻ THƯỢNG CÁT: Quý nhân phù trợ! (+150 Vàng • +300 Công Đức)', gold: 150, merit: 300 },
+                  { msg: 'Quẻ HỒNG VẬN: Tài lộc dồi dào! (+300 Vàng • +15 Thể Lực)', gold: 300, stamina: 15 },
                 ];
                 const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
-                setQiyunResult(pick);
-                claimCheckin();
-                showToast(pick);
+                setQiyunResult(pick.msg);
+                setQiyunUsedToday(true);
+                persistEv({ qiyunUsedToday: true });
+                grantEventReward({
+                  gold: pick.gold,
+                  silver: pick.silver,
+                  merit: pick.merit,
+                  stamina: pick.stamina,
+                  message: pick.msg,
+                });
               }}
-              className="mhv-btn mhv-btn-gold"
+              className={`mhv-btn ${qiyunUsedToday ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
               style={{ width: '100%', padding: 10, fontSize: 13 }}
             >
-              Gieo Quẻ Kỳ Vận
+              {qiyunUsedToday ? 'Đã Gieo Quẻ Hôm Nay' : 'Gieo Quẻ Kỳ Vận'}
             </button>
           </div>
 
@@ -519,8 +571,13 @@ export const AdventureScreen: React.FC = () => {
               disabled={hongbaoGrabbed}
               onClick={() => {
                 setHongbaoGrabbed(true);
-                claimSpendMilestone(200);
-                showToast('Chúc mừng! Bạn giật được Hồng Bao Lì Xì Đại Cát!');
+                persistEv({ hongbaoGrabbed: true });
+                grantEventReward({
+                  gold: 288,
+                  silver: 28888,
+                  merit: 200,
+                  message: 'Chúc mừng! Giật Hồng Bao Đại Cát nhận +288 Vàng • +28.888 Bạc • +200 CĐ!',
+                });
               }}
               className={`mhv-btn ${hongbaoGrabbed ? 'mhv-btn-dark' : 'mhv-btn-emerald'}`}
               style={{ width: '100%', padding: 10, fontSize: 13 }}
@@ -532,7 +589,7 @@ export const AdventureScreen: React.FC = () => {
           <div className="mhv-parchment" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div className="mhv-title" style={{ fontSize: 17, textAlign: 'center' }}>NHẬP GIFTCODE (CDKEY)</div>
             <div style={{ fontSize: 11, color: '#7c2d12', textAlign: 'center', fontWeight: 700 }}>
-              Mã gợi ý: <b>MHV2026</b> • <b>DAITHANH</b> • <b>VIP999</b>
+              Mã gợi ý: <b>MHV2026</b> • <b>DAITHANH</b> • <b>VIP999</b> • <b>TANTHU</b>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <input
@@ -554,17 +611,24 @@ export const AdventureScreen: React.FC = () => {
                 onClick={() => {
                   const code = giftcode.trim().toUpperCase();
                   if (!['MHV2026', 'DAITHANH', 'VIP999', 'TANTHU'].includes(code)) {
-                    showToast('Mã Giftcode không hợp lệ! Thử: MHV2026, DAITHANH, VIP999.');
+                    showToast('Mã Giftcode không hợp lệ! Thử: MHV2026, DAITHANH, VIP999, TANTHU.');
                     return;
                   }
                   if (usedCodes.includes(code)) {
                     showToast(`Mã ${code} đã được sử dụng!`);
                     return;
                   }
-                  setUsedCodes((prev) => [...prev, code]);
+                  const nextCodes = [...usedCodes, code];
+                  setUsedCodes(nextCodes);
+                  persistEv({ usedCodes: nextCodes });
                   setGiftcode('');
-                  claimSevenDay(1);
-                  showToast(`Đổi thành công Giftcode ${code}! Quà đã gửi vào hành trang.`);
+                  grantEventReward({
+                    gold: 500,
+                    silver: 50000,
+                    merit: 500,
+                    goldChest: 2,
+                    message: `Đổi thành công Giftcode ${code}! (+500 Vàng • +50.000 Bạc • +500 CĐ • 2 Rương Vàng)`,
+                  });
                 }}
                 className="mhv-btn mhv-btn-gold"
                 style={{ padding: '7px 14px', fontSize: 12.5 }}

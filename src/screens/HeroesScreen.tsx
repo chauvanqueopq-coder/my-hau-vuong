@@ -9,6 +9,7 @@ import {
   QUALITY_META,
   RECRUITABLE_HEROES,
   computeHeroStats,
+  getEvolvedHeroDef,
   getHeroAvatar,
   getHeroFullBody,
   getMagicIcon,
@@ -646,10 +647,13 @@ export const HeroesScreen: React.FC = () => {
         const ed = eh ? HERO_MAP.get(eh.heroId) : undefined;
         if (!eh || !ed) return null;
         const eqm = QUALITY_META[ed.quality] || QUALITY_META[2];
+        const nextForm = getEvolvedHeroDef(eh.heroId);
+        const nextQm = nextForm ? QUALITY_META[nextForm.quality] || QUALITY_META[4] : eqm;
         const curPct = eh.evolve * 10 + 2;
         const nextPct = (eh.evolve + 1) * 10 + 2;
-        const reqMerit = (eh.evolve + 1) * 200;
-        const reqStage = Math.min(3, eh.evolve + 1);
+        const reqMerit = 200 + eh.evolve * 250;
+        const stageProgress = eh.evolve % 3;
+        const willTransformNow = (eh.evolve + 1) % 3 === 0 && Boolean(nextForm);
         return (
           <div
             style={{
@@ -716,7 +720,7 @@ export const HeroesScreen: React.FC = () => {
                   <div>Cấp: <span style={{ color: '#b91c1c' }}>{eqm.label}</span></div>
                   <div>Cấp độ hóa thần: <b style={{ color: '#451a03' }}>{eh.evolve}</b></div>
                   <div>Điểm Công Đức: <b style={{ color: state.merit >= reqMerit ? '#15803d' : '#b91c1c' }}>{state.merit}/{reqMerit}</b></div>
-                  <div>Tiến độ biến thân: <b>{reqStage}/3</b></div>
+                  <div>Tiến độ biến thân: <b style={{ color: '#b91c1c' }}>{stageProgress}/3</b></div>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -747,15 +751,33 @@ export const HeroesScreen: React.FC = () => {
                 }}
               >
                 <div style={{ fontSize: 11.5, fontWeight: 800, color: '#78350f', marginBottom: 8 }}>
-                  Hóa Thần đạt cấp 3, Tiên Hữu sẽ biến thân (+{nextPct}% Toàn Thuộc Tính)
+                  {nextForm
+                    ? willTransformNow
+                      ? `Bấm Hóa Thần ngay để BIẾN THÂN thành ${nextForm.name}!`
+                      : `Đạt Hóa Thần cấp ${eh.evolve - stageProgress + 3} sẽ biến thân thành ${nextForm.name}`
+                    : `Đã đạt hình thái tối thượng (+${nextPct}% Toàn Thuộc Tính)`}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
-                  <div style={{ width: 58, height: 58, borderRadius: '50%', border: `2.5px solid ${eqm.border}`, overflow: 'hidden', background: '#1c0f08' }}>
-                    <img src={getHeroAvatar(ed.code)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                    <div style={{ width: 58, height: 58, borderRadius: '50%', border: `2.5px solid ${eqm.border}`, overflow: 'hidden', background: '#1c0f08' }}>
+                      <img src={getHeroAvatar(ed.code)} alt={ed.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    </div>
+                    <span style={{ fontSize: 10, fontWeight: 800, color: '#5c3310', maxWidth: 88, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {ed.quality === 6 ? state.name : ed.name}
+                    </span>
                   </div>
                   <span style={{ fontSize: 24, fontWeight: 900, color: '#d97706' }}>➜</span>
-                  <div style={{ width: 58, height: 58, borderRadius: '50%', border: '2.5px solid #facc15', overflow: 'hidden', background: '#1c0f08', boxShadow: '0 0 14px rgba(250,204,21,0.85)' }}>
-                    <img src={getHeroAvatar(ed.code)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(1.12) saturate(1.2)' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                    <div style={{ width: 62, height: 62, borderRadius: '50%', border: `3px solid ${nextQm.border}`, overflow: 'hidden', background: '#1c0f08', boxShadow: '0 0 16px rgba(250,204,21,0.9)' }}>
+                      <img
+                        src={getHeroAvatar((nextForm || ed).code)}
+                        alt={(nextForm || ed).name}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                    <span style={{ fontSize: 10.5, fontWeight: 900, color: '#b91c1c', maxWidth: 104, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {nextForm ? `[${nextQm.label}] ${nextForm.name}` : `${ed.name} +${eh.evolve + 1}`}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -769,7 +791,7 @@ export const HeroesScreen: React.FC = () => {
                   className="mhv-btn mhv-btn-gold"
                   style={{ padding: 10, fontSize: 14 }}
                 >
-                  Hóa Thần
+                  {willTransformNow ? 'Hóa Thần • Biến Thân!' : 'Hóa Thần'}
                 </button>
                 <button
                   onClick={() => setEvolveModalUid(null)}

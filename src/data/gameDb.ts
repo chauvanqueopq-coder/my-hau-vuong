@@ -200,6 +200,59 @@ export function getHeroBattleStrip(code: string): string {
   return getHeroPortrait(code);
 }
 
+const HERO_EVOLVE_MAP: Record<number, number> = {
+  // Tây Du & Thần Thoại biến thân chuẩn gốc
+  10083: 10084, // Tôn Ngộ Không -> Mỹ Hầu Vương
+  10084: 10097, // Mỹ Hầu Vương -> Đấu Chiến Thắng Phật
+  10063: 10085, // Dương Tiễn -> Nhị Lang Thần
+  10085: 10096, // Nhị Lang Thần -> Hiển Thánh Chân Quân
+  10045: 10086, // Trư Ngộ Năng -> Tịnh Đàn Sử Giả
+  10046: 10087, // Sa Ngộ Tĩnh -> Kim Thân La Hán
+  10054: 10088, // Lữ Động Tân -> Thuần Dương Chân Tiên
+  10071: 10089, // Ngưu Ma Vương -> Bình Thiên Đại Thánh
+  10058: 10090, // Na Tra -> Tiên Na Tra
+  10055: 10104, // Hậu Nghệ -> Tiên Hậu Nghệ
+  10052: 10350, // Bồ Đề Lão Tổ -> Tiên Bồ Đề Lão Tổ
+  10072: 10351, // Hồng Hài Nhi -> Tiên Hồng Hài Nhi
+  10073: 10352, // Thiết Phiến Công Chúa -> Tiên Thiết Phiến Công Chúa
+  10074: 10353, // Lục Nhĩ Mi Hầu -> Tiên Lục Nhĩ Mi Hầu
+  10075: 10354, // Đại Bàng Kim Sí Điêu -> Tiên Đại Bàng Sí Điêu
+  // Thần Tướng Cấp 5 -> Hoàn Mỹ
+  10091: 10187,
+  10092: 10188,
+  10093: 10189,
+  10095: 10191,
+  10096: 10192,
+  10097: 10193,
+  10098: 10194,
+  10099: 10195,
+};
+
+const STARTER_NEXT_CODE: Record<string, number> = {
+  friend001: 10901, // Nam Chính 1 -> friend002
+  friend002: 10899, // Nam Chính 2 -> friend003
+  friend004: 10900, // Nữ Chính 1 -> friend005
+  friend005: 10898, // Nữ Chính 2 -> friend006
+};
+
+export function getEvolvedHeroDef(heroId: number): HeroDef | undefined {
+  const cur = HERO_MAP.get(heroId);
+  if (!cur) return undefined;
+  const mappedId = HERO_EVOLVE_MAP[heroId];
+  if (mappedId && HERO_MAP.has(mappedId)) return HERO_MAP.get(mappedId);
+  if (cur.quality === 6) {
+    const nextStarterId = STARTER_NEXT_CODE[cur.code];
+    if (nextStarterId && HERO_MAP.has(nextStarterId)) return HERO_MAP.get(nextStarterId);
+    return undefined;
+  }
+  if (cur.quality < 5) {
+    const nextQ = Math.min(5, cur.quality + 1);
+    const pool = RECRUITABLE_HEROES.filter((h) => h.quality === nextQ && h.id !== cur.id && h.code !== cur.code);
+    if (pool.length > 0) return pool[heroId % pool.length];
+  }
+  return undefined;
+}
+
 export function getEquipIcon(code: string): string {
   const candidates = [`${code}_b.png`, `${code}.png`, 'equip001_b.png'];
   for (const c of candidates) {

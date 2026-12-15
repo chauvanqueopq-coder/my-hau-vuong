@@ -4,7 +4,7 @@ import { HERO_MAP, STARTER_PROFILES, getHeroAvatar, getHeroFullBody, spriteUrl }
 import { ChatModal } from './GuildAndPowerScreen';
 
 export const HomeScreen: React.FC = () => {
-  const { state, navigate, toggleMute, claimCheckin, showToast, resetGame } = useGame();
+  const { state, navigate, toggleMute, grantEventReward, showToast, resetGame } = useGame();
   const [showChat, setShowChat] = useState(false);
   const [modal, setModal] = useState<'mail' | 'friends' | 'settings' | null>(null);
   const [claimedMails, setClaimedMails] = useState<number[]>([]);
@@ -343,8 +343,13 @@ export const HomeScreen: React.FC = () => {
                     disabled={done}
                     onClick={() => {
                       setClaimedMails((p) => [...p, m.id]);
-                      claimCheckin();
-                      showToast(`Đã nhận quà từ thư "${m.title}"!`);
+                      grantEventReward({
+                        gold: 200,
+                        silver: 20000,
+                        merit: 200,
+                        stamina: 10,
+                        message: `Đã nhận quà từ thư "${m.title}" (+200 Vàng • +20.000 Bạc • +10 TL)!`,
+                      });
                     }}
                     className={`mhv-btn ${done ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
                     style={{ padding: '5px 9px', fontSize: 11, flexShrink: 0 }}
@@ -387,8 +392,11 @@ export const HomeScreen: React.FC = () => {
                     disabled={sent}
                     onClick={() => {
                       setGiftedFriends((p) => [...p, f.name]);
-                      claimCheckin();
-                      showToast(`Đã tặng & nhận Bàn Đào Thể Lực cùng ${f.name}!`);
+                      grantEventReward({
+                        stamina: 5,
+                        silver: 5000,
+                        message: `Đã tặng & nhận +5 Thể Lực cùng ${f.name}!`,
+                      });
                     }}
                     className={`mhv-btn ${sent ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
                     style={{ padding: '5px 8px', fontSize: 10.5 }}

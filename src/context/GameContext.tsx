@@ -17,6 +17,7 @@ import {
   TEMPLE_TASKS,
   TOWER_LEVELS,
   VIP_CONFIGS,
+  getEvolvedHeroDef,
 } from '../data/gameDb';
 import { audioEngine } from '../engine/audio';
 import type {
@@ -284,6 +285,15 @@ interface GameContextValue {
   claimVipPack: (vipLevel: number) => void;
   rerollHorseGenius: (horseUid: string) => void;
   breakthroughGold: (heroUid: string) => void;
+  grantEventReward: (opts: {
+    gold?: number;
+    silver?: number;
+    merit?: number;
+    stamina?: number;
+    spirit?: number;
+    goldChest?: number;
+    message: string;
+  }) => void;
   gmApply: (updater: (prev: PlayerState) => PlayerState, message: string) => void;
   resetGame: () => void;
 }
@@ -595,12 +605,24 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         showToast(`Không đủ Công Đức (cần ${meritCost})`);
         return prev;
       }
-      audioEngine.playSfx('upgrade');
-      showToast(`Hóa Thần thành công lên +${target.evolve + 1}! Toàn bộ chỉ số +20%`);
+      const nextEvolve = target.evolve + 1;
+      const curDef = HERO_MAP.get(target.heroId);
+      const nextForm = nextEvolve % 3 === 0 ? getEvolvedHeroDef(target.heroId) : undefined;
+      if (nextForm) {
+        audioEngine.playSfx('card');
+        showToast(`BIẾN THÂN THÀNH CÔNG! ${curDef?.name || 'Tiên Hữu'} đã hóa thân thành ${nextForm.name}!`);
+      } else {
+        audioEngine.playSfx('upgrade');
+        showToast(`Hóa Thần thành công lên cấp ${nextEvolve}! (${nextEvolve % 3}/3 tiến độ biến thân)`);
+      }
       return {
         ...prev,
         merit: prev.merit - meritCost,
-        heroes: prev.heroes.map((h) => (h.uid === heroUid ? { ...h, evolve: h.evolve + 1 } : h)),
+        heroes: prev.heroes.map((h) =>
+          h.uid === heroUid
+            ? { ...h, evolve: nextEvolve, heroId: nextForm ? nextForm.id : h.heroId }
+            : h
+        ),
       };
     });
   }, [showToast]);
@@ -1885,6 +1907,34 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }, [showToast]);
 
+  const grantEventReward = useCallback(
+    (opts: {
+      gold?: number;
+      silver?: number;
+      merit?: number;
+      stamina?: number;
+      spirit?: number;
+      goldChest?: number;
+      message: string;
+    }) => {
+      setState((prev) => ({
+        ...prev,
+        gold: prev.gold + (opts.gold || 0),
+        silver: prev.silver + (opts.silver || 0),
+        merit: prev.merit + (opts.merit || 0),
+        stamina: prev.stamina + (opts.stamina || 0),
+        spirit: prev.spirit + (opts.spirit || 0),
+        bagItems: {
+          ...prev.bagItems,
+          goldChest: prev.bagItems.goldChest + (opts.goldChest || 0),
+        },
+      }));
+      audioEngine.playSfx('award');
+      showToast(opts.message);
+    },
+    [showToast]
+  );
+
   const gmApply = useCallback((updater: (prev: PlayerState) => PlayerState, message: string) => {
     setState((prev) => updater(prev));
     audioEngine.playSfx('award');
@@ -1960,6 +2010,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         claimVipPack,
         rerollHorseGenius,
         breakthroughGold,
+        grantEventReward,
         gmApply,
         resetGame,
       }}
