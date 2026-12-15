@@ -6,7 +6,6 @@ import {
   getBattleBg,
   getHeroAvatar,
   getHeroBattleStrip,
-  getHeroFullBody,
   spriteUrl,
 } from '../data/gameDb';
 import { SpriteFxPlayer, pickSkillFxKey } from '../components/SpriteFxPlayer';
@@ -412,44 +411,9 @@ export const BattleScreen: React.FC = () => {
         }}
       />
 
-      {/* CINEMATIC ELEMENTAL SKILL VFX + HERO CUT-IN RIBBON (Crisp, No Blurry Bars, No Emojis, No SVG Sticks) */}
+      {/* 100% AUTHENTIC ORIGINAL APK SKILL ANIMATION + CLEAN FLOATING CALLIGRAPHY TITLE (Screenshots 7 & 8) */}
       {activeAttacker?.skillName && !finished && (() => {
-        const el = activeAttacker.element ?? 1;
-        const theme =
-          el === 2
-            ? {
-                name: 'LÔI PHÁP',
-                ring: '#38bdf8',
-                glow: 'rgba(14,165,233,0.75)',
-                wash: 'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.34) 0%, rgba(12,74,110,0.22) 52%, transparent 80%)',
-                strip: 'linear-gradient(90deg, rgba(8,47,73,0.96) 0%, rgba(3,105,161,0.92) 55%, rgba(8,47,73,0.45) 100%)',
-                border: '#7dd3fc',
-                sealBg: '#0284c7',
-                text: '#e0f2fe',
-              }
-            : el === 3
-            ? {
-                name: 'PHẬT QUANG',
-                ring: '#facc15',
-                glow: 'rgba(192,132,252,0.78)',
-                wash: 'radial-gradient(circle at 50% 48%, rgba(250,204,21,0.32) 0%, rgba(126,34,206,0.24) 54%, transparent 80%)',
-                strip: 'linear-gradient(90deg, rgba(59,7,100,0.96) 0%, rgba(126,34,206,0.9) 55%, rgba(59,7,100,0.45) 100%)',
-                border: '#fde047',
-                sealBg: '#7e22ce',
-                text: '#fef08a',
-              }
-            : {
-                name: 'TUYỆT KỸ',
-                ring: '#f97316',
-                glow: 'rgba(234,88,12,0.8)',
-                wash: 'radial-gradient(circle at 50% 48%, rgba(251,146,60,0.34) 0%, rgba(153,27,27,0.24) 54%, transparent 80%)',
-                strip: 'linear-gradient(90deg, rgba(69,10,10,0.96) 0%, rgba(153,27,27,0.92) 55%, rgba(69,10,10,0.45) 100%)',
-                border: '#fde047',
-                sealBg: '#b91c1c',
-                text: '#fef08a',
-              };
         const fromLeft = activeAttacker.side === 'player';
-
         return (
           <div
             key={`fx_${crimsonWash}_${stepIdx}`}
@@ -459,113 +423,49 @@ export const BattleScreen: React.FC = () => {
               zIndex: 32,
               pointerEvents: 'none',
               overflow: 'hidden',
-              animation: 'arenaMicroShake 0.34s ease-out',
             }}
           >
-            {/* Elemental Ambient Wash */}
-            <div style={{ position: 'absolute', inset: 0, background: theme.wash }} />
-
             {/* Authentic Original APK Frame-by-Frame Skill Sprite Sheet Animation */}
             <SpriteFxPlayer
               fxKey={pickSkillFxKey(activeAttacker.skillName, activeAttacker.element)}
-              width={400}
-              height={400}
-              fps={speed === 2 ? 36 : 24}
+              width={420}
+              height={420}
+              fps={speed === 2 ? 34 : 22}
               flipX={!fromLeft}
               style={{
                 position: 'absolute',
                 top: '50%',
-                left: fromLeft ? '62%' : '38%',
+                left: fromLeft ? '64%' : '36%',
                 transform: 'translate(-50%, -50%)',
                 zIndex: 34,
-                filter: 'drop-shadow(0 0 10px rgba(255,245,200,0.45))',
               }}
             />
 
-            {/* Cinematic Hero Cut-In Ribbon with Original Transparent Full-Body Hero Sprite */}
+            {/* Clean Floating Fiery Calligraphy Skill Title (Screenshot 11 style — no dark box) */}
             <div
               style={{
                 position: 'absolute',
-                top: '22%',
-                left: 0,
-                right: 0,
-                height: 68,
+                top: '44%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
                 zIndex: 36,
-                display: 'flex',
-                flexDirection: fromLeft ? 'row' : 'row-reverse',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: fromLeft ? '0 16px 0 6px' : '0 6px 0 16px',
-                background: theme.strip,
-                borderTop: `2px solid ${theme.border}`,
-                borderBottom: `2px solid ${theme.border}`,
-                boxShadow: `0 6px 24px rgba(0,0,0,0.72), 0 0 18px ${theme.glow}`,
-                animation: `${fromLeft ? 'skillCutInLeft' : 'skillCutInRight'} ${speed === 2 ? '0.42s' : '0.76s'} cubic-bezier(0.22, 1, 0.36, 1) forwards`,
+                textAlign: 'center',
+                animation: `skillBanner ${speed === 2 ? '0.42s' : '0.72s'} ease-out forwards`,
               }}
             >
-              {/* Full-Body Casting Hero Cutout Bursting Out of the Ribbon */}
-              <img
-                src={getHeroFullBody(activeAttacker.code)}
-                alt={activeAttacker.name}
-                style={{
-                  width: 112,
-                  height: 142,
-                  objectFit: 'contain',
-                  objectPosition: 'center top',
-                  transform: fromLeft ? 'translateY(-6px)' : 'scaleX(-1) translateY(-6px)',
-                  filter: `drop-shadow(0 0 12px ${theme.glow}) drop-shadow(0 6px 10px rgba(0,0,0,0.85))`,
-                  flexShrink: 0,
-                }}
-              />
-
-              {/* Gold-Embossed Calligraphy Skill Name + Cinnabar Seal */}
               <div
                 style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: fromLeft ? 'flex-start' : 'flex-end',
-                  padding: '0 8px',
-                  minWidth: 0,
+                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                  fontWeight: 900,
+                  fontSize: 24,
+                  letterSpacing: 0.6,
+                  color: '#fde047',
+                  WebkitTextStroke: '1.3px #7f1d1d',
+                  textShadow: '0 0 12px #f97316, 0 3px 6px rgba(0,0,0,0.92)',
+                  whiteSpace: 'nowrap',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span
-                    style={{
-                      background: theme.sealBg,
-                      border: `1px solid ${theme.border}`,
-                      color: '#fffbeb',
-                      fontSize: 9.5,
-                      fontWeight: 900,
-                      letterSpacing: 0.8,
-                      padding: '1px 6px',
-                      borderRadius: 3,
-                    }}
-                  >
-                    {theme.name}
-                  </span>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: '#fde68a', textShadow: '0 1px 3px #000' }}>
-                    {activeAttacker.name}
-                  </span>
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
-                    fontWeight: 900,
-                    fontSize: 22,
-                    letterSpacing: 0.5,
-                    color: theme.text,
-                    WebkitTextStroke: '0.8px #1c0b05',
-                    textShadow: `0 0 14px ${theme.glow}, 0 3px 6px rgba(0,0,0,0.95)`,
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    maxWidth: '100%',
-                    marginTop: 2,
-                  }}
-                >
-                  {activeAttacker.skillName}
-                </div>
+                {activeAttacker.skillName}
               </div>
             </div>
           </div>

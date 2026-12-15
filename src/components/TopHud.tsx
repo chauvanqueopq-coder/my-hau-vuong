@@ -1,217 +1,158 @@
 import React from 'react';
 import { useGame } from '../context/GameContext';
 import {
-  STARTER_PROFILES,
   computeTeamPower,
   expForLevel,
-  getHeroAvatar,
+  spriteUrl,
 } from '../data/gameDb';
 
 export const TopHud: React.FC = () => {
   const { state, toggleMute, navigate } = useGame();
-  const profile = STARTER_PROFILES[state.starterIdx] || STARTER_PROFILES[1];
   const power = computeTeamPower(state);
   const nextExp = expForLevel(state.level);
   const expPct = Math.min(100, Math.round((state.exp / nextExp) * 100));
 
+  const formatCoin = (n: number) =>
+    n >= 10000 ? `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)} Vạn` : n.toLocaleString();
+
   return (
-    <div
-      style={{
-        flexShrink: 0,
-        background: 'linear-gradient(180deg, #431d0c 0%, #240f06 100%)',
-        borderBottom: '2px solid #c6913f',
-        padding: '6px 10px 7px',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.65)',
-        zIndex: 20,
-      }}
-    >
-      {/* Row 1: Avatar, Name, VIP, Power, Mute */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <div
-          onClick={() => navigate('formation')}
-          style={{
-            position: 'relative',
-            width: 44,
-            height: 44,
-            borderRadius: 10,
-            border: '2px solid #fbbf24',
-            overflow: 'hidden',
-            background: '#1c0f08',
-            cursor: 'pointer',
-            flexShrink: 0,
-          }}
-        >
-          <img
-            src={getHeroAvatar(profile.code)}
-            alt={state.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          />
-          <span
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              right: 0,
-              background: '#7c2d12',
-              color: '#fde047',
-              fontSize: 10,
-              fontWeight: 900,
-              padding: '0 4px',
-              borderTopLeftRadius: 5,
-            }}
-          >
-            {state.level}
-          </span>
-        </div>
-
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span
-              style={{
-                fontWeight: 800,
-                fontSize: 13.5,
-                color: '#fef3c7',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {state.name}
-            </span>
-            <span
-              style={{
-                background: 'linear-gradient(180deg,#f59e0b,#b45309)',
-                color: '#fffbeb',
-                fontSize: 10,
-                fontWeight: 900,
-                padding: '1px 5px',
-                borderRadius: 4,
-                border: '1px solid #fde68a',
-              }}
-            >
-              VIP {state.vip}
-            </span>
-          </div>
-
-          {/* EXP Bar */}
-          <div
-            style={{
-              marginTop: 3,
-              height: 7,
-              background: '#110703',
-              borderRadius: 4,
-              border: '1px solid #784c1b',
-              overflow: 'hidden',
-            }}
-          >
-            <div
-              style={{
-                width: `${expPct}%`,
-                height: '100%',
-                background: 'linear-gradient(90deg, #16a34a, #4ade80)',
-                transition: 'width 0.3s ease',
-              }}
-            />
-          </div>
-
-          <div
-            style={{
-              marginTop: 2,
-              fontSize: 11,
-              color: '#fbbf24',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-            }}
-          >
-            <span>⚔️ Chiến lực: {power.toLocaleString()}</span>
-          </div>
-        </div>
-
+    <div style={{ flexShrink: 0, zIndex: 20 }}>
+      {/* Slim Original Top Announcement Strip (Screenshots 3, 7, 10) */}
+      <div
+        style={{
+          background: 'linear-gradient(180deg, #4a1e0b 0%, #2c1005 100%)',
+          borderBottom: '1px solid #92400e',
+          padding: '2px 8px',
+          fontSize: 10.5,
+          color: '#fde68a',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+        }}
+      >
+        <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          Chào mừng <b>{state.name}</b> • Lực chiến {power.toLocaleString()} • VIP{state.vip}
+        </span>
         <button
           onClick={toggleMute}
           title={state.muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-          className="mhv-btn mhv-btn-dark"
-          style={{ padding: '5px 8px', fontSize: 13 }}
+          style={{
+            background: 'none',
+            border: 'none',
+            color: '#fde68a',
+            fontSize: 12,
+            cursor: 'pointer',
+            padding: 0,
+            flexShrink: 0,
+          }}
         >
           {state.muted ? '🔇' : '🔊'}
         </button>
       </div>
 
-      {/* Row 2: Resources with Original APK Icons */}
+      {/* Authentic Translucent Sky-Jade Top Bar (Screenshots 3 & 7) */}
       <div
         style={{
-          marginTop: 6,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 5,
-          fontSize: 11,
-          fontWeight: 700,
+          position: 'relative',
+          background:
+            'linear-gradient(180deg, rgba(20, 184, 166, 0.92) 0%, rgba(13, 148, 136, 0.95) 60%, rgba(15, 118, 110, 0.98) 100%)',
+          borderBottom: '2px solid #78350f',
+          padding: '4px 8px 6px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 6,
+          boxShadow: '0 3px 8px rgba(0,0,0,0.45)',
         }}
       >
+        {/* Left: Player Name + LV + Stamina */}
         <div
-          style={{
-            background: 'rgba(12, 6, 3, 0.72)',
-            border: '1px solid #6b421c',
-            borderRadius: 6,
-            padding: '2px 6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 4,
-          }}
+          onClick={() => navigate('formation')}
+          style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, cursor: 'pointer' }}
         >
-          <img src="./assets/sprites/ic_zhujiemian_09.png" alt="Bạc" style={{ width: 18, height: 15, objectFit: 'contain' }} />
-          <span style={{ color: '#f8fafc' }}>{state.silver.toLocaleString()}</span>
-        </div>
-        <div
-          style={{
-            background: 'rgba(12, 6, 3, 0.72)',
-            border: '1px solid #854d0e',
-            borderRadius: 6,
-            padding: '2px 6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 4,
-          }}
-        >
-          <img src="./assets/sprites/ic_zhujiemian_08.png" alt="Vàng" style={{ width: 18, height: 15, objectFit: 'contain' }} />
-          <span style={{ color: '#fde047' }}>{state.gold.toLocaleString()}</span>
-        </div>
-        <div
-          style={{
-            background: 'rgba(12, 6, 3, 0.72)',
-            border: '1px solid #7f1d1d',
-            borderRadius: 6,
-            padding: '2px 6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 4,
-          }}
-        >
-          <img src="./assets/sprites/item006_b.png" alt="Thể lực" style={{ width: 16, height: 16, objectFit: 'contain' }} />
-          <span style={{ color: '#fda4af' }}>
-            {state.stamina}/{state.maxStamina}
+          <span
+            style={{
+              fontWeight: 900,
+              fontSize: 12.5,
+              color: '#ffffff',
+              textShadow: '0 1px 2px #042f2e, 0 0 3px #000',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: 96,
+            }}
+          >
+            {state.name}
+          </span>
+          <span
+            style={{
+              fontWeight: 900,
+              fontSize: 13,
+              color: '#fef08a',
+              textShadow: '0 1px 2px #451a03, 0 0 3px #000',
+              flexShrink: 0,
+            }}
+          >
+            LV{state.level}
+          </span>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 800,
+              color: '#fffbeb',
+              textShadow: '0 1px 2px #000',
+              flexShrink: 0,
+            }}
+          >
+            Thể {state.stamina}
           </span>
         </div>
+
+        {/* Right: Gold (KNB) + Silver (Bạc) with original APK ingot icons */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div
+            onClick={() => navigate('shop')}
+            style={{ display: 'flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}
+            title="Kim Nguyên Bảo"
+          >
+            <img src={spriteUrl('ic_005.png')} alt="Vàng" style={{ width: 19, height: 19, objectFit: 'contain' }} />
+            <span style={{ fontSize: 12, fontWeight: 900, color: '#fef08a', textShadow: '0 1px 2px #000' }}>
+              {state.gold.toLocaleString()}
+            </span>
+          </div>
+
+          <div
+            onClick={() => navigate('shop')}
+            style={{ display: 'flex', alignItems: 'center', gap: 3, cursor: 'pointer' }}
+            title="Bạc"
+          >
+            <img src={spriteUrl('ic_006.png')} alt="Bạc" style={{ width: 19, height: 19, objectFit: 'contain' }} />
+            <span style={{ fontSize: 12, fontWeight: 900, color: '#f8fafc', textShadow: '0 1px 2px #000' }}>
+              {formatCoin(state.silver)}
+            </span>
+          </div>
+        </div>
+
+        {/* Thin Green EXP Progress Line at Bottom Edge */}
         <div
           style={{
-            background: 'rgba(12, 6, 3, 0.72)',
-            border: '1px solid #1e3a8a',
-            borderRadius: 6,
-            padding: '2px 6px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 4,
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 3,
+            background: 'rgba(0,0,0,0.45)',
           }}
         >
-          <img src="./assets/sprites/item007_b.png" alt="Nguyên khí" style={{ width: 16, height: 16, objectFit: 'contain' }} />
-          <span style={{ color: '#7dd3fc' }}>
-            {state.spirit}/{state.maxSpirit}
-          </span>
+          <div
+            style={{
+              width: `${expPct}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, #4ade80, #fde047)',
+              transition: 'width 0.3s ease',
+            }}
+          />
         </div>
       </div>
     </div>
