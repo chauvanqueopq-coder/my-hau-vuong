@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { spriteUrl } from '../data/gameDb';
+import { buildScaledEventSquad } from '../engine/combat';
 
 export const GuildScreen: React.FC = () => {
   const { state, navigate, donateGuild, buyGuildShop, startBattle, grantEventReward } = useGame();
@@ -188,7 +189,8 @@ export const GuildScreen: React.FC = () => {
                           setCapturedTemples(next);
                           persistWar({ capturedTemples: next });
                         }
-                        const hp = 4200 + wt.lv * 520;
+                        const templeIdx = warTemples.findIndex((x) => x.name === wt.name);
+                        const ratio = 0.78 + Math.max(0, templeIdx) * 0.12;
                         startBattle({
                           mode: 'arena',
                           title: `Tiên Minh Chiến • ${wt.name}`,
@@ -196,26 +198,38 @@ export const GuildScreen: React.FC = () => {
                           bgIndex: 2,
                           staminaCost: 0,
                           rewards: { coin: wt.coin, exp: 1200, merit: wt.merit, dollar: 60 },
-                          enemies: [
-                            {
-                              uid: `war_${wt.code}`,
-                              side: 'enemy',
-                              slot: 0,
-                              name: wt.guard,
-                              code: wt.code,
-                              quality: 5,
-                              level: wt.lv,
-                              maxHp: hp,
-                              hp,
-                              atk: 260 + wt.lv * 30,
-                              def: 150 + wt.lv * 18,
-                              mag: 280 + wt.lv * 30,
-                              magicName: 'Tiên Minh Thần Trận',
-                              magicScope: 1,
-                              magicElement: 3,
-                              magicPower: 46,
-                            },
-                          ],
+                          enemies: buildScaledEventSquad(
+                            state,
+                            [
+                              {
+                                uid: `war_${wt.code}`,
+                                name: wt.guard,
+                                code: wt.code,
+                                quality: 5,
+                                levelOffset: templeIdx + 1,
+                                hpWeight: 1.35,
+                                atkWeight: 1.0,
+                                magicName: 'Tiên Minh Thần Trận',
+                                magicScope: 1,
+                                magicElement: 3,
+                                magicPower: 38,
+                              },
+                              {
+                                uid: `war_guard_${wt.code}`,
+                                name: 'Hộ Vệ Thần Miếu',
+                                code: 'monster005',
+                                quality: 3,
+                                levelOffset: templeIdx,
+                                hpWeight: 0.78,
+                                atkWeight: 0.8,
+                                magicName: 'Thiên Binh Trảm',
+                                magicScope: 0,
+                                magicElement: 1,
+                                magicPower: 26,
+                              },
+                            ],
+                            ratio
+                          ),
                         });
                       }}
                     >

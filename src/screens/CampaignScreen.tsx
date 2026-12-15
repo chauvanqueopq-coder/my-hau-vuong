@@ -27,12 +27,12 @@ export const CampaignScreen: React.FC = () => {
       return;
     }
     const chapterIndex = Math.max(1, storyScenes.findIndex((s) => s.id === sceneId) + 1);
-    const baseCount = chapterIndex <= 1 ? 3 : chapterIndex <= 3 ? 5 : chapterIndex <= 6 ? 6 : 7;
-    const count = Math.min(8, baseCount + (lv.difficulty >= 2 ? 2 : lv.difficulty === 1 ? 1 : 0));
+    const baseCount = chapterIndex <= 1 ? 3 : chapterIndex <= 3 ? 4 : chapterIndex <= 6 ? 5 : 6;
+    const count = Math.min(8, baseCount + (lv.difficulty >= 2 ? 1 : 0));
     const chapterPowerMult =
       chapterIndex === 1
-        ? 1.15 + lv.difficulty * 0.15
-        : 1.45 + (chapterIndex - 1) * 0.34 + Math.pow(chapterIndex - 1, 1.35) * 0.16;
+        ? 0.78 + lv.difficulty * 0.1
+        : 0.92 + (chapterIndex - 1) * 0.14 + lv.difficulty * 0.1;
 
     const enemies = buildEnemySquad(lv.npcId, lv.lv, count, lv.difficulty, chapterPowerMult);
     const dropEquip =

@@ -10,6 +10,7 @@ import {
   rawUrl,
   spriteUrl,
 } from '../data/gameDb';
+import { buildScaledEventSquad } from '../engine/combat';
 import type { BattleUnit } from '../types/game';
 
 export const TempleScreen: React.FC = () => {
@@ -76,28 +77,25 @@ export const TempleScreen: React.FC = () => {
 
   const launchTempleBattle = (task: (typeof TEMPLE_TASKS)[number]) => {
     completeTempleTask(task.id);
-    const lv = Math.max(3, state.level + 1);
-    const hp = 2800 + lv * 380;
-    const enemies: BattleUnit[] = [
-      {
-        uid: `tt_${task.id}_1`,
-        side: 'enemy',
-        slot: 0,
-        name: `Yêu Thú Quấy Phá (${task.npcName})`,
-        code: 'monster003',
-        quality: 3,
-        level: lv,
-        maxHp: hp,
-        hp,
-        atk: 170 + lv * 22,
-        def: 100 + lv * 12,
-        mag: 160 + lv * 20,
-        magicName: 'Yêu Phong Quấy Nhiễu',
-        magicScope: 0,
-        magicElement: 1,
-        magicPower: 28,
-      },
-    ];
+    const enemies: BattleUnit[] = buildScaledEventSquad(
+      state,
+      [
+        {
+          uid: `tt_${task.id}_1`,
+          name: `Yêu Thú Quấy Phá (${task.npcName})`,
+          code: 'monster003',
+          quality: 3,
+          levelOffset: 0,
+          hpWeight: 1.05,
+          atkWeight: 0.85,
+          magicName: 'Yêu Phong Quấy Nhiễu',
+          magicScope: 0,
+          magicElement: 1,
+          magicPower: 26,
+        },
+      ],
+      0.72
+    );
     startBattle({
       mode: 'campaign',
       title: `Trừ Yêu Cứu Dân • ${task.npcName}`,
@@ -552,7 +550,6 @@ export const TempleScreen: React.FC = () => {
                 </div>
                 <button
                   onClick={() => {
-                    const hp = 3200 + rv.lv * 420;
                     startBattle({
                       mode: 'duobao',
                       title: `Cướp Tín Đồ • ${rv.name}`,
@@ -560,26 +557,25 @@ export const TempleScreen: React.FC = () => {
                       bgIndex: 5,
                       staminaCost: 0,
                       rewards: { coin: rv.coin, exp: 700, merit: 140 },
-                      enemies: [
-                        {
-                          uid: `rob_${rv.id}`,
-                          side: 'enemy',
-                          slot: 0,
-                          name: rv.leader,
-                          code: rv.code,
-                          quality: 4,
-                          level: rv.lv,
-                          maxHp: hp,
-                          hp,
-                          atk: 190 + rv.lv * 24,
-                          def: 110 + rv.lv * 14,
-                          mag: 200 + rv.lv * 22,
-                          magicName: 'Hộ Miếu Thần Uy',
-                          magicScope: 1,
-                          magicElement: 1,
-                          magicPower: 35,
-                        },
-                      ],
+                      enemies: buildScaledEventSquad(
+                        state,
+                        [
+                          {
+                            uid: `rob_${rv.id}`,
+                            name: rv.leader,
+                            code: rv.code,
+                            quality: 4,
+                            levelOffset: 0,
+                            hpWeight: 1.15,
+                            atkWeight: 0.9,
+                            magicName: 'Hộ Miếu Thần Uy',
+                            magicScope: 1,
+                            magicElement: 1,
+                            magicPower: 30,
+                          },
+                        ],
+                        0.78
+                      ),
                     });
                   }}
                   className="mhv-btn mhv-btn-gold"

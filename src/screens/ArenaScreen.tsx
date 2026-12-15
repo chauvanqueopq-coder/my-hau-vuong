@@ -7,6 +7,7 @@ import {
   rawUrl,
   spriteUrl,
 } from '../data/gameDb';
+import { buildScaledEventSquad } from '../engine/combat';
 import type { BattleUnit } from '../types/game';
 
 const RIVAL_NAMES = [
@@ -52,28 +53,24 @@ export const ArenaScreen: React.FC = () => {
       return;
     }
 
-    const enemies: BattleUnit[] = rival.squad.map((h, slot) => {
-      const scale = Math.max(0.7, rival.power / Math.max(1500, myPower)) * (1 + state.level * 0.12);
-      const maxHp = Math.round(h.hp * scale * 1.1);
-      return {
+    const ratio = Math.min(1.22, Math.max(0.75, rival.power / Math.max(1500, myPower)));
+    const enemies: BattleUnit[] = buildScaledEventSquad(
+      state,
+      rival.squad.map((h, slot) => ({
         uid: `arena_${rival.rank}_${slot}`,
-        side: 'enemy',
-        slot,
         name: slot === 0 ? rival.name : h.name,
         code: h.code,
         quality: Math.min(5, Math.max(2, h.quality)),
-        level: Math.max(1, state.level + slot - 1),
-        maxHp,
-        hp: maxHp,
-        atk: Math.round(h.atk * scale * 0.9),
-        def: Math.round(h.def * scale * 0.8),
-        mag: Math.round(h.mag * scale * 0.9),
+        levelOffset: slot === 0 ? 1 : 0,
+        hpWeight: slot === 0 ? 1.15 : 0.92,
+        atkWeight: slot === 0 ? 1.05 : 0.9,
         magicName: 'Tiên Đạo Tuyệt Kỹ',
         magicScope: slot === 0 ? 1 : 0,
         magicElement: (slot % 4) + 1,
-        magicPower: 30,
-      };
-    });
+        magicPower: 32,
+      })),
+      ratio
+    );
 
     startBattle({
       mode: 'arena',

@@ -4,45 +4,41 @@ import {
   MAGICS,
   QUALITY_META,
   RECRUITABLE_HEROES,
-  computeTeamPower,
   getMagicIcon,
   spriteUrl,
 } from '../data/gameDb';
+import { buildScaledEventSquad } from '../engine/combat';
 import type { BattleUnit } from '../types/game';
 
 export const DuobaoScreen: React.FC = () => {
   const { state, startBattle, craftMagic, showToast } = useGame();
   const targetMagics = MAGICS.filter((m) => m.quality >= 3).slice(0, 12);
-  const myPower = computeTeamPower(state);
 
   const raidFragment = (magic: (typeof MAGICS)[number]) => {
     if (state.spirit < 2) {
-      showToast('Không đủ Nguyên khí (cần 2 ) để Đoạt Bảo!');
+      showToast('Không đủ Nguyên khí (cần 2) để Đoạt Bảo!');
       return;
     }
-    const enemies: BattleUnit[] = [0, 1, 2].map((slot) => {
-      const h = RECRUITABLE_HEROES[(magic.id * 5 + slot * 17) % RECRUITABLE_HEROES.length];
-      const scale = Math.max(0.65, myPower / 6500) * 0.72;
-      const maxHp = Math.max(260, Math.round(h.hp * scale));
-      return {
-        uid: `duobao_${magic.id}_${slot}`,
-        side: 'enemy',
-        slot,
-        name: slot === 0 ? `Hộ Bảo • ${h.name}` : h.name,
-        code: h.code,
-        quality: Math.min(4, Math.max(2, h.quality)),
-        level: Math.max(1, state.level - 1),
-        maxHp,
-        hp: maxHp,
-        atk: Math.max(85, Math.round(h.atk * scale * 0.75)),
-        def: Math.max(45, Math.round(h.def * scale * 0.65)),
-        mag: Math.max(70, Math.round(h.mag * scale * 0.75)),
-        magicName: magic.name,
-        magicScope: magic.scope,
-        magicElement: magic.element || 1,
-        magicPower: 28,
-      };
-    });
+    const enemies: BattleUnit[] = buildScaledEventSquad(
+      state,
+      [0, 1, 2].map((slot) => {
+        const h = RECRUITABLE_HEROES[(magic.id * 5 + slot * 17) % RECRUITABLE_HEROES.length];
+        return {
+          uid: `duobao_${magic.id}_${slot}`,
+          name: slot === 0 ? `Hộ Bảo • ${h.name}` : h.name,
+          code: h.code,
+          quality: Math.min(4, Math.max(2, h.quality)),
+          levelOffset: -1,
+          hpWeight: slot === 0 ? 1.1 : 0.85,
+          atkWeight: 0.82,
+          magicName: magic.name,
+          magicScope: magic.scope,
+          magicElement: magic.element || 1,
+          magicPower: 26,
+        };
+      }),
+      0.74
+    );
 
     startBattle({
       mode: 'duobao',

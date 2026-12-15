@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { HERO_MAP, getHeroAvatar, getHeroFullBody, rawUrl, spriteUrl } from '../data/gameDb';
+import { buildScaledEventSquad } from '../engine/combat';
 import type { BattleUnit } from '../types/game';
 
 type ActTab =
@@ -111,67 +112,56 @@ export const AdventureScreen: React.FC = () => {
     }
     const buffMult = bossBuff === 2 ? 1.45 : bossBuff === 1 ? 1.22 : 1;
     const bossPhase = state.bossDamage >= 60000 ? 3 : state.bossDamage >= 20000 ? 2 : 1;
-    const bossHp = Math.round((18000 + state.level * 2200) * (1 + (bossPhase - 1) * 0.25));
-    const enemies: BattleUnit[] = [
-      {
-        uid: 'world_boss_vothien',
-        side: 'enemy',
-        slot: 0,
-        name: `Vô Thiên Tà Đế (GĐ ${bossPhase})`,
-        code: 'friend007',
-        quality: 5,
-        level: state.level + 7 + bossPhase,
-        maxHp: bossHp,
-        hp: bossHp,
-        atk: Math.round((420 + state.level * 48) / buffMult),
-        def: Math.round((240 + state.level * 24) / buffMult),
-        mag: Math.round((520 + state.level * 55) / buffMult),
-        magicName: bossPhase === 3 ? 'Hắc Liên Diệt Thế • Cuồng Bạo' : bossPhase === 2 ? 'Ma Vực Thôn Thiên' : 'Hắc Liên Diệt Thế',
-        magicScope: 1,
-        magicElement: 3,
-        magicPower: 52 + bossPhase * 6,
-      },
-      {
-        uid: 'world_boss_guard1',
-        side: 'enemy',
-        slot: 1,
-        name: 'Hắc Bào Hộ Pháp',
-        code: 'monster005',
-        quality: 4,
-        level: state.level + 4,
-        maxHp: Math.round(bossHp * 0.42),
-        hp: Math.round(bossHp * 0.42),
-        atk: 250 + state.level * 28,
-        def: 145 + state.level * 14,
-        mag: 270 + state.level * 28,
-        magicName: 'Ma Khí Xung Thiên',
-        magicScope: 0,
-        magicElement: 1,
-        magicPower: 35,
-      },
-      ...(bossPhase >= 2
-        ? [
-            {
-              uid: 'world_boss_guard2',
-              side: 'enemy' as const,
-              slot: 2,
-              name: 'Hắc Liên Phân Thân',
-              code: 'friend066',
-              quality: 4,
-              level: state.level + 5,
-              maxHp: Math.round(bossHp * 0.36),
-              hp: Math.round(bossHp * 0.36),
-              atk: 260 + state.level * 26,
-              def: 140 + state.level * 14,
-              mag: 280 + state.level * 28,
-              magicName: 'U Minh Ám Ảnh',
-              magicScope: 1,
-              magicElement: 3,
-              magicPower: 38,
-            },
-          ]
-        : []),
-    ];
+    const baseRatio = (0.88 + (bossPhase - 1) * 0.14) / buffMult;
+    const enemies: BattleUnit[] = buildScaledEventSquad(
+      state,
+      [
+        {
+          uid: 'world_boss_vothien',
+          name: `Vô Thiên Tà Đế (GĐ ${bossPhase})`,
+          code: 'friend007',
+          quality: 5,
+          levelOffset: 4 + bossPhase,
+          hpWeight: 2.2 + (bossPhase - 1) * 0.4,
+          atkWeight: 0.92,
+          magicName: bossPhase === 3 ? 'Hắc Liên Diệt Thế • Cuồng Bạo' : bossPhase === 2 ? 'Ma Vực Thôn Thiên' : 'Hắc Liên Diệt Thế',
+          magicScope: 1,
+          magicElement: 3,
+          magicPower: 38 + bossPhase * 5,
+        },
+        {
+          uid: 'world_boss_guard1',
+          name: 'Hắc Bào Hộ Pháp',
+          code: 'monster005',
+          quality: 4,
+          levelOffset: 2,
+          hpWeight: 0.95,
+          atkWeight: 0.78,
+          magicName: 'Ma Khí Xung Thiên',
+          magicScope: 0,
+          magicElement: 1,
+          magicPower: 28,
+        },
+        ...(bossPhase >= 2
+          ? [
+              {
+                uid: 'world_boss_guard2',
+                name: 'Hắc Liên Phân Thân',
+                code: 'friend066',
+                quality: 4,
+                levelOffset: 3,
+                hpWeight: 0.88,
+                atkWeight: 0.82,
+                magicName: 'U Minh Ám Ảnh',
+                magicScope: 1,
+                magicElement: 3,
+                magicPower: 32,
+              },
+            ]
+          : []),
+      ],
+      baseRatio
+    );
 
     startBattle({
       mode: 'boss',
@@ -489,7 +479,8 @@ export const AdventureScreen: React.FC = () => {
                 </div>
                 <button
                   onClick={() => {
-                    const hp = 5200 + h.lv * 620;
+                    const hallIdx = halls.findIndex((x) => x.name === h.name);
+                    const ratio = 0.82 + Math.max(0, hallIdx) * 0.14;
                     startBattle({
                       mode: 'boss',
                       title: `Vạn Thần Điện • ${h.name}`,
@@ -497,26 +488,38 @@ export const AdventureScreen: React.FC = () => {
                       bgIndex: 3,
                       staminaCost: 0,
                       rewards: { coin: 35000, exp: 1500, merit: h.merit, dollar: h.gold },
-                      enemies: [
-                        {
-                          uid: `ws_${h.code}`,
-                          side: 'enemy',
-                          slot: 0,
-                          name: h.boss,
-                          code: h.code,
-                          quality: 5,
-                          level: h.lv,
-                          maxHp: hp,
-                          hp,
-                          atk: 310 + h.lv * 34,
-                          def: 180 + h.lv * 20,
-                          mag: 340 + h.lv * 36,
-                          magicName: 'Vạn Thần Pháp Giới',
-                          magicScope: 1,
-                          magicElement: 3,
-                          magicPower: 52,
-                        },
-                      ],
+                      enemies: buildScaledEventSquad(
+                        state,
+                        [
+                          {
+                            uid: `ws_${h.code}`,
+                            name: h.boss,
+                            code: h.code,
+                            quality: 5,
+                            levelOffset: hallIdx + 2,
+                            hpWeight: 1.45,
+                            atkWeight: 1.0,
+                            magicName: 'Vạn Thần Pháp Giới',
+                            magicScope: 1,
+                            magicElement: 3,
+                            magicPower: 40,
+                          },
+                          {
+                            uid: `ws_guard_${h.code}`,
+                            name: 'Thiên Điện Hộ Pháp',
+                            code: 'friend012',
+                            quality: 4,
+                            levelOffset: hallIdx + 1,
+                            hpWeight: 0.82,
+                            atkWeight: 0.82,
+                            magicName: 'Thiên Uy Trảm',
+                            magicScope: 0,
+                            magicElement: 1,
+                            magicPower: 28,
+                          },
+                        ],
+                        ratio
+                      ),
                     });
                   }}
                   className="mhv-btn mhv-btn-gold"
@@ -691,45 +694,39 @@ export const AdventureScreen: React.FC = () => {
           { rank: 3, name: 'Bồ Đề Tổ Sư', code: 'friend059', power: 158900, lv: state.level + 2 },
         ];
         const launchMinhChuDuel = (champ: (typeof champions)[number]) => {
-          const hpBase = 4800 + champ.lv * 620;
-          const enemies: BattleUnit[] = [
-            {
-              uid: `mc_${champ.rank}_1`,
-              side: 'enemy',
-              slot: 0,
-              name: `${champ.name} (Minh Chủ #${champ.rank})`,
-              code: champ.code,
-              quality: 5,
-              level: champ.lv,
-              maxHp: hpBase,
-              hp: hpBase,
-              atk: 280 + champ.lv * 32,
-              def: 160 + champ.lv * 18,
-              mag: 310 + champ.lv * 34,
-              magicName: 'Đại Minh Chủ Chưởng',
-              magicScope: 1,
-              magicElement: 1,
-              magicPower: 45,
-            },
-            {
-              uid: `mc_${champ.rank}_2`,
-              side: 'enemy',
-              slot: 1,
-              name: 'Kim Giáp Hộ Vệ',
-              code: 'friend012',
-              quality: 4,
-              level: Math.max(1, champ.lv - 2),
-              maxHp: Math.round(hpBase * 0.6),
-              hp: Math.round(hpBase * 0.6),
-              atk: 190 + champ.lv * 20,
-              def: 120 + champ.lv * 14,
-              mag: 190 + champ.lv * 20,
-              magicName: 'Thiên Lôi Trảm',
-              magicScope: 0,
-              magicElement: 2,
-              magicPower: 32,
-            },
-          ];
+          const ratio = champ.rank === 3 ? 0.86 : champ.rank === 2 ? 0.98 : 1.12;
+          const enemies: BattleUnit[] = buildScaledEventSquad(
+            state,
+            [
+              {
+                uid: `mc_${champ.rank}_1`,
+                name: `${champ.name} (Minh Chủ #${champ.rank})`,
+                code: champ.code,
+                quality: 5,
+                levelOffset: 4 - champ.rank,
+                hpWeight: 1.3,
+                atkWeight: 1.0,
+                magicName: 'Đại Minh Chủ Chưởng',
+                magicScope: 1,
+                magicElement: 1,
+                magicPower: 38,
+              },
+              {
+                uid: `mc_${champ.rank}_2`,
+                name: 'Kim Giáp Hộ Vệ',
+                code: 'friend012',
+                quality: 4,
+                levelOffset: 2 - champ.rank,
+                hpWeight: 0.85,
+                atkWeight: 0.82,
+                magicName: 'Thiên Lôi Trảm',
+                magicScope: 0,
+                magicElement: 2,
+                magicPower: 28,
+              },
+            ],
+            ratio
+          );
           startBattle({
             mode: 'arena',
             title: `Đại Minh Chủ • Khiêu Chiến ${champ.name}`,
@@ -742,45 +739,38 @@ export const AdventureScreen: React.FC = () => {
         };
 
         const launchTwelveGodsBoss = () => {
-          const hp = 24000 + state.level * 2600;
-          const enemies: BattleUnit[] = [
-            {
-              uid: 'mc_god_1',
-              side: 'enemy',
-              slot: 0,
-              name: 'Kim Thân Đại Minh Chủ',
-              code: 'friend001',
-              quality: 6,
-              level: state.level + 9,
-              maxHp: hp,
-              hp,
-              atk: 450 + state.level * 50,
-              def: 260 + state.level * 25,
-              mag: 520 + state.level * 55,
-              magicName: 'Thập Nhị Kim Thần Trận',
-              magicScope: 1,
-              magicElement: 1,
-              magicPower: 58,
-            },
-            {
-              uid: 'mc_god_2',
-              side: 'enemy',
-              slot: 1,
-              name: 'Hộ Pháp Kim Cương',
-              code: 'friend053',
-              quality: 5,
-              level: state.level + 5,
-              maxHp: Math.round(hp * 0.45),
-              hp: Math.round(hp * 0.45),
-              atk: 300 + state.level * 30,
-              def: 180 + state.level * 18,
-              mag: 300 + state.level * 30,
-              magicName: 'Kim Quang Phổ Chiếu',
-              magicScope: 0,
-              magicElement: 2,
-              magicPower: 40,
-            },
-          ];
+          const enemies: BattleUnit[] = buildScaledEventSquad(
+            state,
+            [
+              {
+                uid: 'mc_god_1',
+                name: 'Kim Thân Đại Minh Chủ',
+                code: 'friend001',
+                quality: 6,
+                levelOffset: 5,
+                hpWeight: 1.9,
+                atkWeight: 0.96,
+                magicName: 'Thập Nhị Kim Thần Trận',
+                magicScope: 1,
+                magicElement: 1,
+                magicPower: 44,
+              },
+              {
+                uid: 'mc_god_2',
+                name: 'Hộ Pháp Kim Cương',
+                code: 'friend053',
+                quality: 5,
+                levelOffset: 3,
+                hpWeight: 0.95,
+                atkWeight: 0.85,
+                magicName: 'Kim Quang Phổ Chiếu',
+                magicScope: 0,
+                magicElement: 2,
+                magicPower: 32,
+              },
+            ],
+            1.02
+          );
           startBattle({
             mode: 'boss',
             title: 'Đại Chiến Đại Minh Chủ',
@@ -1150,45 +1140,39 @@ export const AdventureScreen: React.FC = () => {
             return;
           }
           runWilderness(m.tier);
-          const hp = 3600 + m.lv * 520;
-          const enemies: BattleUnit[] = [
-            {
-              uid: `wild_${m.tier}_1`,
-              side: 'enemy',
-              slot: 0,
-              name: `${m.bossName} (Thủ Lĩnh)`,
-              code: m.bossCode,
-              quality: m.tier + 2,
-              level: m.lv,
-              maxHp: hp,
-              hp,
-              atk: 220 + m.lv * 28,
-              def: 130 + m.lv * 16,
-              mag: 240 + m.lv * 28,
-              magicName: m.tier === 3 ? 'Thiên Phủ Trọng Kích' : m.tier === 2 ? 'Tam Muội Chân Hỏa' : 'Hắc Phong Trảo',
-              magicScope: m.tier >= 2 ? 1 : 0,
-              magicElement: m.tier,
-              magicPower: 35 + m.tier * 8,
-            },
-            {
-              uid: `wild_${m.tier}_2`,
-              side: 'enemy',
-              slot: 1,
-              name: 'Hộ Vệ Dã Ngoại',
-              code: 'monster001',
-              quality: 3,
-              level: Math.max(1, m.lv - 2),
-              maxHp: Math.round(hp * 0.55),
-              hp: Math.round(hp * 0.55),
-              atk: 150 + m.lv * 18,
-              def: 95 + m.lv * 12,
-              mag: 140 + m.lv * 16,
-              magicName: 'Cuồng Phong Trảm',
-              magicScope: 0,
-              magicElement: 1,
-              magicPower: 25,
-            },
-          ];
+          const ratio = m.tier === 1 ? 0.74 : m.tier === 2 ? 0.92 : 1.1;
+          const enemies: BattleUnit[] = buildScaledEventSquad(
+            state,
+            [
+              {
+                uid: `wild_${m.tier}_1`,
+                name: `${m.bossName} (Thủ Lĩnh)`,
+                code: m.bossCode,
+                quality: m.tier + 2,
+                levelOffset: m.tier,
+                hpWeight: 1.2,
+                atkWeight: 0.95,
+                magicName: m.tier === 3 ? 'Thiên Phủ Trọng Kích' : m.tier === 2 ? 'Tam Muội Chân Hỏa' : 'Hắc Phong Trảo',
+                magicScope: m.tier >= 2 ? 1 : 0,
+                magicElement: m.tier,
+                magicPower: 28 + m.tier * 6,
+              },
+              {
+                uid: `wild_${m.tier}_2`,
+                name: 'Hộ Vệ Dã Ngoại',
+                code: 'monster001',
+                quality: 3,
+                levelOffset: m.tier - 1,
+                hpWeight: 0.78,
+                atkWeight: 0.8,
+                magicName: 'Cuồng Phong Trảm',
+                magicScope: 0,
+                magicElement: 1,
+                magicPower: 24,
+              },
+            ],
+            ratio
+          );
           startBattle({
             mode: 'campaign',
             title: m.title,
@@ -1482,28 +1466,26 @@ export const AdventureScreen: React.FC = () => {
             return;
           }
           exploreIsland('raid', islandTier);
-          const lv = state.level + islandTier * 3;
-          const hp = 4200 + lv * 550;
-          const enemies: BattleUnit[] = [
-            {
-              uid: `isl_${islandTier}_1`,
-              side: 'enemy',
-              slot: 0,
-              name: `${curIsland.boss} (Thuyền Báu)`,
-              code: curIsland.code,
-              quality: islandTier + 2,
-              level: lv,
-              maxHp: hp,
-              hp,
-              atk: 230 + lv * 26,
-              def: 145 + lv * 17,
-              mag: 260 + lv * 28,
-              magicName: 'Thủy Long Cuồng Nộ',
-              magicScope: 1,
-              magicElement: 2,
-              magicPower: 38 + islandTier * 7,
-            },
-          ];
+          const ratio = islandTier === 1 ? 0.78 : islandTier === 2 ? 0.96 : 1.14;
+          const enemies: BattleUnit[] = buildScaledEventSquad(
+            state,
+            [
+              {
+                uid: `isl_${islandTier}_1`,
+                name: `${curIsland.boss} (Thuyền Báu)`,
+                code: curIsland.code,
+                quality: islandTier + 2,
+                levelOffset: islandTier * 2,
+                hpWeight: 1.35,
+                atkWeight: 0.95,
+                magicName: 'Thủy Long Cuồng Nộ',
+                magicScope: 1,
+                magicElement: 2,
+                magicPower: 32 + islandTier * 6,
+              },
+            ],
+            ratio
+          );
           startBattle({
             mode: 'duobao',
             title: `Cướp Tàu • ${curIsland.name}`,
@@ -1757,8 +1739,6 @@ export const AdventureScreen: React.FC = () => {
       {/* 6. TIỆC BÀN ĐÀO — VƯƠNG MẪU CHỦ TRÌ + HỘ ĐÀO TRỪ YÊU */}
       {tab === 'peach' && (() => {
         const launchPeachDefense = () => {
-          const lv = state.level + 3;
-          const hp = 3800 + lv * 480;
           startBattle({
             mode: 'campaign',
             title: 'Hộ Vệ Vườn Bàn Đào',
@@ -1766,26 +1746,25 @@ export const AdventureScreen: React.FC = () => {
             bgIndex: 3,
             staminaCost: 0,
             rewards: { coin: 26000, exp: 1100, merit: 180, dollar: 55 },
-            enemies: [
-              {
-                uid: 'peach_thief_1',
-                side: 'enemy',
-                slot: 0,
-                name: 'Lục Nhĩ Trộm Đào',
-                code: 'friend066',
-                quality: 4,
-                level: lv,
-                maxHp: hp,
-                hp,
-                atk: 230 + lv * 26,
-                def: 130 + lv * 15,
-                mag: 220 + lv * 24,
-                magicName: 'Đại Náo Vườn Đào',
-                magicScope: 1,
-                magicElement: 1,
-                magicPower: 38,
-              },
-            ],
+            enemies: buildScaledEventSquad(
+              state,
+              [
+                {
+                  uid: 'peach_thief_1',
+                  name: 'Lục Nhĩ Trộm Đào',
+                  code: 'friend066',
+                  quality: 4,
+                  levelOffset: 1,
+                  hpWeight: 1.2,
+                  atkWeight: 0.88,
+                  magicName: 'Đại Náo Vườn Đào',
+                  magicScope: 1,
+                  magicElement: 1,
+                  magicPower: 32,
+                },
+              ],
+              0.76
+            ),
           });
         };
 

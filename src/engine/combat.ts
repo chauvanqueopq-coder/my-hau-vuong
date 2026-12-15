@@ -71,19 +71,26 @@ export function buildEnemySquad(
   const squadSize = Math.max(1, Math.min(8, count));
   const units: BattleUnit[] = [];
 
+  // Smooth linear-curve level growth matching computeHeroStats (no quadratic explosion)
+  const lvScale = 1 + Math.max(0, stageLevel - 1) * 0.11;
+
   for (let i = 0; i < squadSize; i++) {
     const isBoss = i === 0 && difficulty >= 1;
     const isElite = i === 1 && difficulty >= 2;
     const mult = isBoss
-      ? 1.55 + difficulty * 0.28
+      ? 1.28 + difficulty * 0.14
       : isElite
-      ? 1.2 + difficulty * 0.12
-      : 0.92 + (i % 3) * 0.08;
-    const lvScale = 1 + Math.max(0, stageLevel - 1) * 0.16;
-    const maxHp = Math.max(260, Math.round((mainNpc.hp + mainNpc.hpG * stageLevel * 0.72) * lvScale * mult * powerMultiplier));
-    const atk = Math.max(85, Math.round((mainNpc.atk + mainNpc.atkG * stageLevel * 0.52) * lvScale * mult * powerMultiplier));
-    const df = Math.max(45, Math.round((mainNpc.def + mainNpc.defG * stageLevel * 0.48) * lvScale * mult * powerMultiplier));
-    const mag = Math.max(60, Math.round((mainNpc.mag + mainNpc.magG * stageLevel * 0.52) * lvScale * mult * powerMultiplier));
+      ? 1.08 + difficulty * 0.08
+      : 0.82 + (i % 3) * 0.06;
+    const baseHp = Math.min(900, Math.max(240, mainNpc.hp * 0.85 + mainNpc.hpG * 1.4));
+    const baseAtk = Math.min(280, Math.max(75, mainNpc.atk * 0.82 + mainNpc.atkG * 1.1));
+    const baseDef = Math.min(160, Math.max(40, mainNpc.def * 0.78 + mainNpc.defG * 0.9));
+    const baseMag = Math.min(240, Math.max(60, mainNpc.mag * 0.82 + mainNpc.magG * 1.1));
+
+    const maxHp = Math.max(240, Math.round(baseHp * lvScale * mult * powerMultiplier));
+    const atk = Math.max(70, Math.round(baseAtk * lvScale * mult * powerMultiplier));
+    const df = Math.max(38, Math.round(baseDef * lvScale * mult * powerMultiplier));
+    const mag = Math.max(55, Math.round(baseMag * lvScale * mult * powerMultiplier));
 
     units.push({
       uid: `enemy_${i}_${npcId}`,
@@ -101,10 +108,72 @@ export function buildEnemySquad(
       magicName: isBoss ? 'Yêu Pháp Phá Thiên' : isElite ? 'Huyết Sát Trảm' : 'Âm Phong Trảo',
       magicScope: isBoss && difficulty >= 2 ? 1 : 0,
       magicElement: (npcId + i) % 4 + 1,
-      magicPower: isBoss ? 48 + Math.min(40, stageLevel) : isElite ? 34 : 24,
+      magicPower: isBoss ? 36 + Math.min(28, stageLevel) : isElite ? 28 : 22,
     });
   }
   return units;
+}
+
+export interface EventEnemySpec {
+  uid: string;
+  name: string;
+  code: string;
+  quality?: number;
+  levelOffset?: number;
+  hpWeight?: number;
+  atkWeight?: number;
+  magicName?: string;
+  magicScope?: number;
+  magicElement?: number;
+  magicPower?: number;
+}
+
+/**
+ * Scales event/activity enemy squads cleanly relative to the player's real active formation stats,
+ * so every mode stays fair and engaging from Lv.1 to Lv.100+.
+ */
+export function buildScaledEventSquad(
+  state: PlayerState,
+  specs: EventEnemySpec[],
+  difficultyRatio = 0.85
+): BattleUnit[] {
+  const playerUnits = buildPlayerBattleUnits(state);
+  const pCount = Math.max(1, playerUnits.length);
+  const avgHp = playerUnits.reduce((s, u) => s + u.maxHp, 0) / pCount || 650;
+  const avgAtk = playerUnits.reduce((s, u) => s + u.atk, 0) / pCount || 180;
+  const avgDef = playerUnits.reduce((s, u) => s + u.def, 0) / pCount || 95;
+  const avgMag = playerUnits.reduce((s, u) => s + u.mag, 0) / pCount || 160;
+
+  // Balance total squad HP/ATK when enemy count differs from player formation size
+  const countFactor = Math.min(2.4, Math.max(0.75, Math.sqrt(pCount / Math.max(1, specs.length))));
+
+  return specs.map((sp, idx) => {
+    const hpW = sp.hpWeight ?? (idx === 0 ? 1.25 : 0.85);
+    const atkW = sp.atkWeight ?? (idx === 0 ? 1.05 : 0.82);
+    const maxHp = Math.max(300, Math.round(avgHp * difficultyRatio * countFactor * hpW));
+    const atk = Math.max(75, Math.round(avgAtk * difficultyRatio * atkW));
+    const def = Math.max(40, Math.round(avgDef * difficultyRatio * 0.88 * atkW));
+    const mag = Math.max(65, Math.round(avgMag * difficultyRatio * atkW));
+
+    return {
+      uid: sp.uid,
+      side: 'enemy',
+      slot: idx,
+      name: sp.name,
+      code: sp.code,
+      quality: sp.quality ?? (idx === 0 ? 4 : 3),
+      level: Math.max(1, state.level + (sp.levelOffset ?? 0)),
+      maxHp,
+      hp: maxHp,
+      atk,
+      def,
+      mag,
+      magicName: sp.magicName || 'Tiên Đạo Tuyệt Kỹ',
+      magicScope: sp.magicScope ?? (idx === 0 ? 1 : 0),
+      magicElement: sp.magicElement ?? ((idx % 4) + 1),
+      magicPower: sp.magicPower ?? (idx === 0 ? 36 : 26),
+    };
+  });
 }
 
 export function simulateBattle(

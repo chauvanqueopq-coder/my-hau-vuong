@@ -77,7 +77,9 @@ export const LiudaoScreen: React.FC = () => {
       return;
     }
 
-    const enemies = buildEnemySquad(t.npc.id, Math.max(3, floor * 2 + t.tier), t.count, t.tier - 1);
+    const tierMult = t.tier === 1 ? 0.72 : t.tier === 2 ? 0.92 : 1.12;
+    const floorMult = tierMult * (1 + (floor - 1) * 0.06);
+    const enemies = buildEnemySquad(t.npc.id, Math.max(1, floor + t.tier), t.count, t.tier - 1, floorMult);
     startBattle({
       mode: 'liudao',
       title: `${baseEntry.groupName} • Cửa ${floor}`,
