@@ -12,7 +12,7 @@ import {
 import { buildEnemySquad } from '../engine/combat';
 
 export const CampaignScreen: React.FC = () => {
-  const { state, startBattle, showToast } = useGame();
+  const { state, startBattle, finishBattle, showToast } = useGame();
   const storyScenes = useMemo(() => SCENES.filter((s) => s.type === 0), []);
   const [sceneId, setSceneId] = useState(storyScenes[0]?.id || 1);
 
@@ -262,27 +262,73 @@ export const CampaignScreen: React.FC = () => {
                 </div>
               </div>
 
-              {/* Golden-Wood "Đánh" Button (Screenshot 7) */}
-              <button
-                onClick={() => launchStage(lv)}
-                style={{
-                  minWidth: 78,
-                  padding: '9px 14px',
-                  borderRadius: 6,
-                  border: '2px solid #78350f',
-                  boxShadow: 'inset 0 1px 0 rgba(255,251,235,0.85), 0 2px 5px rgba(0,0,0,0.48)',
-                  background: 'linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%)',
-                  color: '#451a03',
-                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
-                  fontWeight: 900,
-                  fontSize: 14.5,
-                  textShadow: '0 1px 0 rgba(255,255,255,0.65)',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              >
-                Đánh
-              </button>
+              {/* Golden-Wood "Đánh" + "Càn Quét" Buttons (Screenshot 7 + Raid.ccbi) */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+                <button
+                  onClick={() => launchStage(lv)}
+                  style={{
+                    minWidth: 78,
+                    padding: stars >= 3 ? '6px 12px' : '9px 14px',
+                    borderRadius: 6,
+                    border: '2px solid #78350f',
+                    boxShadow: 'inset 0 1px 0 rgba(255,251,235,0.85), 0 2px 5px rgba(0,0,0,0.48)',
+                    background: 'linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%)',
+                    color: '#451a03',
+                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                    fontWeight: 900,
+                    fontSize: 14,
+                    textShadow: '0 1px 0 rgba(255,255,255,0.65)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Đánh
+                </button>
+                {stars >= 3 && (
+                  <button
+                    onClick={() => {
+                      const times = state.stamina >= lv.stamina * 5 ? 5 : 1;
+                      if (state.stamina < lv.stamina) {
+                        showToast('Không đủ Thể lực để Càn Quét!');
+                        return;
+                      }
+                      const chapterIndex = Math.max(1, storyScenes.findIndex((s) => s.id === sceneId) + 1);
+                      finishBattle(
+                        {
+                          mode: 'campaign',
+                          title: lv.name,
+                          subtitle: lv.groupName,
+                          bgIndex: sceneId,
+                          levelId: lv.id,
+                          staminaCost: lv.stamina * times,
+                          rewards: {
+                            coin: Math.round(lv.coin * (1 + (chapterIndex - 1) * 0.15)) * times,
+                            exp: Math.round(lv.exp * (1 + (chapterIndex - 1) * 0.12)) * times,
+                            merit: ((lv.difficulty >= 1 ? 45 : 20) + chapterIndex * 8) * times,
+                          },
+                          enemies: [],
+                        },
+                        true,
+                        3
+                      );
+                      showToast(`Càn Quét x${times} "${lv.name}" thành công!`);
+                    }}
+                    style={{
+                      minWidth: 78,
+                      padding: '4px 8px',
+                      borderRadius: 6,
+                      border: '1.5px solid #166534',
+                      background: 'linear-gradient(180deg, #22c55e 0%, #15803d 100%)',
+                      color: '#fffbeb',
+                      fontWeight: 900,
+                      fontSize: 11,
+                      cursor: 'pointer',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.4)',
+                    }}
+                  >
+                    Càn Quét {state.stamina >= lv.stamina * 5 ? 'x5' : 'x1'}
+                  </button>
+                )}
+              </div>
             </div>
           );
         })}

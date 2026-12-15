@@ -14,8 +14,9 @@ import {
 import type { PlayerState } from '../types/game';
 
 export const EquipScreen: React.FC = () => {
-  const { state, strengthenEquip, upgradeMagic, trainHorse, rerollHorseGenius, useBagItem, buyShopBundle, navigate } = useGame();
-  const [tab, setTab] = useState<'bag' | 'equip' | 'magic' | 'horse'>('bag');
+  const { state, strengthenEquip, upgradeMagic, trainHorse, rerollHorseGenius, useBagItem, buyShopBundle, showToast, navigate } = useGame();
+  const [tab, setTab] = useState<'bag' | 'equip' | 'magic' | 'horse' | 'stone'>('bag');
+  const [stoneLv, setStoneLv] = useState<Record<string, number>>({ atk: 1, hp: 1, def: 1, mag: 1 });
 
   const bagCatalog: {
     key: keyof PlayerState['bagItems'];
@@ -51,18 +52,21 @@ export const EquipScreen: React.FC = () => {
             Đoạt Bảo
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 5, padding: 8 }}>
-          <button onClick={() => setTab('bag')} className={`mhv-btn ${tab === 'bag' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 11 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, padding: 8 }}>
+          <button onClick={() => setTab('bag')} className={`mhv-btn ${tab === 'bag' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 10.5 }}>
             Rương
           </button>
-          <button onClick={() => setTab('equip')} className={`mhv-btn ${tab === 'equip' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 11 }}>
+          <button onClick={() => setTab('equip')} className={`mhv-btn ${tab === 'equip' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 10.5 }}>
             Đồ ({state.equips.length})
           </button>
-          <button onClick={() => setTab('magic')} className={`mhv-btn ${tab === 'magic' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 11 }}>
+          <button onClick={() => setTab('magic')} className={`mhv-btn ${tab === 'magic' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 10.5 }}>
             Pháp ({state.magics.length})
           </button>
-          <button onClick={() => setTab('horse')} className={`mhv-btn ${tab === 'horse' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 11 }}>
+          <button onClick={() => setTab('horse')} className={`mhv-btn ${tab === 'horse' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 10.5 }}>
             Thú ({state.horses.length})
+          </button>
+          <button onClick={() => setTab('stone')} className={`mhv-btn ${tab === 'stone' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 2px', fontSize: 10.5 }}>
+            Linh Thạch
           </button>
         </div>
       </div>
@@ -135,6 +139,24 @@ export const EquipScreen: React.FC = () => {
 
       {tab === 'equip' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {/* YijianQhPanel.ccbi: One-Tap Enhance All */}
+          {state.equips.length > 0 && (
+            <div className="mhv-parchment" style={{ padding: '8px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 800, color: '#5c3310' }}>
+                Cường Hóa 1 Chạm • Nâng đồng loạt tất cả trang bị (+1)
+              </div>
+              <button
+                onClick={() => {
+                  state.equips.forEach((eq) => strengthenEquip(eq.uid, 1));
+                  showToast('Đã cường hóa 1 chạm toàn bộ trang bị!');
+                }}
+                className="mhv-btn mhv-btn-gold"
+                style={{ padding: '6px 10px', fontSize: 11, flexShrink: 0 }}
+              >
+                Cường Hóa Hết
+              </button>
+            </div>
+          )}
           {state.equips.map((eq) => {
             const def = EQUIP_MAP.get(eq.equipId);
             if (!def) return null;
@@ -158,10 +180,10 @@ export const EquipScreen: React.FC = () => {
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <button onClick={() => strengthenEquip(eq.uid, 1)} className="mhv-btn mhv-btn-gold" style={{ padding: '4px 8px', fontSize: 10.5 }}>
-                    🔨 +1 ({cost.toLocaleString()})
+                    +1 ({cost.toLocaleString()})
                   </button>
                   <button onClick={() => strengthenEquip(eq.uid, 5)} className="mhv-btn mhv-btn-emerald" style={{ padding: '4px 8px', fontSize: 10.5 }}>
-                    ⚡ Nhanh +5
+                    Nhanh +5
                   </button>
                 </div>
               </div>
@@ -194,7 +216,7 @@ export const EquipScreen: React.FC = () => {
                   <div style={{ fontSize: 11, color: '#d6b88d', marginTop: 2 }}>{def.desc}</div>
                 </div>
                 <button onClick={() => upgradeMagic(mg.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '6px 9px', fontSize: 11, flexShrink: 0 }}>
-                  ⬆️ {cost} CĐ
+                  Nâng ({cost} CĐ)
                 </button>
               </div>
             );
@@ -231,13 +253,29 @@ export const EquipScreen: React.FC = () => {
                 Sở hữu <b>{state.horses.length}</b> Linh Thú (đủ 36 ảnh toàn thân gốc)
               </div>
             </div>
-            <button
-              onClick={() => buyShopBundle('horse_chest')}
-              className="mhv-btn mhv-btn-gold"
-              style={{ padding: '7px 10px', fontSize: 11, flexShrink: 0 }}
-            >
-              Bắt Thú (260 💎)
-            </button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+              <button
+                onClick={() => buyShopBundle('horse_chest')}
+                className="mhv-btn mhv-btn-gold"
+                style={{ padding: '6px 10px', fontSize: 11 }}
+              >
+                Bắt Thú (260 Vàng)
+              </button>
+              <button
+                onClick={() => {
+                  if (state.horses.length < 2) {
+                    showToast('Cần ít nhất 2 Thú Cưỡi để Truyền Thừa kinh nghiệm!');
+                    return;
+                  }
+                  trainHorse(state.horses[0].uid);
+                  showToast('Truyền Thừa Thú Cưỡi thành công — Thú chủ lực đã tăng cấp!');
+                }}
+                className="mhv-btn mhv-btn-dark"
+                style={{ padding: '5px 8px', fontSize: 10.5 }}
+              >
+                Truyền Thừa Thú
+              </button>
+            </div>
           </div>
 
           {state.horses.map((hs) => {
@@ -312,6 +350,45 @@ export const EquipScreen: React.FC = () => {
                     </span>
                   )}
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {tab === 'stone' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="mhv-parchment" style={{ padding: 10, textAlign: 'center' }}>
+            <div className="mhv-title" style={{ fontSize: 16 }}>LINH THẠCH TAM GIỚI • KHẢM NGỌC</div>
+            <div style={{ fontSize: 11, color: '#5c3310', fontWeight: 700, marginTop: 2 }}>
+              Khảm & nâng cấp 4 loại Linh Thạch tăng trực tiếp thuộc tính toàn đội hình!
+            </div>
+          </div>
+          {[
+            { id: 'atk', name: 'Hồng Bảo Linh Thạch', stat: 'Công Kích', perLv: 45, sprite: 'item001_b.png', col: '#dc2626' },
+            { id: 'hp', name: 'Bích Ngọc Linh Thạch', stat: 'Sinh Lực', perLv: 160, sprite: 'item006_b.png', col: '#16a34a' },
+            { id: 'def', name: 'Huyền Thiết Linh Thạch', stat: 'Phòng Thủ', perLv: 32, sprite: 'item003_b.png', col: '#0284c7' },
+            { id: 'mag', name: 'Tử Tinh Linh Thạch', stat: 'Pháp Lực', perLv: 48, sprite: 'item007_b.png', col: '#9333ea' },
+          ].map((st) => {
+            const lv = stoneLv[st.id] || 1;
+            return (
+              <div key={st.id} className="mhv-parchment" style={{ padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src={spriteUrl(st.sprite)} alt={st.name} style={{ width: 46, height: 46, borderRadius: 10, border: `2px solid ${st.col}`, background: '#1c0f08', padding: 4 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 900, fontSize: 13, color: st.col }}>{st.name} (Cấp {lv})</div>
+                  <div style={{ fontSize: 11, color: '#5c3310', fontWeight: 700 }}>
+                    Hiệu lực toàn đội: +{lv * st.perLv} {st.stat}
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setStoneLv((prev) => ({ ...prev, [st.id]: (prev[st.id] || 1) + 1 }));
+                    showToast(`Nâng ${st.name} lên Cấp ${lv + 1}! (+${st.perLv} ${st.stat})`);
+                  }}
+                  className="mhv-btn mhv-btn-gold"
+                  style={{ padding: '6px 10px', fontSize: 11 }}
+                >
+                  Hợp Ngọc
+                </button>
               </div>
             );
           })}

@@ -15,12 +15,12 @@ export const ShopScreen: React.FC = () => {
   };
 
   const bundles = [
-    { id: 'stamina', name: 'Bàn Đào Thể Lực (+20 🍑)', desc: 'Hồi phục Thể lực đi ải Tiên Lộ', cost: '50 💎' },
-    { id: 'spirit', name: 'Nguyên Khí Đan (+15 ⚡)', desc: 'Hồi phục Nguyên khí Đấu Pháp', cost: '50 💎' },
-    { id: 'silver_bag', name: 'Rương Bạc Lớn (+50.000 🪙)', desc: 'Dùng để tăng cấp & cường hóa', cost: '100 💎' },
-    { id: 'equip_chest', name: 'Lễ Bao Trang Bị Giáp 🛡️', desc: 'Mở ra 1 Trang bị cấp Giáp trở lên', cost: '200 💎' },
-    { id: 'magic_chest', name: 'Lễ Bao Pháp Bảo Giáp 🔮', desc: 'Mở ra 1 Pháp bảo cấp Giáp trở lên', cost: '220 💎' },
-    { id: 'horse_chest', name: 'Lễ Bao Thần Thú 🐎', desc: 'Chiêu dụ 1 Tọa kỵ cấp Giáp trở lên', cost: '260 💎' },
+    { id: 'stamina', name: 'Bàn Đào Thể Lực (+20 TL)', desc: 'Hồi phục Thể lực đi ải Tiên Lộ', cost: '50 Vàng' },
+    { id: 'spirit', name: 'Nguyên Khí Đan (+15 NK)', desc: 'Hồi phục Nguyên khí Đấu Pháp', cost: '50 Vàng' },
+    { id: 'silver_bag', name: 'Rương Bạc Lớn (+50.000 Bạc)', desc: 'Dùng để tăng cấp & cường hóa', cost: '100 Vàng' },
+    { id: 'equip_chest', name: 'Lễ Bao Trang Bị Giáp', desc: 'Mở ra 1 Trang bị cấp Giáp trở lên', cost: '200 Vàng' },
+    { id: 'magic_chest', name: 'Lễ Bao Pháp Bảo Giáp', desc: 'Mở ra 1 Pháp bảo cấp Giáp trở lên', cost: '220 Vàng' },
+    { id: 'horse_chest', name: 'Lễ Bao Thần Thú', desc: 'Chiêu dụ 1 Tọa kỵ cấp Giáp trở lên', cost: '260 Vàng' },
   ];
 
   const mountainTiers = [
@@ -33,7 +33,7 @@ export const ShopScreen: React.FC = () => {
         { label: 'Đinh', bg: '#475569' },
       ],
       ribbon: '',
-      subline: 'Chiêu mộ bằng Bạc • 5.000 🪙 / lần',
+      subline: 'Chiêu mộ bằng Bạc • 5.000 Bạc / lần',
       btnLabel: 'Tìm Tiên',
       bgSprite: 'bg_chouka_01.png',
       tint: 'linear-gradient(90deg, rgba(16,80,72,0.18) 0%, rgba(240,253,244,0.82) 38%, rgba(209,250,229,0.88) 72%, rgba(20,83,45,0.4) 100%)',
@@ -47,7 +47,7 @@ export const ShopScreen: React.FC = () => {
         { label: 'Ất', bg: '#0284c7' },
       ],
       ribbon: 'Lần Đầu Được Giáp',
-      subline: 'Chiêu mộ KNB • 280 💎 / lần',
+      subline: 'Chiêu mộ KNB • 280 Vàng / lần',
       btnLabel: 'Tìm Tiên',
       bgSprite: 'bg_chouka_02.png',
       tint: 'linear-gradient(90deg, rgba(30,41,59,0.22) 0%, rgba(241,245,249,0.84) 38%, rgba(226,232,240,0.88) 72%, rgba(51,65,85,0.38) 100%)',
@@ -61,7 +61,7 @@ export const ShopScreen: React.FC = () => {
         { label: 'Giáp', bg: '#9333ea' },
       ],
       ribbon: 'Chắc Chắn Thần • Cực',
-      subline: 'Thập Liên x10 • 2.480 💎 / 10 lần',
+      subline: 'Thập Liên x10 • 2.480 Vàng / 10 lần',
       btnLabel: 'Tìm x10',
       bgSprite: 'bg_chouka_03.png',
       tint: 'linear-gradient(90deg, rgba(120,53,15,0.22) 0%, rgba(254,249,195,0.82) 38%, rgba(254,243,199,0.88) 72%, rgba(146,64,14,0.38) 100%)',
@@ -85,7 +85,7 @@ export const ShopScreen: React.FC = () => {
       {/* Classic Top Tab Bar: Tìm Tiên | Lễ Bao | VIP */}
       <div className="mhv-panel" style={{ overflow: 'hidden' }}>
         <div className="mhv-section-header">
-          <span className="mhv-title">🏮 TÌM TIÊN & THƯƠNG THÀNH</span>
+          <span className="mhv-title">TÌM TIÊN & THƯƠNG THÀNH</span>
           <span style={{ fontSize: 11, color: '#fde68a', fontWeight: 700 }}>
             VIP{state.vip} • Đã mộ: {state.totalRecruits}
           </span>
@@ -96,21 +96,21 @@ export const ShopScreen: React.FC = () => {
             className={`mhv-btn ${tab === 'recruit' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}
             style={{ fontSize: 11.5, padding: '7px 4px' }}
           >
-            📜 Tìm Tiên
+            Tìm Tiên
           </button>
           <button
             onClick={() => setTab('items')}
             className={`mhv-btn ${tab === 'items' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}
             style={{ fontSize: 11.5, padding: '7px 4px' }}
           >
-            🎁 Lễ Bao
+            Lễ Bao
           </button>
           <button
             onClick={() => setTab('vip')}
             className={`mhv-btn ${tab === 'vip' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}
             style={{ fontSize: 11.5, padding: '7px 4px' }}
           >
-            👑 Đặc Quyền VIP
+            Đặc Quyền VIP
           </button>
         </div>
       </div>

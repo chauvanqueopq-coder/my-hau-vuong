@@ -54,9 +54,59 @@ export const BattleScreen: React.FC = () => {
   const [floatingDmgs, setFloatingDmgs] = useState<FloatingDmg[]>([]);
   const [crimsonWash, setCrimsonWash] = useState<number>(0);
   const [roundNum, setRoundNum] = useState(1);
+  const [roundBanner, setRoundBanner] = useState<number | null>(null);
 
   useEffect(() => {
     if (!sim || inDialog || finished) return;
+    if (stepIdx === -1) {
+      audioEngine.playRoundSfx(1);
+      setRoundBanner(1);
+      const bTimer = setTimeout(() => setRoundBanner(null), 650);
+      const delay = speed === 2 ? 420 : 800;
+      const timer = setTimeout(() => {
+        const next = 0;
+        if (next >= sim.events.length) {
+          setFinished(true);
+          setActiveAttacker(null);
+          audioEngine.playSfx(sim.win ? 'win' : 'fail');
+          return;
+        }
+        const ev: BattleEvent = sim.events[next];
+        setStepIdx(next);
+        setRoundNum(ev.round);
+        const casterUnit =
+          (ev.attackerSide === 'player' ? sim.initialPlayers : sim.initialEnemies).find(
+            (u) => u.uid === ev.attackerUid
+          );
+        setActiveAttacker({
+          uid: ev.attackerUid,
+          side: ev.attackerSide,
+          code: casterUnit?.code || 'friend001',
+          name: casterUnit?.name || '',
+          skillName: ev.isSkill ? ev.skillName : undefined,
+          element: ev.skillElement || 1,
+        });
+        if (ev.isSkill && ev.skillName) {
+          setCrimsonWash(next + 1);
+          audioEngine.playSkillSfx(ev.skillName, ev.skillElement);
+        } else {
+          audioEngine.playSfx('hit');
+        }
+        setShakingUids(new Set<string>(ev.targets.map((t) => t.uid)));
+        setFloatingDmgs(ev.targets.map((t, i) => ({ id: next * 10 + i, targetUid: t.uid, damage: t.damage, isCrit: t.isCrit })));
+        const applyHp = (list: BattleUnit[]) =>
+          list.map((u) => {
+            const hit = ev.targets.find((t) => t.uid === u.uid);
+            return hit ? { ...u, hp: hit.hpAfter } : u;
+          });
+        setPlayers((prev) => applyHp(prev));
+        setEnemies((prev) => applyHp(prev));
+      }, delay);
+      return () => {
+        clearTimeout(bTimer);
+        clearTimeout(timer);
+      };
+    }
     const delay = speed === 2 ? 420 : 800;
 
     const timer = setTimeout(() => {
@@ -70,7 +120,12 @@ export const BattleScreen: React.FC = () => {
 
       const ev: BattleEvent = sim.events[next];
       setStepIdx(next);
-      setRoundNum(ev.round);
+      if (ev.round !== roundNum) {
+        setRoundNum(ev.round);
+        audioEngine.playRoundSfx(ev.round);
+        setRoundBanner(ev.round);
+        setTimeout(() => setRoundBanner(null), 650);
+      }
       const casterUnit =
         (ev.attackerSide === 'player' ? sim.initialPlayers : sim.initialEnemies).find(
           (u) => u.uid === ev.attackerUid
@@ -86,8 +141,7 @@ export const BattleScreen: React.FC = () => {
 
       if (ev.isSkill && ev.skillName) {
         setCrimsonWash(next + 1);
-        const sfxMap = ['skill_magic', 'skill_fire', 'skill_water', 'skill_thunder', 'skill_magic'] as const;
-        audioEngine.playSfx(sfxMap[ev.skillElement || 0] || 'skill_magic');
+        audioEngine.playSkillSfx(ev.skillName, ev.skillElement);
       } else {
         audioEngine.playSfx('hit');
       }
@@ -684,6 +738,45 @@ export const BattleScreen: React.FC = () => {
         </div>
       )}
 
+      {/* Round Transition Banner (Hiệp 1 / Hiệp 2 / Hiệp 3 Quyết Chiến!) */}
+      {roundBanner && !finished && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 42,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+            background:
+              roundBanner >= 3
+                ? 'radial-gradient(circle, rgba(185,28,28,0.28) 0%, rgba(127,29,29,0.52) 100%)'
+                : 'none',
+          }}
+        >
+          <div
+            style={{
+              padding: '8px 28px',
+              borderRadius: 99,
+              border: `2px solid ${roundBanner >= 3 ? '#f87171' : '#fde047'}`,
+              background:
+                roundBanner >= 3
+                  ? 'linear-gradient(90deg, rgba(69,10,10,0.92), rgba(153,27,27,0.95), rgba(69,10,10,0.92))'
+                  : 'linear-gradient(90deg, rgba(69,26,3,0.9), rgba(146,64,14,0.94), rgba(69,26,3,0.9))',
+              color: '#fef08a',
+              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+              fontWeight: 900,
+              fontSize: 20,
+              textShadow: '0 2px 6px #000',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.65)',
+            }}
+          >
+            {roundBanner >= 3 ? `HIỆP ${roundBanner} • QUYẾT CHIẾN!` : `HIỆP ${roundBanner}`}
+          </div>
+        </div>
+      )}
+
       {/* Authentic Đại Minh Chủ Settlement Overlay (00:20 & 01:21: Xem lại + Đồng ý) */}
       {finished && (
         <div
@@ -704,7 +797,7 @@ export const BattleScreen: React.FC = () => {
             className="mhv-panel"
             style={{
               width: '100%',
-              padding: 18,
+              padding: 16,
               textAlign: 'center',
               borderColor: sim.win ? '#facc15' : '#94a3b8',
               boxShadow: sim.win ? '0 0 36px rgba(250,204,21,0.45)' : '0 0 28px rgba(100,116,139,0.4)',
@@ -716,41 +809,86 @@ export const BattleScreen: React.FC = () => {
               style={{ width: 156, height: 'auto', margin: '0 auto 6px', display: 'block' }}
             />
 
-            <div style={{ fontSize: 13, fontWeight: 800, color: '#fde68a', marginBottom: 4 }}>
-              Hiệp đấu: <strong>{roundNum}</strong> • Đánh giá:{' '}
-              <span style={{ color: '#facc15', fontSize: 16 }}>
-                {'★'.repeat(sim.win ? sim.stars : 0)}
-                {'☆'.repeat(3 - (sim.win ? sim.stars : 0))}
-              </span>
+            {/* 3-Star Rating Row */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 6, margin: '4px 0 6px' }}>
+              {[1, 2, 3].map((s) => (
+                <span
+                  key={s}
+                  style={{
+                    fontSize: 26,
+                    color: sim.win && s <= sim.stars ? '#facc15' : '#57534e',
+                    textShadow: sim.win && s <= sim.stars ? '0 0 12px rgba(250,204,21,0.9), 0 2px 3px #000' : 'none',
+                  }}
+                >
+                  ★
+                </span>
+              ))}
+            </div>
+
+            <div style={{ fontSize: 12, fontWeight: 800, color: '#fde68a', marginBottom: 4 }}>
+              Tổng số hiệp: <strong>{roundNum}</strong>
             </div>
 
             {sim.win ? (
-              <div
-                style={{
-                  background: 'rgba(15, 7, 3, 0.82)',
-                  border: '1px solid #926227',
-                  borderRadius: 10,
-                  padding: 11,
-                  marginTop: 10,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 5,
-                  fontSize: 13,
-                  fontWeight: 800,
-                }}
-              >
-                <div style={{ color: '#f8fafc' }}>🪙 Bạc: +{activeBattle.rewards.coin.toLocaleString()}</div>
-                <div style={{ color: '#4ade80' }}>✨ Kinh nghiệm: +{activeBattle.rewards.exp.toLocaleString()} EXP</div>
-                {activeBattle.rewards.merit ? (
-                  <div style={{ color: '#c084fc' }}>☸️ Công Đức: +{activeBattle.rewards.merit}</div>
-                ) : null}
-                {activeBattle.rewards.dollar ? (
-                  <div style={{ color: '#fde047' }}>💎 Vàng thưởng: +{activeBattle.rewards.dollar} Vàng</div>
-                ) : null}
-                {activeBattle.rewards.dropEquipId ? (
-                  <div style={{ color: '#38bdf8' }}>🎁 Rơi Trang Bị mới vào Hành Trang!</div>
-                ) : null}
-              </div>
+              <>
+                <div
+                  style={{
+                    background: 'rgba(15, 7, 3, 0.82)',
+                    border: '1px solid #926227',
+                    borderRadius: 10,
+                    padding: 10,
+                    marginTop: 8,
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 6,
+                    fontSize: 12.5,
+                    fontWeight: 800,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, color: '#f8fafc' }}>
+                    <img src={spriteUrl('ic_006.png')} alt="Bạc" style={{ width: 18, height: 18 }} />
+                    <span>+{activeBattle.rewards.coin.toLocaleString()}</span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, color: '#4ade80' }}>
+                    <span>EXP</span>
+                    <span>+{activeBattle.rewards.exp.toLocaleString()}</span>
+                  </div>
+                  {activeBattle.rewards.merit ? (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, color: '#c084fc' }}>
+                      <img src={spriteUrl('item007_b.png')} alt="CĐ" style={{ width: 18, height: 18 }} />
+                      <span>+{activeBattle.rewards.merit} CĐ</span>
+                    </div>
+                  ) : null}
+                  {activeBattle.rewards.dollar ? (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, color: '#fde047' }}>
+                      <img src={spriteUrl('ic_005.png')} alt="Vàng" style={{ width: 18, height: 18 }} />
+                      <span>+{activeBattle.rewards.dollar}</span>
+                    </div>
+                  ) : null}
+                  {activeBattle.rewards.dropEquipId ? (
+                    <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, color: '#38bdf8' }}>
+                      <img src={spriteUrl('item004_b.png')} alt="Rơi đồ" style={{ width: 18, height: 18 }} />
+                      <span>Rơi Trang Bị mới vào Hành Trang!</span>
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Participating Heroes EXP Strip (FightSettlementCellWin) */}
+                <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 9, flexWrap: 'wrap' }}>
+                  {sim.initialPlayers.slice(0, 6).map((u) => (
+                    <div key={u.uid} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                      <img
+                        src={getHeroAvatar(u.code)}
+                        alt={u.name}
+                        style={{ width: 38, height: 38, borderRadius: '50%', border: '2px solid #f59e0b', objectFit: 'cover' }}
+                      />
+                      <span style={{ fontSize: 9.5, fontWeight: 900, color: '#4ade80' }}>
+                        +{Math.round(activeBattle.rewards.exp / Math.max(1, sim.initialPlayers.length))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
             ) : (
               <p style={{ fontSize: 12.5, color: '#e5d0b1', margin: '10px 0' }}>
                 Đối thủ quá mạnh! Hãy vào <strong>Tiên Trận</strong> để Tăng Cấp, Đột Phá Hoàng Kim hoặc cường hóa Trang Bị rồi tái chiến.

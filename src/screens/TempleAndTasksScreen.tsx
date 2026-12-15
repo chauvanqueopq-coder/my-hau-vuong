@@ -145,7 +145,7 @@ export const TempleScreen: React.FC = () => {
             boxShadow: '0 3px 8px rgba(0,0,0,0.5)',
           }}
         >
-          🏛️ Thần Miếu của {state.name} • LV.{state.templeLevel}
+          Thần Miếu của {state.name} • LV.{state.templeLevel}
         </div>
 
         {/* Green Believer Progress Bar (1000/1500 style) */}
@@ -215,20 +215,46 @@ export const TempleScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Interactive Dream-Cloud Hall: "Vuốt... vuốt" Exorcism & "Đa Tạ Đại Tiên" (Screenshots 10 & 13) */}
+      {/* Interactive Dream-Cloud Hall + Authentic Kneeling Villager & "Quản Lí" Orb (Screenshots 10 & 13) */}
       {sub === 'wish' && (
         <div
           style={{
             position: 'relative',
             borderRadius: 12,
             border: '2px solid #92400e',
-            background: 'radial-gradient(circle at 50% 42%, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.88) 46%, rgba(45,28,15,0.62) 100%)',
-            padding: '12px 10px',
+            background: 'radial-gradient(circle at 50% 34%, rgba(255,255,255,0.92) 0%, rgba(248,250,252,0.72) 42%, rgba(28,15,6,0.38) 100%)',
+            padding: '12px 10px 8px',
             textAlign: 'center',
-            boxShadow: '0 6px 16px rgba(0,0,0,0.55)',
+            boxShadow: '0 6px 16px rgba(0,0,0,0.45)',
             userSelect: 'none',
+            minHeight: 168,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
           }}
         >
+          {/* Original Red Circular "Quản Lí" Orb on Right Edge */}
+          <button
+            onClick={() => setSub('tower')}
+            title="Quản Lí Thần Miếu"
+            style={{
+              position: 'absolute',
+              right: 8,
+              top: 10,
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer',
+              zIndex: 6,
+            }}
+          >
+            <img
+              src={spriteUrl('vn_bt_shenmiao_normal01.png')}
+              alt="Quản Lí"
+              style={{ width: 66, height: 66, objectFit: 'contain', filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.6))' }}
+            />
+          </button>
           {swipeTask ? (
             <div
               onClick={handleSwipeStrike}
@@ -335,28 +361,48 @@ export const TempleScreen: React.FC = () => {
                   textShadow: '0 0 6px #fff, 0 2px 3px rgba(0,0,0,0.25)',
                 }}
               >
-                {shakeProgress < 100 ? '📱 Lắc... Lắc để Ban Phúc!' : '✨ Đa Tạ Đại Tiên!'}
+                {shakeProgress < 100 ? 'Lắc... Lắc để Ban Phúc!' : 'Đa Tạ Đại Tiên!'}
               </div>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#57534e' }}>
                 Chạm liên tục để lắc cuộn thiên thư ban phúc cho {shakeTask.npcName}
               </div>
             </div>
           ) : (
-            <div style={{ padding: '4px 0' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: '100%' }}>
               <div
                 style={{
-                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
-                  fontWeight: 900,
-                  fontSize: 18,
-                  color: '#1c1917',
-                  textShadow: '0 1px 0 #fff',
+                  background: 'radial-gradient(ellipse at center, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.9) 70%, transparent 100%)',
+                  padding: '6px 18px',
+                  borderRadius: 99,
+                  maxWidth: '78%',
                 }}
               >
-                {thankYouText || '🙏 Bách Tính Đang Cầu Nguyện...'}
+                <div
+                  style={{
+                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                    fontWeight: 900,
+                    fontSize: 17,
+                    color: '#1c1917',
+                    textShadow: '0 1px 0 #fff',
+                  }}
+                >
+                  {thankYouText || 'Đa Tạ Đại Tiên!'}
+                </div>
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: '#5c3310' }}>
+                  Chọn nguyện vọng bên dưới để Hiển Linh hoặc Vuốt Trừ Yêu!
+                </div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#5c3310', marginTop: 2 }}>
-                Chọn nguyện vọng bên dưới để Hiển Linh hoặc Vuốt Trừ Yêu nhận Tín Đồ & Công Đức!
-              </div>
+              {/* Original APK Kneeling Villager Sprite */}
+              <img
+                src={spriteUrl(`rw_shenmiao_0${(state.templeTasksDoneToday % 5) + 1}.png`)}
+                alt="Tín Đồ Cầu Nguyện"
+                style={{
+                  width: 92,
+                  height: 92,
+                  objectFit: 'contain',
+                  filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.55))',
+                }}
+              />
             </div>
           )}
         </div>
@@ -371,7 +417,7 @@ export const TempleScreen: React.FC = () => {
               <div key={t.id} className="mhv-panel" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontWeight: 900, fontSize: 13.5, color: '#fde047' }}>
-                    {t.type === 0 ? '⚔️' : '🙏'} {t.npcName}
+                    {t.type === 0 ? '[Trừ Yêu] ' : '[Cầu Phúc] '}{t.npcName}
                   </span>
                   {specialHero && (
                     <span style={{ fontSize: 10.5, color: hasSpecial ? '#4ade80' : '#fed7aa', fontWeight: 700 }}>
