@@ -145,6 +145,20 @@ html, body, #root {
   box-shadow: inset 0 1px 0 rgba(255, 224, 140, 0.2), 0 6px 16px rgba(0, 0, 0, 0.55);
 }
 
+/* Authentic Bright Parchment Scroll Panel (Original MHV Mobile style) */
+.mhv-parchment {
+  background: linear-gradient(180deg, #fcf4e0 0%, #f2e0ba 58%, #e4c893 100%);
+  border: 2px solid #854d0e;
+  border-radius: 10px;
+  color: #3b1808;
+  box-shadow: inset 0 1px 0 rgba(255, 253, 245, 0.85), 0 4px 12px rgba(69, 26, 3, 0.35);
+}
+
+.mhv-parchment .mhv-title {
+  color: #7c2d12;
+  text-shadow: 0 1px 0 rgba(255, 251, 235, 0.85);
+}
+
 .mhv-section-header {
   display: flex;
   align-items: center;

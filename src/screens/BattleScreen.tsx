@@ -120,7 +120,7 @@ export const BattleScreen: React.FC = () => {
 
   const profile = STARTER_PROFILES[state.starterIdx] || STARTER_PROFILES[1];
   const bossUnit = enemies[0] || activeBattle.enemies[0];
-  const rowCount = Math.max(players.length, enemies.length, 8);
+  const rowCount = Math.max(players.length, enemies.length, 5);
 
   const handleSkip = () => {
     const lastPlayers = sim.initialPlayers.map((u) => ({ ...u }));
@@ -158,7 +158,6 @@ export const BattleScreen: React.FC = () => {
       return <div style={{ height: '100%' }} />;
     }
 
-    const qm = QUALITY_META[u.quality] || QUALITY_META[3];
     const hpPct = Math.max(0, Math.round((u.hp / Math.max(1, u.maxHp)) * 100));
     const dead = u.hp <= 0;
     const isAttacking = activeAttacker?.uid === u.uid;
@@ -181,130 +180,107 @@ export const BattleScreen: React.FC = () => {
           position: 'relative',
           height: '100%',
           display: 'flex',
-          flexDirection: isLeft ? 'row' : 'row-reverse',
-          alignItems: 'center',
-          gap: 6,
-          padding: isLeft ? '3px 4px 3px 7px' : '3px 7px 3px 4px',
-          borderRadius: 5,
+          flexDirection: 'column',
+          justifyContent: 'flex-end',
+          alignItems: isLeft ? 'flex-start' : 'flex-end',
+          borderTop: '1px solid rgba(45, 28, 12, 0.35)',
           background: isShaking
-            ? 'linear-gradient(90deg, rgba(239,68,68,0.52), rgba(254,226,226,0.78))'
+            ? 'radial-gradient(ellipse at center, rgba(239,68,68,0.38) 0%, transparent 78%)'
             : isAttacking
-            ? 'linear-gradient(90deg, rgba(254,240,138,0.85), rgba(253,224,71,0.55))'
-            : 'linear-gradient(180deg, rgba(255,250,240,0.82) 0%, rgba(236,222,198,0.76) 100%)',
-          border: isAttacking
-            ? '1.5px solid #f59e0b'
-            : isShaking
-            ? '1.5px solid #dc2626'
-            : '1px solid rgba(120, 72, 34, 0.55)',
-          boxShadow: isAttacking
-            ? '0 0 12px rgba(250,204,21,0.85)'
-            : '0 1px 3px rgba(0,0,0,0.28)',
-          opacity: dead ? 0.36 : 1,
+            ? 'radial-gradient(ellipse at center, rgba(254,240,138,0.35) 0%, transparent 78%)'
+            : 'transparent',
+          opacity: dead ? 0.32 : 1,
           filter: dead ? 'grayscale(1)' : 'none',
           transition: 'opacity 0.22s ease, background 0.16s ease',
+          overflow: 'visible',
         }}
       >
-        {/* Outer Text Block: Hero Name + HP Number + Sleek HP Bar */}
+        {/* Authentic Original Open Battle Strip Cutout (*_c.png) — Screenshot 7 */}
+        <img
+          src={getHeroBattleStrip(u.code)}
+          alt={u.name}
+          style={{
+            position: 'absolute',
+            bottom: 4,
+            left: isLeft ? 4 : undefined,
+            right: isLeft ? undefined : 4,
+            height: '95%',
+            maxWidth: '78%',
+            objectFit: 'contain',
+            objectPosition: 'center bottom',
+            transform: isLeft ? 'none' : 'scaleX(-1)',
+            filter: isAttacking
+              ? 'drop-shadow(0 0 8px rgba(254,240,138,0.95))'
+              : 'drop-shadow(0 2px 3px rgba(0,0,0,0.45))',
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Hero Name (Outer Bottom Corner) + HP Number (Inner Side) — Exact Screenshot 7 */}
         <div
           style={{
-            flex: 1,
-            minWidth: 0,
+            position: 'relative',
+            zIndex: 6,
+            width: '100%',
             display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: isLeft ? 'flex-start' : 'flex-end',
-            gap: 2,
+            flexDirection: isLeft ? 'row' : 'row-reverse',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            padding: '0 4px 2px',
+            gap: 4,
           }}
         >
-          <div
+          <span
             style={{
-              fontWeight: 800,
+              fontWeight: 900,
               fontSize: 11.5,
-              color: isLeft ? '#3b1206' : '#7f1d1d',
+              color: '#ffffff',
+              textShadow: OUTLINE_DARK,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
-              maxWidth: '100%',
+              maxWidth: '68%',
               lineHeight: 1.15,
             }}
           >
             {u.name}
-          </div>
-
-          <div
+          </span>
+          <span
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              flexDirection: isLeft ? 'row' : 'row-reverse',
-              gap: 4,
-              fontSize: 11,
               fontWeight: 900,
-              color: '#b91c1c',
-              lineHeight: 1,
+              fontSize: 11.5,
+              color: hpPct > 35 ? '#ffffff' : '#fecaca',
+              textShadow: OUTLINE_DARK,
+              lineHeight: 1.15,
+              flexShrink: 0,
             }}
           >
-            <span
-              style={{
-                width: 7,
-                height: 7,
-                borderRadius: '50%',
-                background: hpPct > 35 ? '#dc2626' : '#7f1d1d',
-                display: 'inline-block',
-              }}
-            />
-            <span>{u.hp}</span>
-          </div>
-
-          {/* Compact HP Bar inside card */}
-          <div
-            style={{
-              width: '100%',
-              height: 4,
-              borderRadius: 2,
-              background: 'rgba(30, 18, 10, 0.35)',
-              overflow: 'hidden',
-              marginTop: 1,
-            }}
-          >
-            <div
-              style={{
-                width: `${hpPct}%`,
-                height: '100%',
-                marginLeft: isLeft ? 0 : 'auto',
-                background:
-                  hpPct > 35
-                    ? 'linear-gradient(90deg, #16a34a, #4ade80)'
-                    : 'linear-gradient(90deg, #b91c1c, #ef4444)',
-                transition: 'width 0.22s ease',
-              }}
-            />
-          </div>
+            {u.hp}
+          </span>
         </div>
 
-        {/* Inner Facing Square Portrait (Exact Đại Minh Chủ Video Style 00:13-00:19) */}
+        {/* Crisp Horizontal Green HP Bar Along Bottom Edge (Screenshot 7) */}
         <div
           style={{
-            height: '88%',
-            aspectRatio: '1 / 1',
-            maxHeight: 50,
-            maxWidth: 50,
-            borderRadius: 6,
-            border: `2px solid ${qm.border}`,
-            background: '#1c0f08',
+            position: 'relative',
+            zIndex: 6,
+            width: '100%',
+            height: 4.5,
+            background: 'rgba(18, 12, 8, 0.58)',
+            borderTop: '0.5px solid rgba(0,0,0,0.65)',
             overflow: 'hidden',
-            flexShrink: 0,
-            boxShadow: '0 1px 4px rgba(0,0,0,0.5)',
           }}
         >
-          <img
-            src={getHeroBattleStrip(u.code)}
-            alt={u.name}
+          <div
             style={{
-              width: '100%',
+              width: `${hpPct}%`,
               height: '100%',
-              objectFit: 'cover',
-              objectPosition: 'center top',
-              transform: isLeft ? 'none' : 'scaleX(-1)',
+              marginLeft: isLeft ? 0 : 'auto',
+              background:
+                hpPct > 35
+                  ? 'linear-gradient(90deg, #22c55e, #86efac)'
+                  : 'linear-gradient(90deg, #dc2626, #f87171)',
+              transition: 'width 0.22s ease',
             }}
           />
         </div>
@@ -400,13 +376,13 @@ export const BattleScreen: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      {/* Subtle Battle Mist */}
+      {/* Subtle Bright Mist Tint (Screenshot 7 luminous mountain sky) */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(180deg, rgba(232,226,216,0.46) 0%, rgba(210,198,186,0.32) 55%, rgba(45,32,26,0.58) 100%)',
+            'linear-gradient(180deg, rgba(255,252,240,0.22) 0%, rgba(236,248,244,0.12) 55%, rgba(24,38,34,0.34) 100%)',
           pointerEvents: 'none',
         }}
       />

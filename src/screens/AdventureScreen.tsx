@@ -185,23 +185,21 @@ export const AdventureScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${rawUrl('ui/shenmiao/disable/bg_shenmiao_05.png')})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        padding: 10,
+        background: 'linear-gradient(180deg, #f8efd8 0%, #ecd6ab 55%, #dec08b 100%)',
+        padding: '8px 8px 12px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 10,
+        gap: 9,
       }}
     >
-      {/* Horizontal Scrollable Event Icon Strip (exact match to 00:34-01:06 in video) */}
-      <div className="mhv-panel" style={{ padding: '7px 6px' }}>
+      {/* Authentic Bright Parchment Event Icon Strip (Original MHV Mobile style) */}
+      <div className="mhv-parchment" style={{ padding: '6px 6px' }}>
         <div
           style={{
             display: 'flex',
             gap: 6,
             overflowX: 'auto',
-            paddingBottom: 4,
+            paddingBottom: 3,
             scrollbarWidth: 'thin',
           }}
         >
@@ -216,25 +214,27 @@ export const AdventureScreen: React.FC = () => {
                   flexShrink: 0,
                   padding: '5px 3px',
                   borderRadius: 9,
-                  border: active ? '2px solid #fde047' : '1px solid #784c1b',
+                  border: active ? '2px solid #b91c1c' : '1.5px solid #b45309',
                   background: active
-                    ? 'linear-gradient(180deg, #b91c1c, #7f1d1d)'
-                    : 'rgba(18, 9, 4, 0.82)',
-                  color: active ? '#fef08a' : '#e5d0b1',
+                    ? 'linear-gradient(180deg, #dc2626 0%, #991b1b 100%)'
+                    : 'linear-gradient(180deg, #fffbeb 0%, #f5e2ba 100%)',
+                  color: active ? '#fef08a' : '#451a03',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: 3,
+                  gap: 2,
                   cursor: 'pointer',
-                  boxShadow: active ? '0 0 12px rgba(250,204,21,0.55)' : 'none',
+                  boxShadow: active
+                    ? '0 2px 8px rgba(185,28,28,0.45)'
+                    : 'inset 0 1px 0 rgba(255,255,255,0.8)',
                 }}
               >
                 <img
                   src={spriteUrl(t.sprite)}
                   alt={t.label}
-                  style={{ width: 34, height: 34, objectFit: 'contain', borderRadius: 6 }}
+                  style={{ width: 32, height: 32, objectFit: 'contain', borderRadius: 6 }}
                 />
-                <span style={{ fontSize: 9.5, fontWeight: 800, whiteSpace: 'nowrap' }}>{t.label}</span>
+                <span style={{ fontSize: 9.5, fontWeight: 900, whiteSpace: 'nowrap' }}>{t.label}</span>
               </button>
             );
           })}
@@ -448,8 +448,8 @@ export const AdventureScreen: React.FC = () => {
 
       {/* 1. QUÀ 7 NGÀY OPEN BETA */}
       {tab === 'sevenDay' && (
-        <div className="mhv-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className="mhv-title" style={{ textAlign: 'center', fontSize: 19 }}>
+        <div className="mhv-parchment" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="mhv-title" style={{ textAlign: 'center', fontSize: 18 }}>
             QUÀ ĐĂNG NHẬP 7 NGÀY • OPEN BETA
           </div>
           {sevenDays.map((d) => {
@@ -460,20 +460,20 @@ export const AdventureScreen: React.FC = () => {
                 style={{
                   padding: '8px 10px',
                   borderRadius: 8,
-                  border: d.day === 7 ? '1.5px solid #facc15' : '1px solid #6b421c',
-                  background: d.day === 7 ? 'rgba(124,45,18,0.85)' : 'rgba(18,9,4,0.82)',
+                  border: d.day === 7 ? '2px solid #b91c1c' : '1.5px solid #b45309',
+                  background: d.day === 7 ? 'linear-gradient(180deg, #fef08a 0%, #fde047 100%)' : '#fffbeb',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 8,
-                  opacity: claimed ? 0.6 : 1,
+                  opacity: claimed ? 0.58 : 1,
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 900, fontSize: 13, color: d.day === 7 ? '#fde047' : '#fef3c7' }}>
+                  <div style={{ fontWeight: 900, fontSize: 13, color: d.day === 7 ? '#991b1b' : '#451a03' }}>
                     {d.title}
                   </div>
-                  <div style={{ fontSize: 11, color: '#86efac', fontWeight: 700 }}>{d.reward}</div>
+                  <div style={{ fontSize: 11, color: '#15803d', fontWeight: 800 }}>{d.reward}</div>
                 </div>
                 <button
                   disabled={claimed}
