@@ -24,10 +24,14 @@ export const HeroesScreen: React.FC = () => {
     dismissHero,
     navigate,
   } = useGame();
-  const [tab, setTab] = useState<'owned' | 'combine' | 'gallery'>('owned');
+  const [tab, setTab] = useState<'owned' | 'combine' | 'release' | 'gallery'>('owned');
   const [qFilter, setQFilter] = useState<number | 'all'>('all');
   const [detailUid, setDetailUid] = useState<string | null>(null);
+  const [evolveModalUid, setEvolveModalUid] = useState<string | null>(null);
   const [transferSourceUid, setTransferSourceUid] = useState<string | null>(null);
+  const [releaseSelected, setReleaseSelected] = useState<string[]>([]);
+  const [autoBinh, setAutoBinh] = useState(false);
+  const [autoAt, setAutoAt] = useState(false);
 
   const galleryList = useMemo(() => {
     const base = qFilter === 'all' ? RECRUITABLE_HEROES : RECRUITABLE_HEROES.filter((h) => h.quality === qFilter);
@@ -66,15 +70,18 @@ export const HeroesScreen: React.FC = () => {
             Tìm Tiên
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, padding: 8 }}>
-          <button onClick={() => setTab('owned')} className={`mhv-btn ${tab === 'owned' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11.5 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 5, padding: 8 }}>
+          <button onClick={() => setTab('owned')} className={`mhv-btn ${tab === 'owned' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11, padding: '6px 3px' }}>
             Của Ta ({state.heroes.length})
           </button>
-          <button onClick={() => setTab('combine')} className={`mhv-btn ${tab === 'combine' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11.5 }}>
-            Hợp Thể ({validCombines.length})
+          <button onClick={() => setTab('combine')} className={`mhv-btn ${tab === 'combine' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11, padding: '6px 3px' }}>
+            Hợp Thể
           </button>
-          <button onClick={() => setTab('gallery')} className={`mhv-btn ${tab === 'gallery' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11.5 }}>
-            Đồ Giám ({RECRUITABLE_HEROES.length})
+          <button onClick={() => setTab('release')} className={`mhv-btn ${tab === 'release' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11, padding: '6px 3px' }}>
+            Siêu Độ
+          </button>
+          <button onClick={() => setTab('gallery')} className={`mhv-btn ${tab === 'gallery' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ fontSize: 11, padding: '6px 3px' }}>
+            Đồ Giám
           </button>
         </div>
       </div>
@@ -144,6 +151,184 @@ export const HeroesScreen: React.FC = () => {
           })}
         </div>
       )}
+
+      {/* Authentic "Siêu độ Tiên Hữu" Parchment Screen (Screenshot 6) */}
+      {tab === 'release' && (() => {
+        const releasable = state.heroes.filter((h) => !state.formation.includes(h.uid) && HERO_MAP.get(h.heroId)?.quality !== 6);
+        const togglePick = (uid: string) => {
+          setReleaseSelected((prev) => (prev.includes(uid) ? prev.filter((x) => x !== uid) : [...prev, uid]));
+        };
+        const selectByMaxQuality = (maxQ: number, nextChecked: boolean) => {
+          const matching = releasable.filter((h) => (HERO_MAP.get(h.heroId)?.quality ?? 9) <= maxQ).map((h) => h.uid);
+          if (nextChecked) {
+            setReleaseSelected((prev) => Array.from(new Set([...prev, ...matching])));
+          } else {
+            setReleaseSelected((prev) => prev.filter((uid) => !matching.includes(uid)));
+          }
+        };
+        const previewMerit = releaseSelected.reduce((sum, uid) => {
+          const oh = state.heroes.find((h) => h.uid === uid);
+          const q = oh ? HERO_MAP.get(oh.heroId)?.quality ?? 1 : 0;
+          return sum + 60 + q * 85;
+        }, 0);
+        const soulCounts = new Map<number, number>();
+        for (const h of state.heroes) {
+          soulCounts.set(h.heroId, (soulCounts.get(h.heroId) || 0) + 1);
+        }
+        const souls = Array.from(soulCounts.entries()).slice(0, 6);
+
+        return (
+          <div
+            className="mhv-panel"
+            style={{
+              padding: 12,
+              background: 'linear-gradient(180deg, #f8efd8 0%, #ead8b2 100%)',
+              color: '#3b1808',
+              borderColor: '#78350f',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <div>
+              <div style={{ fontFamily: 'Playfair Display, Be Vietnam Pro, serif', fontWeight: 900, fontSize: 16, color: '#451a03' }}>
+                Siêu độ Tiên Hữu
+              </div>
+              <div style={{ fontSize: 10.5, color: '#5c3310', marginTop: 3, lineHeight: 1.4, borderTop: '1.5px solid #b45309', paddingTop: 4 }}>
+                Quy tắc siêu độ: Siêu độ không cần tiên hữu và nguyên thần, nhận được điểm công đức. Phẩm chất càng cao nhận công đức càng nhiều.
+              </div>
+            </div>
+
+            {/* 2 Columns: Tiên Hữu (Left) | Nguyên Thần (Right) */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div style={{ borderRight: '1px solid rgba(120,53,15,0.35)', paddingRight: 6 }}>
+                <div style={{ textAlign: 'center', fontWeight: 900, fontSize: 14, color: '#b45309', textShadow: '0 1px 0 #fff', marginBottom: 6 }}>
+                  Tiên Hữu
+                </div>
+                {releasable.length === 0 ? (
+                  <div style={{ fontSize: 11, color: '#78716c', textAlign: 'center', padding: 12 }}>
+                    Không có tướng ngoài trận.
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+                    {releasable.slice(0, 8).map((h) => {
+                      const d = HERO_MAP.get(h.heroId);
+                      if (!d) return null;
+                      const qm = QUALITY_META[d.quality] || QUALITY_META[1];
+                      const picked = releaseSelected.includes(h.uid);
+                      return (
+                        <button
+                          key={h.uid}
+                          onClick={() => togglePick(h.uid)}
+                          style={{
+                            position: 'relative',
+                            background: 'none',
+                            border: picked ? '2.5px solid #dc2626' : '2px solid transparent',
+                            borderRadius: 10,
+                            padding: 2,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <div style={{ position: 'relative', width: 54, height: 54, borderRadius: '50%', border: `2.5px solid ${qm.border}`, overflow: 'hidden', background: '#1c0f08' }}>
+                            <img src={getHeroAvatar(d.code)} alt={d.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          </div>
+                          <span style={{ position: 'absolute', top: 0, left: 2, background: '#b91c1c', color: '#fef08a', fontSize: 8.5, fontWeight: 900, padding: '0 4px', borderRadius: 3 }}>
+                            {qm.label}
+                          </span>
+                          <span style={{ fontSize: 9.5, fontWeight: 800, color: '#451a03', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 62 }}>
+                            {d.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div style={{ textAlign: 'center', fontWeight: 900, fontSize: 14, color: '#b45309', textShadow: '0 1px 0 #fff', marginBottom: 6 }}>
+                  Nguyên Thần
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+                  {souls.map(([hid, cnt]) => {
+                    const d = HERO_MAP.get(hid);
+                    if (!d) return null;
+                    const qm = QUALITY_META[d.quality] || QUALITY_META[1];
+                    return (
+                      <div key={hid} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                        <div style={{ width: 54, height: 54, borderRadius: '50%', border: `2.5px solid ${qm.border}`, overflow: 'hidden', background: '#1c0f08' }}>
+                          <img src={getHeroAvatar(d.code)} alt={d.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        </div>
+                        <span style={{ position: 'absolute', top: 0, left: 4, background: '#b91c1c', color: '#fef08a', fontSize: 8.5, fontWeight: 900, padding: '0 4px', borderRadius: 3 }}>
+                          {qm.label}
+                        </span>
+                        <span style={{ position: 'absolute', top: 0, right: 4, background: '#92400e', color: '#fef08a', fontSize: 9, fontWeight: 900, padding: '0 4px', borderRadius: 3, border: '1px solid #fde047' }}>
+                          {cnt * 12}
+                        </span>
+                        <span style={{ fontSize: 9.5, fontWeight: 800, color: '#451a03', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 62 }}>
+                          {d.name}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Auto-Checkboxes (Screenshot 6) */}
+            <div style={{ borderTop: '1px solid rgba(120,53,15,0.35)', paddingTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 10.5, fontWeight: 700 }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={autoBinh}
+                  onChange={(e) => {
+                    setAutoBinh(e.target.checked);
+                    selectByMaxQuality(1, e.target.checked);
+                  }}
+                />
+                Hấp thu cấp Bính trở xuống
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={autoAt}
+                  onChange={(e) => {
+                    setAutoAt(e.target.checked);
+                    selectByMaxQuality(2, e.target.checked);
+                  }}
+                />
+                Hấp thu cấp Ất trở xuống
+              </label>
+            </div>
+
+            <div style={{ textAlign: 'center', fontWeight: 900, fontSize: 12.5, color: '#7c2d12' }}>
+              Nhận được điểm công đức: <span style={{ color: '#b91c1c', fontSize: 15 }}>{previewMerit.toLocaleString()}</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button
+                disabled={releaseSelected.length === 0}
+                onClick={() => {
+                  releaseSelected.forEach((uid) => dismissHero(uid));
+                  setReleaseSelected([]);
+                  setAutoBinh(false);
+                  setAutoAt(false);
+                }}
+                className="mhv-btn mhv-btn-gold"
+                style={{ padding: 9, fontSize: 13 }}
+              >
+                Siêu Độ ({releaseSelected.length})
+              </button>
+              <button onClick={() => setTab('owned')} className="mhv-btn mhv-btn-dark" style={{ padding: 9, fontSize: 13 }}>
+                Đóng
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {tab === 'combine' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -297,7 +482,7 @@ export const HeroesScreen: React.FC = () => {
                 <button onClick={() => levelUpHero(detailHero.uid)} className="mhv-btn mhv-btn-gold">
                   Tăng Cấp
                 </button>
-                <button onClick={() => evolveHero(detailHero.uid)} className="mhv-btn mhv-btn-emerald">
+                <button onClick={() => setEvolveModalUid(detailHero.uid)} className="mhv-btn mhv-btn-emerald">
                   Hóa Thần (+{detailHero.evolve + 1})
                 </button>
                 <button onClick={() => upgradeJinshen(detailHero.uid)} className="mhv-btn mhv-btn-gold">
@@ -338,6 +523,145 @@ export const HeroesScreen: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Authentic "Tiên Hữu Hóa Thần" Modal (Screenshot 3) */}
+      {evolveModalUid && (() => {
+        const eh = state.heroes.find((h) => h.uid === evolveModalUid);
+        const ed = eh ? HERO_MAP.get(eh.heroId) : undefined;
+        if (!eh || !ed) return null;
+        const eqm = QUALITY_META[ed.quality] || QUALITY_META[2];
+        const curPct = eh.evolve * 10 + 2;
+        const nextPct = (eh.evolve + 1) * 10 + 2;
+        const reqMerit = (eh.evolve + 1) * 200;
+        const reqStage = Math.min(3, eh.evolve + 1);
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(10, 5, 2, 0.88)',
+              zIndex: 75,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 12,
+            }}
+          >
+            <div
+              className="mhv-panel"
+              style={{
+                width: '100%',
+                background: 'linear-gradient(180deg, #f8f0dc 0%, #e7d3ab 100%)',
+                color: '#3b1808',
+                borderColor: '#78350f',
+                padding: 14,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 11,
+              }}
+            >
+              <div style={{ fontFamily: 'Playfair Display, Be Vietnam Pro, serif', fontWeight: 900, fontSize: 17, color: '#451a03', borderBottom: '1.5px solid #b45309', paddingBottom: 5 }}>
+                Tiên Hữu Hóa Thần
+              </div>
+
+              {/* Top Avatar + Ink-Brush LV Bar */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{ width: 64, height: 64, borderRadius: '50%', border: `3px solid ${eqm.border}`, overflow: 'hidden', background: '#1c0f08', flexShrink: 0 }}>
+                  <img src={getHeroAvatar(ed.code)} alt={ed.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 900, fontSize: 14.5, color: '#7c2d12' }}>
+                    {ed.quality === 6 ? state.name : ed.name}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: 4,
+                      background: 'linear-gradient(90deg, #1c0f08 0%, #29180d 80%, transparent 100%)',
+                      borderRadius: 99,
+                      padding: '3px 10px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
+                  >
+                    <span style={{ fontWeight: 900, fontSize: 12.5, color: '#fbbf24' }}>LV {eh.level}</span>
+                    <span style={{ fontSize: 11, fontWeight: 800, color: '#4ade80' }}>
+                      {(eh.level * 17) % 100 || 35}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Two-Column Stats: Left Info | Right Hiện Tại vs Giai Đoạn Sau */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 11.5 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontWeight: 800, color: '#5c3310' }}>
+                  <div>Cấp: <span style={{ color: '#b91c1c' }}>{eqm.label}</span></div>
+                  <div>Cấp độ hóa thần: <b style={{ color: '#451a03' }}>{eh.evolve}</b></div>
+                  <div>Điểm Công Đức: <b style={{ color: state.merit >= reqMerit ? '#15803d' : '#b91c1c' }}>{state.merit}/{reqMerit}</b></div>
+                  <div>Tiến độ biến thân: <b>{reqStage}/3</b></div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', fontSize: 10, fontWeight: 900, color: '#78350f', textAlign: 'right' }}>
+                    <span />
+                    <span>Hiện tại</span>
+                    <span>Sau</span>
+                  </div>
+                  {['Máu', 'Công', 'Thủ', 'Pháp'].map((stLabel) => (
+                    <div key={stLabel} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', fontWeight: 900, textAlign: 'right' }}>
+                      <span style={{ textAlign: 'left', color: '#991b1b' }}>{stLabel}</span>
+                      <span style={{ color: '#451a03' }}>+{curPct}%</span>
+                      <span style={{ color: '#15803d' }}>+{nextPct}%</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Evolution Preview Box: "Hóa Thần đạt cấp 3, Tiên Hữu sẽ biến thân" */}
+              <div
+                style={{
+                  background: '#fdf6e3',
+                  border: '2px solid #b45309',
+                  borderRadius: 10,
+                  padding: '9px 10px',
+                  textAlign: 'center',
+                  boxShadow: 'inset 0 0 10px rgba(180,83,9,0.18)',
+                }}
+              >
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: '#78350f', marginBottom: 8 }}>
+                  Hóa Thần đạt cấp 3, Tiên Hữu sẽ biến thân (+{nextPct}% Toàn Thuộc Tính)
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
+                  <div style={{ width: 58, height: 58, borderRadius: '50%', border: `2.5px solid ${eqm.border}`, overflow: 'hidden', background: '#1c0f08' }}>
+                    <img src={getHeroAvatar(ed.code)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  </div>
+                  <span style={{ fontSize: 24, fontWeight: 900, color: '#d97706' }}>➜</span>
+                  <div style={{ width: 58, height: 58, borderRadius: '50%', border: '2.5px solid #facc15', overflow: 'hidden', background: '#1c0f08', boxShadow: '0 0 14px rgba(250,204,21,0.85)' }}>
+                    <img src={getHeroAvatar(ed.code)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(1.12) saturate(1.2)' }} />
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <button
+                  onClick={() => evolveHero(eh.uid)}
+                  className="mhv-btn mhv-btn-gold"
+                  style={{ padding: 10, fontSize: 14 }}
+                >
+                  Hóa Thần
+                </button>
+                <button
+                  onClick={() => setEvolveModalUid(null)}
+                  className="mhv-btn mhv-btn-dark"
+                  style={{ padding: 10, fontSize: 14 }}
+                >
+                  Đóng
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {transferSourceUid && (
         <div

@@ -505,13 +505,14 @@ export const BattleScreen: React.FC = () => {
         </div>
       )}
 
-      {/* Floating Circular 1X / 2X Speed Button at Top-Right (Exact Video 00:13-00:19) */}
+      {/* Floating Circular 1X / 2X Speed Button at Top-Right */}
       <button
         onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
         style={{
           position: 'absolute',
           top: 6,
-          right: 6,
+          left: '50%',
+          transform: 'translateX(-50%)',
           zIndex: 40,
           width: 34,
           height: 34,
@@ -528,6 +529,37 @@ export const BattleScreen: React.FC = () => {
       >
         {speed}X
       </button>
+
+      {/* Authentic Top Leader Bar: Player Leader (Left) vs Enemy Leader (Right) — Screenshot 7 */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 8,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '2px 2px 5px',
+          gap: 44,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flex: 1 }}>
+          <div style={{ width: 38, height: 38, borderRadius: '50%', border: '2px solid #facc15', overflow: 'hidden', background: '#1c0f08', flexShrink: 0, boxShadow: '0 2px 6px rgba(0,0,0,0.65)' }}>
+            <img src={getHeroAvatar(players[0]?.code || profile.code)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          </div>
+          <span style={{ fontSize: 12.5, fontWeight: 900, color: '#fffbeb', textShadow: OUTLINE_DARK, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {players[0]?.name || state.name}
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, minWidth: 0, flex: 1 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 900, color: '#fecaca', textShadow: OUTLINE_DARK, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>
+            {enemies[0]?.name || activeBattle.title}
+          </span>
+          <div style={{ width: 38, height: 38, borderRadius: '50%', border: '2px solid #ef4444', overflow: 'hidden', background: '#1c0f08', flexShrink: 0, boxShadow: '0 2px 6px rgba(0,0,0,0.65)' }}>
+            <img src={getHeroAvatar(enemies[0]?.code || 'monster001')} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          </div>
+        </div>
+      </div>
 
       {/* CENTER: 8-Row Đại Minh Chủ Face-off Cards (Portraits Facing Center!) */}
       <div
@@ -587,7 +619,7 @@ export const BattleScreen: React.FC = () => {
           />
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 10.5, fontWeight: 900, color: '#fde047', textShadow: OUTLINE_DARK, lineHeight: 1.1 }}>
-              Khí thế: {sim.playerPower.toLocaleString()}
+              Tiên Lực: {sim.playerPower.toLocaleString()}
             </div>
             <div
               style={{
@@ -600,7 +632,10 @@ export const BattleScreen: React.FC = () => {
                 textOverflow: 'ellipsis',
               }}
             >
-              {state.name} {sim.playerFirst ? '⚡' : ''}
+              {state.name}{' '}
+              {sim.playerFirst && (
+                <span style={{ color: '#38bdf8', fontWeight: 900, fontSize: 10 }}>• Đánh Trước</span>
+              )}
             </div>
           </div>
         </div>

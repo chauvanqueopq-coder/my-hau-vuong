@@ -16,6 +16,8 @@ export const TempleScreen: React.FC = () => {
   const { state, navigate, prayTemple, completeTempleTask, upgradeTower, collectTowerMerit, startBattle } = useGame();
   const [sub, setSub] = useState<'wish' | 'tower' | 'pray'>('wish');
   const [swipeTask, setSwipeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
+  const [shakeTask, setShakeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
+  const [shakeProgress, setShakeProgress] = useState(0);
   const [demonHp, setDemonHp] = useState(100);
   const [slashFlash, setSlashFlash] = useState(false);
   const [thankYouText, setThankYouText] = useState<string | null>(null);
@@ -29,9 +31,32 @@ export const TempleScreen: React.FC = () => {
   const activeTasks = TEMPLE_TASKS.slice(startIdx, startIdx + 3);
 
   const startSwipeExorcism = (task: (typeof TEMPLE_TASKS)[number]) => {
+    setShakeTask(null);
     setSwipeTask(task);
     setDemonHp(100);
     setThankYouText(null);
+  };
+
+  const startShakeBlessing = (task: (typeof TEMPLE_TASKS)[number]) => {
+    setSwipeTask(null);
+    setShakeTask(task);
+    setShakeProgress(0);
+    setThankYouText(null);
+  };
+
+  const handleShakeBless = () => {
+    if (!shakeTask || shakeProgress >= 100) return;
+    setSlashFlash(true);
+    setTimeout(() => setSlashFlash(false), 120);
+    const nextP = Math.min(100, shakeProgress + 34);
+    setShakeProgress(nextP);
+    if (nextP >= 100) {
+      completeTempleTask(shakeTask.id);
+      setThankYouText('📜 Đã Hiển Linh Ban Phúc — Đa Tạ Đại Tiên!');
+      setTimeout(() => {
+        setShakeTask(null);
+      }, 1050);
+    }
   };
 
   const handleSwipeStrike = () => {
@@ -255,6 +280,60 @@ export const TempleScreen: React.FC = () => {
                 Chạm hoặc kéo nhanh vào yêu quái ({swipeTask.npcName})
               </div>
             </div>
+          ) : shakeTask ? (
+            <div
+              onClick={handleShakeBless}
+              style={{
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 4px',
+              }}
+            >
+              <div style={{ width: '82%', maxWidth: 240, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 11, fontWeight: 900, color: '#0369a1' }}>📜 Linh Lực</span>
+                <div style={{ flex: 1, height: 11, borderRadius: 99, background: '#292524', border: '1px solid #0284c7', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      width: `${shakeProgress}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #0284c7, #fde047)',
+                      transition: 'width 0.14s ease',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <img
+                src={spriteUrl('book001_b.png')}
+                alt="Lắc Ban Phúc"
+                style={{
+                  width: 78,
+                  height: 78,
+                  objectFit: 'contain',
+                  transform: slashFlash ? 'rotate(-14deg) scale(1.12)' : 'rotate(4deg)',
+                  filter: slashFlash ? 'drop-shadow(0 0 14px #facc15)' : 'drop-shadow(0 4px 8px rgba(0,0,0,0.4))',
+                  transition: 'transform 0.1s ease',
+                }}
+              />
+
+              <div
+                style={{
+                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                  fontWeight: 900,
+                  fontSize: 20,
+                  color: '#0369a1',
+                  textShadow: '0 0 6px #fff, 0 2px 3px rgba(0,0,0,0.25)',
+                }}
+              >
+                {shakeProgress < 100 ? '📱 Lắc... Lắc để Ban Phúc!' : '✨ Đa Tạ Đại Tiên!'}
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#57534e' }}>
+                Chạm liên tục để lắc cuộn thiên thư ban phúc cho {shakeTask.npcName}
+              </div>
+            </div>
           ) : (
             <div style={{ padding: '4px 0' }}>
               <div
@@ -322,14 +401,11 @@ export const TempleScreen: React.FC = () => {
                   ) : (
                     <button
                       disabled={state.templeTasksDoneToday >= 10}
-                      onClick={() => {
-                        completeTempleTask(t.id);
-                        setThankYouText('Đa Tạ Đại Tiên!');
-                      }}
+                      onClick={() => startShakeBlessing(t)}
                       className="mhv-btn mhv-btn-gold"
                       style={{ padding: '5px 11px', fontSize: 11.5 }}
                     >
-                      Hiển Linh
+                      📱 Lắc Ban Phúc
                     </button>
                   )}
                 </div>
