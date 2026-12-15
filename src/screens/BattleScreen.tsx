@@ -5,9 +5,11 @@ import {
   STARTER_PROFILES,
   getBattleBg,
   getHeroAvatar,
+  getHeroBattleStrip,
   getHeroFullBody,
   spriteUrl,
 } from '../data/gameDb';
+import { SpriteFxPlayer, pickSkillFxKey } from '../components/SpriteFxPlayer';
 import { audioEngine } from '../engine/audio';
 import { buildPlayerBattleUnits, simulateBattle } from '../engine/combat';
 import type { BattleEvent, BattleUnit } from '../types/game';
@@ -296,18 +298,19 @@ export const BattleScreen: React.FC = () => {
           }}
         >
           <img
-            src={getHeroAvatar(u.code)}
+            src={getHeroBattleStrip(u.code)}
             alt={u.name}
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'cover',
+              objectPosition: 'center top',
               transform: isLeft ? 'none' : 'scaleX(-1)',
             }}
           />
         </div>
 
-        {/* Crisp Elemental Impact Ring + 4-Point Star Flare + Bold Damage Number */}
+        {/* Original APK Hit Spark Animation (PUGONGSHOUJI / PUGONGDAOGUANG) + Floating Damage */}
         {dmg && (
           <div
             key={dmg.id}
@@ -319,35 +322,17 @@ export const BattleScreen: React.FC = () => {
               pointerEvents: 'none',
             }}
           >
-            {/* Expanding Shockwave Ring */}
-            <div
+            <SpriteFxPlayer
+              fxKey={activeAttacker?.skillName ? 'normal_hit' : 'normal_slash'}
+              width={116}
+              height={116}
+              fps={speed === 2 ? 34 : 24}
+              flipX={!isLeft}
               style={{
                 position: 'absolute',
                 top: 0,
                 left: 0,
-                width: dmg.isCrit ? 62 : 46,
-                height: dmg.isCrit ? 62 : 46,
-                borderRadius: '50%',
-                border: dmg.isCrit ? '2.5px solid #fde047' : '2px solid rgba(254,240,138,0.9)',
-                boxShadow: dmg.isCrit
-                  ? '0 0 14px rgba(250,204,21,0.95), inset 0 0 10px rgba(239,68,68,0.8)'
-                  : '0 0 10px rgba(249,115,22,0.85)',
-                animation: 'impactRingPop 0.42s ease-out forwards',
-              }}
-            />
-            {/* Crisp 4-Point Star Impact Core */}
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: dmg.isCrit ? 48 : 34,
-                height: dmg.isCrit ? 48 : 34,
-                background:
-                  'radial-gradient(circle, #ffffff 0%, rgba(254,240,138,0.95) 28%, rgba(249,115,22,0.55) 58%, transparent 78%)',
-                clipPath:
-                  'polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%)',
-                animation: 'impactStarFlash 0.36s ease-out forwards',
+                transform: 'translate(-50%, -50%)',
               }}
             />
             {/* Floating Damage Number + CRIT Tag */}
@@ -480,56 +465,41 @@ export const BattleScreen: React.FC = () => {
             {/* Elemental Ambient Wash */}
             <div style={{ position: 'absolute', inset: 0, background: theme.wash }} />
 
-            {/* Crisp Rotating Sacred Mandala / Dharma Halo Ring */}
-            <div
+            {/* Authentic Original APK Frame-by-Frame Skill Sprite Sheet Animation */}
+            <SpriteFxPlayer
+              fxKey={pickSkillFxKey(activeAttacker.skillName, activeAttacker.element)}
+              width={400}
+              height={400}
+              fps={speed === 2 ? 36 : 24}
+              flipX={!fromLeft}
               style={{
                 position: 'absolute',
-                top: '48%',
-                left: '50%',
-                width: 220,
-                height: 220,
-                borderRadius: '50%',
-                border: `2px solid ${theme.border}`,
-                boxShadow: `0 0 26px ${theme.glow}, inset 0 0 22px ${theme.glow}`,
-                background: `repeating-conic-gradient(from 0deg, ${theme.glow} 0deg 10deg, transparent 10deg 30deg)`,
-                WebkitMaskImage: 'radial-gradient(circle, transparent 42%, black 46%, black 68%, transparent 74%)',
-                maskImage: 'radial-gradient(circle, transparent 42%, black 46%, black 68%, transparent 74%)',
-                animation: `skillMandalaSpin ${speed === 2 ? '0.42s' : '0.72s'} ease-out forwards`,
+                top: '50%',
+                left: fromLeft ? '62%' : '38%',
+                transform: 'translate(-50%, -50%)',
+                zIndex: 34,
+                filter: 'drop-shadow(0 0 10px rgba(255,245,200,0.45))',
               }}
             />
 
-            {/* Crisp Expanding Shockwave Ring */}
+            {/* Cinematic Hero Cut-In Ribbon with Original Transparent Full-Body Hero Sprite */}
             <div
               style={{
                 position: 'absolute',
-                top: '48%',
-                left: '50%',
-                width: 170,
-                height: 170,
-                borderRadius: '50%',
-                border: `2.5px solid ${theme.ring}`,
-                boxShadow: `0 0 20px ${theme.glow}`,
-                animation: `skillShockwave ${speed === 2 ? '0.38s' : '0.62s'} ease-out forwards`,
-              }}
-            />
-
-            {/* Cinematic Hero Cut-In Ribbon with Full-Body Transparent Cutout */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '44%',
+                top: '22%',
                 left: 0,
                 right: 0,
-                height: 76,
+                height: 68,
+                zIndex: 36,
                 display: 'flex',
                 flexDirection: fromLeft ? 'row' : 'row-reverse',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: fromLeft ? '0 18px 0 8px' : '0 8px 0 18px',
+                padding: fromLeft ? '0 16px 0 6px' : '0 6px 0 16px',
                 background: theme.strip,
                 borderTop: `2px solid ${theme.border}`,
                 borderBottom: `2px solid ${theme.border}`,
-                boxShadow: `0 8px 28px rgba(0,0,0,0.75), 0 0 22px ${theme.glow}`,
+                boxShadow: `0 6px 24px rgba(0,0,0,0.72), 0 0 18px ${theme.glow}`,
                 animation: `${fromLeft ? 'skillCutInLeft' : 'skillCutInRight'} ${speed === 2 ? '0.42s' : '0.76s'} cubic-bezier(0.22, 1, 0.36, 1) forwards`,
               }}
             >
