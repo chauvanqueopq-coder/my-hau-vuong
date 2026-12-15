@@ -17,6 +17,7 @@ interface HeroScrollCardProps {
   evolve?: number;
   goldTier?: number;
   size?: 'lg' | 'md' | 'sm';
+  variant?: 'card' | 'stage';
   hintText?: string;
   onClick?: () => void;
   className?: string;
@@ -98,6 +99,7 @@ export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
   evolve,
   goldTier = 0,
   size = 'lg',
+  variant = 'card',
   hintText,
   onClick,
   className = '',
@@ -142,6 +144,166 @@ export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
       : { w: 128, h: 172, ring: 84, av: 70, titleSize: 11.5, pad: '6px 5px 6px' };
 
   if (hasFullBodyArt(hero.code)) {
+    if (variant === 'stage') {
+      return (
+        <div
+          onClick={onClick}
+          className={`${className} ${isGold ? 'gold-stage-aura' : ''}`}
+          style={{
+            width: '100%',
+            maxWidth: 230,
+            height: 258,
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            cursor: onClick ? 'pointer' : 'default',
+            flexShrink: 0,
+            overflow: 'visible',
+          }}
+        >
+          {/* Warm Parchment & Crimson-Gold Sunburst Backdrop (Mỹ Hầu Vương Mobile style) */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: '4px -8px 10px',
+              borderRadius: '50%',
+              background: isGold
+                ? 'radial-gradient(ellipse at 50% 48%, rgba(254,240,138,0.78) 0%, rgba(245,158,11,0.34) 48%, rgba(185,28,28,0.12) 72%, transparent 86%)'
+                : 'radial-gradient(ellipse at 50% 50%, rgba(254,249,231,0.88) 0%, rgba(253,230,138,0.38) 46%, rgba(185,28,28,0.14) 72%, transparent 88%)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Subtle Radial Sunburst Beams */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: '2px -6px 14px',
+              borderRadius: '50%',
+              background:
+                'repeating-conic-gradient(from -10deg at 50% 48%, rgba(185,28,28,0.11) 0deg 8deg, transparent 8deg 24deg)',
+              WebkitMaskImage: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.85) 20%, transparent 74%)',
+              maskImage: 'radial-gradient(circle at 50% 50%, rgba(0,0,0,0.85) 20%, transparent 74%)',
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Soft Cloud Mist Under Feet */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 6,
+              left: '8%',
+              right: '8%',
+              height: 28,
+              borderRadius: '50%',
+              background:
+                'radial-gradient(ellipse at center, rgba(255,251,235,0.92) 0%, rgba(254,243,199,0.55) 55%, transparent 82%)',
+              filter: 'blur(3px)',
+              pointerEvents: 'none',
+              zIndex: 4,
+            }}
+          />
+
+          {/* Full-Body Standing Character (Uncropped Head-to-Toe) */}
+          <img
+            src={getHeroFullBody(hero.code)}
+            alt={name}
+            style={{
+              position: 'relative',
+              zIndex: 3,
+              width: '100%',
+              height: '96%',
+              objectFit: 'contain',
+              objectPosition: 'center bottom',
+              borderRadius: 12,
+              filter: isGold
+                ? 'drop-shadow(0 0 12px rgba(250,204,21,0.9)) drop-shadow(0 8px 10px rgba(69,26,3,0.45))'
+                : 'drop-shadow(0 6px 10px rgba(69,26,3,0.42))',
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Top-Left Cinnabar Quality Seal */}
+          <span
+            style={{
+              position: 'absolute',
+              top: 6,
+              left: 2,
+              zIndex: 8,
+              background: pal.sealBg,
+              border: '1.5px solid #fef08a',
+              color: '#fffbeb',
+              fontSize: 10,
+              fontWeight: 900,
+              padding: '1px 6px',
+              borderRadius: 4,
+              boxShadow: '0 2px 5px rgba(0,0,0,0.55)',
+            }}
+          >
+            {qMeta.label}
+          </span>
+
+          {/* Top-Right Traditional Calligraphy Name Callout (like "Đấu Chiến Thắng Phật") */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 6,
+              right: -2,
+              zIndex: 8,
+              maxWidth: 108,
+              background: 'linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%)',
+              border: isGold ? '1.5px solid #d97706' : '1.5px solid #991b1b',
+              borderRadius: '10px 10px 10px 3px',
+              padding: '3px 7px',
+              boxShadow: '0 3px 8px rgba(69,26,3,0.35)',
+              textAlign: 'center',
+              lineHeight: 1.15,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                fontWeight: 900,
+                fontSize: 10.5,
+                color: '#7f1d1d',
+                wordBreak: 'break-word',
+              }}
+            >
+              {name}
+              {evolve && evolve > 0 ? ` +${evolve}` : ''}
+            </div>
+            {isGold && (
+              <div style={{ fontSize: 8.5, fontWeight: 900, color: '#b45309', marginTop: 1 }}>
+                ★ Hoàng Kim {goldTier}
+              </div>
+            )}
+          </div>
+
+          {hintText && (
+            <div
+              style={{
+                position: 'absolute',
+                bottom: 2,
+                zIndex: 7,
+                background: 'rgba(69, 26, 3, 0.72)',
+                border: '1px solid rgba(254, 240, 138, 0.55)',
+                color: '#fef3c7',
+                fontSize: 9.5,
+                fontWeight: 800,
+                padding: '1px 8px',
+                borderRadius: 99,
+                boxShadow: '0 2px 4px rgba(0,0,0,0.45)',
+              }}
+            >
+              {hintText}
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div
         onClick={onClick}
@@ -152,8 +314,8 @@ export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
           borderRadius: 11,
           border: goldBorder,
           background: isGold
-            ? 'radial-gradient(circle at 50% 35%, rgba(254,240,138,0.52), rgba(180,83,9,0.88))'
-            : 'radial-gradient(circle at 50% 38%, rgba(254,240,138,0.22), rgba(10,24,22,0.9))',
+            ? 'radial-gradient(circle at 50% 42%, #fffbeb 0%, #fde68a 52%, #d97706 100%)'
+            : 'radial-gradient(circle at 50% 45%, #fffdf5 0%, #f5e2ba 58%, #d6ad6e 100%)',
           boxShadow: goldGlow,
           overflow: 'hidden',
           position: 'relative',
@@ -161,10 +323,30 @@ export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
           flexShrink: 0,
         }}
       >
+        {/* Subtle Crimson-Gold Fan Rays Behind Full-Body Art */}
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'repeating-conic-gradient(from -10deg at 50% 45%, rgba(185,28,28,0.08) 0deg 10deg, transparent 10deg 26deg)',
+            pointerEvents: 'none',
+          }}
+        />
+
         <img
           src={getHeroFullBody(hero.code)}
           alt={name}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{
+            position: 'relative',
+            zIndex: 2,
+            width: '100%',
+            height: '86%',
+            marginTop: 4,
+            objectFit: 'contain',
+            objectPosition: 'center bottom',
+            filter: 'drop-shadow(0 4px 6px rgba(69,26,3,0.35))',
+          }}
         />
 
         {isGold && <div className="gold-shimmer-overlay" />}
@@ -198,8 +380,9 @@ export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
             bottom: 0,
             left: 0,
             right: 0,
-            background: 'linear-gradient(180deg, transparent 0%, rgba(12,6,2,0.92) 70%)',
-            padding: '14px 6px 5px',
+            zIndex: 6,
+            background: 'linear-gradient(180deg, transparent 0%, rgba(69,26,3,0.92) 55%)',
+            padding: '12px 6px 5px',
             textAlign: 'center',
           }}
         >
@@ -219,7 +402,7 @@ export const HeroScrollCard: React.FC<HeroScrollCardProps> = ({
             {evolve && evolve > 0 ? ` +${evolve}` : ''}
           </div>
           {hintText && (
-            <div style={{ fontSize: 9.5, fontWeight: 700, color: '#e5d0b1', marginTop: 1 }}>
+            <div style={{ fontSize: 9.5, fontWeight: 700, color: '#fde68a', marginTop: 1 }}>
               {hintText}
             </div>
           )}

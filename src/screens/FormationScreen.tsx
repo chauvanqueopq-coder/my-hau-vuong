@@ -564,6 +564,7 @@ export const FormationScreen: React.FC = () => {
                   evolve={owned.evolve}
                   goldTier={owned.goldTier}
                   size="lg"
+                  variant="stage"
                   hintText="Chạm xem chi tiết"
                   className="anim-float"
                   onClick={() => setShowUpgradeModal(true)}
