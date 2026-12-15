@@ -17,7 +17,7 @@ export const DuobaoScreen: React.FC = () => {
 
   const raidFragment = (magic: (typeof MAGICS)[number]) => {
     if (state.spirit < 2) {
-      showToast('Không đủ Nguyên khí (cần 2 ⚡) để Đoạt Bảo!');
+      showToast('Không đủ Nguyên khí (cần 2 ) để Đoạt Bảo!');
       return;
     }
     const enemies: BattleUnit[] = [0, 1, 2].map((slot) => {
@@ -47,7 +47,7 @@ export const DuobaoScreen: React.FC = () => {
     startBattle({
       mode: 'duobao',
       title: `Đoạt Mảnh ${magic.name}`,
-      subtitle: 'Cướp Mảnh Pháp Bảo • Tốn 2 ⚡',
+      subtitle: 'Cướp Mảnh Pháp Bảo • Tốn 2 ',
       bgIndex: 3,
       duobaoMagicId: magic.id,
       staminaCost: 2,
@@ -129,7 +129,7 @@ export const DuobaoScreen: React.FC = () => {
                   className="mhv-btn mhv-btn-gold"
                   style={{ width: '100%', padding: '6px 6px', fontSize: 11.5 }}
                 >
-                  Đoạt Mảnh (2 ⚡)
+                  Đoạt Mảnh (2 )
                 </button>
               )}
             </div>

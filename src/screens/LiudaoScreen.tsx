@@ -299,7 +299,7 @@ export const LiudaoScreen: React.FC = () => {
           className="mhv-btn mhv-btn-gold"
           style={{ width: '100%', padding: '8px 10px', fontSize: 12.5, fontWeight: 900 }}
         >
-          🎁 Mở Rương Thưởng Mốc Cửa {nextClaimableMilestone} (4 phần quà)
+          Mở Rương Thưởng Mốc Cửa {nextClaimableMilestone} (4 phần quà)
         </button>
       )}
 
@@ -348,7 +348,7 @@ export const LiudaoScreen: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ fontSize: 17, fontWeight: 900, color: '#fde047' }}>
-              🎁 RƯƠNG THƯỞNG MỐC CỬA {milestoneModalFloor}
+              RƯƠNG THƯỞNG MỐC CỬA {milestoneModalFloor}
             </div>
             <div style={{ fontSize: 11.5, color: '#fed7aa', marginTop: 4 }}>
               Chúc mừng Đạo Hữu vượt qua ải mốc {milestoneModalFloor} Lục Đạo Luân Hồi!

@@ -173,8 +173,7 @@ export const CreateCharacterScreen: React.FC = () => {
             style={{ padding: '0 14px', fontSize: 16 }}
             title="Tên ngẫu nhiên"
           >
-            🎲
-          </button>
+                      </button>
         </div>
 
         <button
@@ -182,7 +181,7 @@ export const CreateCharacterScreen: React.FC = () => {
           className="mhv-btn mhv-btn-gold"
           style={{ width: '100%', padding: '13px 18px', fontSize: 15 }}
         >
-          ✨ NHẬP THẾ TÂY DU
+          NHẬP THẾ TÂY DU
         </button>
       </div>
     </div>

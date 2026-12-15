@@ -274,7 +274,7 @@ export const ShopScreen: React.FC = () => {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                   <span style={{ fontWeight: 900, fontSize: 14, color: '#fde047' }}>
-                    👑 ĐẶC QUYỀN VIP {v.vip}
+                    ĐẶC QUYỀN VIP {v.vip}
                   </span>
                   <button
                     disabled={!unlocked || claimed}

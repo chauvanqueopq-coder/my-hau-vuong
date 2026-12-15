@@ -12,8 +12,10 @@ import {
   getBookIcon,
   getEquipIcon,
   getHeroAvatar,
+  getHeroFullBody,
   getHorseIcon,
   getMagicIcon,
+  rawUrl,
   spriteUrl,
 } from '../data/gameDb';
 
@@ -813,59 +815,120 @@ export const FormationScreen: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: 10,
+            padding: 0,
           }}
         >
           <div
             className="mhv-panel"
             style={{
               width: '100%',
-              maxHeight: '92%',
+              height: '100%',
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              background: 'linear-gradient(180deg, #f6e7cc 0%, #dfb982 100%)',
+              backgroundImage: `url(${rawUrl('ui/xianyou/disable/cardInfo_allBg.jpg')})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center top',
               color: '#3b1808',
               borderColor: '#7c2d12',
+              borderRadius: 0,
             }}
           >
-            <div className="mhv-section-header">
-              <span className="mhv-title">
-                {def.quality === 6 ? state.name : def.name} • Lv.{owned.level} {owned.evolve > 0 ? `+${owned.evolve}` : ''}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '6px 10px',
+                background: 'linear-gradient(180deg, rgba(196,118,64,0.95) 0%, rgba(130,58,24,0.96) 100%)',
+                borderBottom: '2px solid #78350f',
+              }}
+            >
+              <span className="mhv-title" style={{ color: '#fffbeb', fontSize: 15.5 }}>
+                {def.quality === 6 ? state.name : def.name} • LV.{owned.level} {owned.evolve > 0 ? `+${owned.evolve}` : ''}
               </span>
-              <button onClick={() => setShowUpgradeModal(false)} className="mhv-btn mhv-btn-dark" style={{ padding: '4px 10px' }}>
+              <button
+                onClick={() => setShowUpgradeModal(false)}
+                style={{ background: 'none', border: 'none', color: '#fffbeb', fontWeight: 900, fontSize: 18, cursor: 'pointer' }}
+              >
                 ✕
               </button>
             </div>
 
-            <div style={{ padding: 10, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {/* Top Row: Left Full Card | Right Lore + Tuyệt Kỹ + Tiên Lực */}
-              <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
-                <HeroScrollCard
-                  hero={def}
-                  displayName={def.quality === 6 ? state.name : def.name}
-                  level={owned.level}
-                  evolve={owned.evolve}
-                  goldTier={owned.goldTier}
-                  size="md"
+            <div style={{ padding: '6px 10px 12px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {/* Full-Body Hero on Celestial Pedestal */}
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <img
+                  src={getHeroFullBody(def.code)}
+                  alt={def.name}
+                  className="anim-float"
+                  style={{
+                    width: 215,
+                    height: 235,
+                    objectFit: 'contain',
+                    objectPosition: 'center bottom',
+                    filter: 'drop-shadow(0 0 14px rgba(254,240,138,0.65)) drop-shadow(0 10px 14px rgba(0,0,0,0.55))',
+                  }}
                 />
-
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', fontSize: 11.5 }}>
-                  <p style={{ color: '#451a03', lineHeight: 1.4 }}>{def.desc}</p>
-
-                  <div style={{ background: 'rgba(69,26,3,0.12)', borderRadius: 7, padding: '6px 8px', marginTop: 6 }}>
-                    <div style={{ fontWeight: 900, color: '#991b1b' }}>
-                      Tuyệt Kỹ: {innateMagic?.name || 'Cửu Thiên Thần Công'}
-                    </div>
-                    <div style={{ fontWeight: 800, color: '#78350f', marginTop: 2 }}>
-                      Tiên Lực: {stats.power.toLocaleString()} {owned.goldTier ? `• ★ Hoàng Kim Cấp ${owned.goldTier}` : ''}
-                    </div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#5c3310', marginTop: 2 }}>
-                      Công {stats.atk} • Thủ {stats.def} • Máu {stats.hp} • Pháp {stats.mag}
-                    </div>
-                  </div>
+                <div
+                  style={{
+                    marginTop: -6,
+                    background: 'linear-gradient(90deg, rgba(28,14,6,0.88), rgba(69,26,3,0.92), rgba(28,14,6,0.88))',
+                    border: '1.5px solid #f59e0b',
+                    borderRadius: 99,
+                    padding: '3px 14px',
+                    color: '#fde047',
+                    fontSize: 11.5,
+                    fontWeight: 900,
+                  }}
+                >
+                  Tiên Lực: {stats.power.toLocaleString()} {owned.goldTier ? `• Hoàng Kim Cấp ${owned.goldTier}` : ''}
                 </div>
               </div>
+
+              <div
+                style={{
+                  background: 'rgba(253, 246, 227, 0.9)',
+                  border: '2px solid #92400e',
+                  borderRadius: 10,
+                  padding: '9px 10px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                    textAlign: 'center',
+                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                    fontWeight: 900,
+                    fontSize: 12.5,
+                    color: '#7c2d12',
+                    borderBottom: '1px solid rgba(146,64,14,0.35)',
+                    paddingBottom: 5,
+                  }}
+                >
+                  <span>Máu {stats.hp}</span>
+                  <span>Công {stats.atk}</span>
+                  <span>Thủ {stats.def}</span>
+                  <span>Pháp {stats.mag}</span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <img
+                    src={innateMagic ? getMagicIcon(innateMagic.code) : spriteUrl('magic001_b.png')}
+                    alt="Tuyệt Kỹ"
+                    style={{ width: 38, height: 38, borderRadius: 7, border: '1.5px solid #9333ea', background: '#1c0f08', objectFit: 'contain', flexShrink: 0 }}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 900, fontSize: 12, color: '#991b1b' }}>
+                      Tuyệt Kỹ: {innateMagic?.name || 'Cửu Thiên Thần Công'}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#5c3310', lineHeight: 1.35 }}>{def.desc}</div>
+                  </div>
+                </div>
 
               {/* Primary Video Buttons: Đổi nhân vật khác | Truyền công lực */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
@@ -931,8 +994,8 @@ export const FormationScreen: React.FC = () => {
                     }}
                   >
                     {curG >= 3
-                      ? '👑 Đã Đạt Hoàng Kim Cấp 3 Tối Đa (+75% Toàn Chỉ Số)'
-                      : `🌟 Đột Phá Hoàng Kim Cấp ${nextG} (+${nextG * 25}% Chỉ Số • Cần Lv.${reqLv} & ${reqMerit} CĐ)`}
+                      ? 'Đã Đạt Hoàng Kim Cấp 3 Tối Đa (+75% Toàn Chỉ Số)'
+                      : `Đột Phá Hoàng Kim Cấp ${nextG} (+${nextG * 25}% Chỉ Số • Cần Lv.${reqLv} & ${reqMerit} CĐ)`}
                   </button>
                 );
               })()}
@@ -963,6 +1026,7 @@ export const FormationScreen: React.FC = () => {
                     );
                   })
                 )}
+              </div>
               </div>
             </div>
           </div>

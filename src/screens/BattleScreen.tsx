@@ -731,7 +731,7 @@ export const BattleScreen: React.FC = () => {
                 className="mhv-btn mhv-btn-gold"
                 style={{ fontSize: 12.5 }}
               >
-                {dialogIdx + 1 < activeBattle.dialogs.length ? 'Tiếp tục ▸' : 'Khai Chiến ⚔️'}
+                {dialogIdx + 1 < activeBattle.dialogs.length ? 'Tiếp tục ▸' : 'Khai Chiến '}
               </button>
             </div>
           </div>

@@ -309,7 +309,7 @@ export const AdventureScreen: React.FC = () => {
                 >
                   <span style={{ fontSize: 9.5, fontWeight: 900 }}>Ngày {day}</span>
                   <span style={{ fontSize: 10, fontWeight: 900, color: done ? '#15803d' : isBig ? '#b91c1c' : '#b45309' }}>
-                    {done ? '✓ Đã ký' : isBig ? 'Rương Vàng' : `+${day * 20} 💎`}
+                    {done ? '✓ Đã ký' : isBig ? 'Rương Vàng' : `+${day * 20} Vàng`}
                   </span>
                 </button>
               );
@@ -400,7 +400,7 @@ export const AdventureScreen: React.FC = () => {
               Luyện Công Đức (20k Bạc)
             </button>
             <button onClick={() => exchangeEventItem('gold_to_scroll')} className="mhv-btn mhv-btn-emerald" style={{ padding: 10, fontSize: 12 }}>
-              Luyện Bảo Rương (120 💎)
+              Luyện Bảo Rương (120 Vàng)
             </button>
           </div>
           <button onClick={() => exchangeEventItem('merit_to_god')} className="mhv-btn" style={{ width: '100%', padding: 11, fontSize: 13.5 }}>
@@ -743,7 +743,7 @@ export const AdventureScreen: React.FC = () => {
           >
             <div style={{ textAlign: 'center' }}>
               <div className="mhv-title" style={{ fontSize: 20, color: '#fde047' }}>
-                🏆 SỰ KIỆN ĐẠI MINH CHỦ
+                SỰ KIỆN ĐẠI MINH CHỦ
               </div>
               <div style={{ fontSize: 11.5, color: '#fed7aa', marginTop: 2 }}>
                 Mùa giải đang mở • Đóng sau: <b style={{ color: '#4ade80' }}>04:12:00</b>
@@ -908,7 +908,7 @@ export const AdventureScreen: React.FC = () => {
                       className="mhv-btn mhv-btn-gold"
                       style={{ flex: 1.5, padding: '9px 6px', fontSize: 13 }}
                     >
-                      ⚔️ Khiêu Chiến Ngay
+                      Khiêu Chiến Ngay
                     </button>
                   </div>
                 </div>
@@ -940,7 +940,7 @@ export const AdventureScreen: React.FC = () => {
             }}
           >
             <div className="mhv-title" style={{ textAlign: 'center', fontSize: 19, color: '#fde047' }}>
-              🏮 HOA ĐĂNG THIÊN GIỚI
+              HOA ĐĂNG THIÊN GIỚI
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
@@ -1139,7 +1139,7 @@ export const AdventureScreen: React.FC = () => {
         return (
           <div className="mhv-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
             <div className="mhv-title" style={{ textAlign: 'center', fontSize: 19, color: '#fde047' }}>
-              🗺️ HÀNH TẨU DÃ NGOẠI • TẦM BẢO
+              HÀNH TẨU DÃ NGOẠI • TẦM BẢO
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-around', fontSize: 12, fontWeight: 800, color: '#fde68a' }}>
               <span>Số lượt còn: <b style={{ color: '#4ade80' }}>{Math.max(0, 3 - state.wildernessRunsToday)}/3</b></span>
@@ -1194,7 +1194,7 @@ export const AdventureScreen: React.FC = () => {
                       className={`mhv-btn ${state.wildernessRunsToday >= 3 ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
                       style={{ padding: '5px 9px', fontSize: 11 }}
                     >
-                      ⚔️ Chiến
+                      Chiến
                     </button>
                     <button
                       disabled={state.wildernessRunsToday >= 3}
@@ -1288,7 +1288,7 @@ export const AdventureScreen: React.FC = () => {
             }}
           >
             <div className="mhv-title" style={{ fontSize: 19, color: '#fde047' }}>
-              👹 BOSS THẾ GIỚI: VÔ THIÊN TÀ ĐẾ
+              BOSS THẾ GIỚI: VÔ THIÊN TÀ ĐẾ
             </div>
             <div style={{ fontSize: 11.5, fontWeight: 800, color: '#fca5a5' }}>{phaseName}</div>
 
@@ -1355,7 +1355,7 @@ export const AdventureScreen: React.FC = () => {
                     className={`mhv-btn ${claimed ? 'mhv-btn-dark' : ready ? 'mhv-btn-gold' : 'mhv-btn-dark'}`}
                     style={{ padding: '6px 4px', flexDirection: 'column', fontSize: 10.5 }}
                   >
-                    <span>🎁 {m.label}</span>
+                    <span>{m.label}</span>
                     <span style={{ fontSize: 9.5, color: claimed ? '#9ca3af' : '#fef08a' }}>
                       {claimed ? 'Đã nhận' : ready ? 'Nhận ngay!' : m.reward}
                     </span>
@@ -1378,7 +1378,7 @@ export const AdventureScreen: React.FC = () => {
               }}
             >
               <div style={{ fontWeight: 900, color: '#fde047', marginBottom: 2 }}>
-                🏆 BXH Sát Thương (Lượt: {state.bossAttemptsToday}/5 • ST bạn: {state.bossDamage.toLocaleString()})
+                BXH Sát Thương (Lượt: {state.bossAttemptsToday}/5 • ST bạn: {state.bossDamage.toLocaleString()})
               </div>
               {dmgBoard.map((r, i) => (
                 <div key={r.name} style={{ display: 'flex', justifyContent: 'space-between', color: r.isMe ? '#4ade80' : '#fef3c7', fontWeight: r.isMe ? 900 : 600 }}>
@@ -1389,7 +1389,7 @@ export const AdventureScreen: React.FC = () => {
             </div>
 
             <button onClick={launchWorldBoss} className="mhv-btn mhv-btn-gold" style={{ width: '100%', padding: 11, fontSize: 14.5 }}>
-              ⚔️ Khiêu Chiến Boss ({5 - state.bossAttemptsToday}/5 lượt)
+              Khiêu Chiến Boss ({5 - state.bossAttemptsToday}/5 lượt)
             </button>
           </div>
         );
@@ -1457,7 +1457,7 @@ export const AdventureScreen: React.FC = () => {
               backgroundPosition: 'center',
             }}
           >
-            <div className="mhv-title" style={{ fontSize: 19 }}>⚓ LONG CUNG TẦM BẢO (ĐẢO ĐÀO HOA)</div>
+            <div className="mhv-title" style={{ fontSize: 19 }}>LONG CUNG TẦM BẢO (ĐẢO ĐÀO HOA)</div>
             <div style={{ fontSize: 12, color: '#7dd3fc', fontWeight: 800 }}>
               Lượt còn hôm nay: {Math.max(0, 5 - state.islandExploresToday)}/5 • Chọn đảo để Khai Thác hoặc Cướp Tàu!
             </div>
@@ -1514,20 +1514,20 @@ export const AdventureScreen: React.FC = () => {
                 onClick={() => {
                   exploreIsland('mine', islandTier);
                   setVoyageLog((prev) => [
-                    `⛏️ Khai thác ${curIsland.name} (${curIsland.mult}) — thu về kho báu Long Cung!`,
+                    `Khai thác ${curIsland.name} (${curIsland.mult}) — thu về kho báu Long Cung!`,
                     ...prev.slice(0, 3),
                   ]);
                 }}
                 className="mhv-btn mhv-btn-gold"
                 style={{ padding: 10, fontSize: 12 }}
               >
-                ⛏️ Khai Thác ({curIsland.mult})
+                Khai Thác ({curIsland.mult})
               </button>
               <button
                 disabled={state.islandExploresToday >= 5}
                 onClick={() => {
                   setVoyageLog((prev) => [
-                    `⚔️ Xuất kích cướp thuyền báu ${curIsland.boss} tại ${curIsland.name}!`,
+                    `Xuất kích cướp thuyền báu ${curIsland.boss} tại ${curIsland.name}!`,
                     ...prev.slice(0, 3),
                   ]);
                   launchIslandRaid();
@@ -1535,13 +1535,13 @@ export const AdventureScreen: React.FC = () => {
                 className="mhv-btn"
                 style={{ padding: 10, fontSize: 12 }}
               >
-                ⚔️ Cướp Tàu (Đánh Thật)
+                Cướp Tàu (Đánh Thật)
               </button>
             </div>
 
             {/* Nhật ký hải trình */}
             <div style={{ background: 'rgba(4,16,24,0.82)', border: '1px solid #0369a1', borderRadius: 8, padding: '7px 9px', textAlign: 'left', fontSize: 10.5, color: '#bae6fd' }}>
-              <div style={{ fontWeight: 900, color: '#38bdf8', marginBottom: 3 }}>📜 Nhật Ký Hải Trình</div>
+              <div style={{ fontWeight: 900, color: '#38bdf8', marginBottom: 3 }}>Nhật Ký Hải Trình</div>
               {voyageLog.map((line, idx) => (
                 <div key={idx} style={{ opacity: idx === 0 ? 1 : 0.72 }}>{line}</div>
               ))}
@@ -1568,7 +1568,7 @@ export const AdventureScreen: React.FC = () => {
             }}
           >
             <div className="mhv-title" style={{ textAlign: 'center', fontSize: 19, color: '#7dd3fc' }}>
-              ❄️ GIƯỜNG HÀN NGỌC • BẾ QUAN
+              GIƯỜNG HÀN NGỌC • BẾ QUAN
             </div>
 
             {activeHero && activeDef && (() => {
@@ -1613,7 +1613,7 @@ export const AdventureScreen: React.FC = () => {
                       {activeDef.quality === 6 ? state.name : activeDef.name}
                     </div>
                     <div style={{ fontSize: 11, fontWeight: 900, color: '#38bdf8', marginTop: 2 }}>
-                      ✨ Cảnh Giới: {realm}
+                      Cảnh Giới: {realm}
                     </div>
                     <div style={{ fontSize: 11, color: '#bae6fd', marginTop: 3 }}>
                       Cấp <b>{activeHero.level}</b> • Tiến hóa <b>+{activeHero.evolve}</b> • KT <b>{activeHero.jinshenLv || 0}</b> • MP <b>{activeHero.mifaLv || 0}</b>
@@ -1731,7 +1731,7 @@ export const AdventureScreen: React.FC = () => {
               backgroundPosition: 'center',
             }}
           >
-            <div className="mhv-title" style={{ fontSize: 20 }}>🍑 TIỆC BÀN ĐÀO DAO TRÌ</div>
+            <div className="mhv-title" style={{ fontSize: 20 }}>TIỆC BÀN ĐÀO DAO TRÌ</div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
               <img
                 src={getHeroFullBody('friend009')}
@@ -1754,14 +1754,14 @@ export const AdventureScreen: React.FC = () => {
                 className="mhv-btn mhv-btn-emerald"
                 style={{ padding: 11, fontSize: 13 }}
               >
-                {state.checkedInToday ? '✓ Đã Ăn Đào Hôm Nay' : '🍑 Ăn Bàn Đào'}
+                {state.checkedInToday ? '✓ Đã Ăn Đào Hôm Nay' : 'Ăn Bàn Đào'}
               </button>
               <button
                 onClick={launchPeachDefense}
                 className="mhv-btn mhv-btn-gold"
                 style={{ padding: 11, fontSize: 13 }}
               >
-                ⚔️ Hộ Đào Trừ Yêu
+                Hộ Đào Trừ Yêu
               </button>
             </div>
           </div>
@@ -1771,7 +1771,7 @@ export const AdventureScreen: React.FC = () => {
       {/* 7. TỤ BẢO BỒN — LỘ TRÌNH 8 TẦNG & LỊCH SỬ SINH LỜI */}
       {tab === 'bowl' && (
         <div className="mhv-panel" style={{ padding: 14, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="mhv-title" style={{ fontSize: 20 }}>💰 TỤ BẢO BỒN THẦN TÀI</div>
+          <div className="mhv-title" style={{ fontSize: 20 }}>TỤ BẢO BỒN THẦN TÀI</div>
           <img
             src={spriteUrl('bg_jubaopen_02.png')}
             alt="Tụ Bảo Bồn"
@@ -1808,7 +1808,7 @@ export const AdventureScreen: React.FC = () => {
             onClick={() => {
               if (state.gold >= nextBowlCost) {
                 setBowlHistory((prev) => [
-                  `✨ Tầng ${state.jubaopenLevel + 1}: Dâng ${nextBowlCost} Vàng → Sinh lời lớn!`,
+                  `Tầng ${state.jubaopenLevel + 1}: Dâng ${nextBowlCost} Vàng → Sinh lời lớn!`,
                   ...prev.slice(0, 3),
                 ]);
               }

@@ -52,7 +52,7 @@ export const TempleScreen: React.FC = () => {
     setShakeProgress(nextP);
     if (nextP >= 100) {
       completeTempleTask(shakeTask.id);
-      setThankYouText('📜 Đã Hiển Linh Ban Phúc — Đa Tạ Đại Tiên!');
+      setThankYouText('Đã Hiển Linh Ban Phúc — Đa Tạ Đại Tiên!');
       setTimeout(() => {
         setShakeTask(null);
       }, 1050);
@@ -272,7 +272,7 @@ export const TempleScreen: React.FC = () => {
             >
               {/* Demon HP bar in cloud */}
               <div style={{ width: '82%', maxWidth: 240, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 900, color: '#991b1b' }}>👹 Yêu Quái</span>
+                <span style={{ fontSize: 11, fontWeight: 900, color: '#991b1b' }}>Yêu Quái</span>
                 <div style={{ flex: 1, height: 11, borderRadius: 99, background: '#292524', border: '1px solid #78350f', overflow: 'hidden' }}>
                   <div
                     style={{
@@ -307,7 +307,7 @@ export const TempleScreen: React.FC = () => {
                   textShadow: '0 0 6px #fff, 0 2px 3px rgba(0,0,0,0.25)',
                 }}
               >
-                {demonHp > 0 ? '👆 Vuốt... vuốt để Trừ Yêu!' : '✨ Đa Tạ Đại Tiên!'}
+                {demonHp > 0 ? 'Vuốt... vuốt để Trừ Yêu!' : 'Đa Tạ Đại Tiên!'}
               </div>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#57534e' }}>
                 Chạm hoặc kéo nhanh vào yêu quái ({swipeTask.npcName})
@@ -326,7 +326,7 @@ export const TempleScreen: React.FC = () => {
               }}
             >
               <div style={{ width: '82%', maxWidth: 240, display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 900, color: '#0369a1' }}>📜 Linh Lực</span>
+                <span style={{ fontSize: 11, fontWeight: 900, color: '#0369a1' }}>Linh Lực</span>
                 <div style={{ flex: 1, height: 11, borderRadius: 99, background: '#292524', border: '1px solid #0284c7', overflow: 'hidden' }}>
                   <div
                     style={{
@@ -440,7 +440,7 @@ export const TempleScreen: React.FC = () => {
                         className="mhv-btn mhv-btn-gold"
                         style={{ padding: '5px 9px', fontSize: 11 }}
                       >
-                        👆 Vuốt
+                        Vuốt
                       </button>
                       <button
                         disabled={state.templeTasksDoneToday >= 10}
@@ -458,7 +458,7 @@ export const TempleScreen: React.FC = () => {
                       className="mhv-btn mhv-btn-gold"
                       style={{ padding: '5px 11px', fontSize: 11.5 }}
                     >
-                      📱 Lắc Ban Phúc
+                      Lắc Ban Phúc
                     </button>
                   )}
                 </div>
@@ -471,7 +471,7 @@ export const TempleScreen: React.FC = () => {
       {sub === 'tower' && (
         <div className="mhv-panel" style={{ padding: 14, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontSize: 16, fontWeight: 900, color: '#fde047' }}>
-            🏯 CÔNG ĐỨC THÁP — CẤP {state.towerLevel} / 100
+            CÔNG ĐỨC THÁP — CẤP {state.towerLevel} / 100
           </div>
           <img src={spriteUrl('item007_b.png')} alt="Công Đức Tháp" style={{ width: 64, height: 64, margin: '0 auto', objectFit: 'contain' }} />
           <div style={{ fontSize: 12.5, color: '#fef3c7' }}>

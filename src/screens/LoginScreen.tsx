@@ -155,7 +155,7 @@ export const LoginScreen: React.FC = () => {
             boxShadow: '0 0 24px rgba(245, 158, 11, 0.55)',
           }}
         >
-          {state.created ? `⚔️ TIẾP TỤC (${state.name} • Lv.${state.level})` : '🔥 BẮT ĐẦU TÂY DU KÝ'}
+          {state.created ? `TIẾP TỤC (${state.name} • Lv.${state.level})` : 'BẮT ĐẦU TÂY DU KÝ'}
         </button>
 
         {state.created && (

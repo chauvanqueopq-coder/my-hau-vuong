@@ -10,6 +10,9 @@ import {
   RECRUITABLE_HEROES,
   computeHeroStats,
   getHeroAvatar,
+  getHeroFullBody,
+  getMagicIcon,
+  rawUrl,
   spriteUrl,
 } from '../data/gameDb';
 
@@ -434,106 +437,208 @@ export const HeroesScreen: React.FC = () => {
         </>
       )}
 
-      {/* Hero Detail + Duyên Phận + Kim Thân + Mật Pháp + Truyền Công Popup */}
-      {detailHero && detailDef && detailStats && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'rgba(0,0,0,0.82)',
-            zIndex: 60,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 12,
-          }}
-        >
+      {/* Authentic Full-Screen Hero Detail Showcase on Jade Celestial Pedestal (cardInfo_allBg.jpg) */}
+      {detailHero && detailDef && detailStats && (() => {
+        const dqm = QUALITY_META[detailDef.quality] || QUALITY_META[2];
+        return (
           <div
-            className="mhv-panel"
             style={{
-              width: '100%',
-              maxHeight: '90%',
+              position: 'absolute',
+              inset: 0,
+              backgroundImage: `url(${rawUrl('ui/xianyou/disable/cardInfo_allBg.jpg')})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center top',
+              zIndex: 60,
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              background: 'linear-gradient(180deg, #f5e6cc 0%, #dfbe8c 100%)',
-              color: '#3b1808',
             }}
           >
-            <div className="mhv-section-header">
-              <span className="mhv-title">
-                {detailDef.quality === 6 ? state.name : detailDef.name} (Lv.{detailHero.level})
-              </span>
-              <button onClick={() => setDetailUid(null)} className="mhv-btn mhv-btn-dark" style={{ padding: '4px 10px' }}>
+            {/* Top Carved Vermilion Header Bar */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '6px 10px',
+                background: 'linear-gradient(180deg, rgba(196,118,64,0.95) 0%, rgba(130,58,24,0.96) 100%)',
+                borderBottom: '2px solid #78350f',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.45)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span
+                  style={{
+                    background: dqm.border,
+                    color: '#1c0f08',
+                    fontSize: 10.5,
+                    fontWeight: 900,
+                    padding: '1px 6px',
+                    borderRadius: 4,
+                  }}
+                >
+                  {dqm.label}
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                    fontWeight: 900,
+                    fontSize: 16,
+                    color: '#fffbeb',
+                    textShadow: '0 1px 3px #450a0a',
+                  }}
+                >
+                  {detailDef.quality === 6 ? state.name : detailDef.name}
+                  {detailHero.evolve > 0 ? ` +${detailHero.evolve}` : ''}
+                </span>
+                <span style={{ fontSize: 11.5, fontWeight: 900, color: '#fde047' }}>LV.{detailHero.level}</span>
+              </div>
+              <button
+                onClick={() => setDetailUid(null)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#fffbeb',
+                  fontWeight: 900,
+                  fontSize: 18,
+                  cursor: 'pointer',
+                  lineHeight: 1,
+                }}
+              >
                 ✕
               </button>
             </div>
 
-            <div style={{ padding: 12, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                <HeroScrollCard
-                  hero={detailDef}
-                  displayName={detailDef.quality === 6 ? state.name : detailDef.name}
-                  level={detailHero.level}
-                  evolve={detailHero.evolve}
-                  size="md"
-                />
-                <div style={{ flex: 1, fontSize: 12 }}>
-                  <p style={{ lineHeight: 1.4, color: '#451a03' }}>{detailDef.desc}</p>
-                  <div style={{ marginTop: 5, fontWeight: 900, color: '#991b1b' }}>
-                    Tuyệt Kỹ: {detailMagic?.name || 'Cửu Thiên Thần Công'}
-                  </div>
-                  <div style={{ marginTop: 3, fontWeight: 800, color: '#78350f' }}>
-                    Công {detailStats.atk} • Thủ {detailStats.def} • Máu {detailStats.hp} • Pháp {detailStats.mag}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                <button onClick={() => levelUpHero(detailHero.uid)} className="mhv-btn mhv-btn-gold">
-                  Tăng Cấp
-                </button>
-                <button onClick={() => setEvolveModalUid(detailHero.uid)} className="mhv-btn mhv-btn-emerald">
-                  Hóa Thần (+{detailHero.evolve + 1})
-                </button>
-                <button onClick={() => upgradeJinshen(detailHero.uid)} className="mhv-btn mhv-btn-gold">
-                  Kim Thân (Lv.{detailHero.jinshenLv || 0})
-                </button>
-                <button onClick={() => upgradeMifa(detailHero.uid)} className="mhv-btn mhv-btn-blue">
-                  Mật Pháp (Lv.{detailHero.mifaLv || 0})
-                </button>
-                <button onClick={() => setTransferSourceUid(detailHero.uid)} className="mhv-btn mhv-btn-dark">
-                  Truyền Công ({state.bagItems.transferScroll})
-                </button>
-                <button
-                  onClick={() => {
-                    dismissHero(detailHero.uid);
-                    setDetailUid(null);
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '6px 10px 12px', gap: 8 }}>
+              {/* Full-Body Hero Standing Directly on the Jade Celestial Pedestal */}
+              <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 4 }}>
+                <img
+                  src={getHeroFullBody(detailDef.code)}
+                  alt={detailDef.name}
+                  className="anim-float"
+                  style={{
+                    width: 220,
+                    height: 245,
+                    objectFit: 'contain',
+                    objectPosition: 'center bottom',
+                    filter: 'drop-shadow(0 0 14px rgba(254,240,138,0.65)) drop-shadow(0 10px 14px rgba(0,0,0,0.55))',
                   }}
-                  className="mhv-btn"
+                />
+                <div
+                  style={{
+                    marginTop: -6,
+                    background: 'linear-gradient(90deg, rgba(28,14,6,0.88), rgba(69,26,3,0.92), rgba(28,14,6,0.88))',
+                    border: '1.5px solid #f59e0b',
+                    borderRadius: 99,
+                    padding: '3px 16px',
+                    color: '#fde047',
+                    fontSize: 12,
+                    fontWeight: 900,
+                    boxShadow: '0 3px 8px rgba(0,0,0,0.5)',
+                  }}
                 >
-                  Siêu Độ
-                </button>
+                  Tiên Lực: {detailStats.power.toLocaleString()}
+                </div>
               </div>
 
-              <div style={{ borderTop: '1.5px solid #92400e', paddingTop: 8 }}>
-                <div style={{ fontWeight: 900, fontSize: 13, color: '#991b1b', marginBottom: 6 }}>
-                  Duyên Phận ({detailStats.activeRelations.length}/{detailDef.relations.length})
+              {/* Translucent Warm Parchment Stats + Skill + Lore Card */}
+              <div
+                style={{
+                  background: 'rgba(253, 246, 227, 0.9)',
+                  border: '2px solid #92400e',
+                  borderRadius: 10,
+                  padding: '9px 10px',
+                  color: '#3b1808',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 7,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4, 1fr)',
+                    textAlign: 'center',
+                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                    fontWeight: 900,
+                    fontSize: 12.5,
+                    color: '#7c2d12',
+                    borderBottom: '1px solid rgba(146,64,14,0.35)',
+                    paddingBottom: 5,
+                  }}
+                >
+                  <span>Máu {detailStats.hp}</span>
+                  <span>Công {detailStats.atk}</span>
+                  <span>Thủ {detailStats.def}</span>
+                  <span>Pháp {detailStats.mag}</span>
                 </div>
-                {detailDef.relations.map((rel, i) => {
-                  const active = detailStats.activeRelations.includes(rel.name);
-                  return (
-                    <div key={i} style={{ fontSize: 11.5, marginBottom: 4, color: active ? '#b91c1c' : '#57534e', fontWeight: active ? 800 : 600 }}>
-                      {active ? '✦ ' : '○ '}
-                      <strong>{rel.name}:</strong> {rel.desc}
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <img
+                    src={detailMagic ? getMagicIcon(detailMagic.code) : spriteUrl('magic001_b.png')}
+                    alt="Tuyệt Kỹ"
+                    style={{ width: 40, height: 40, borderRadius: 7, border: '1.5px solid #9333ea', background: '#1c0f08', objectFit: 'contain', flexShrink: 0 }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 900, fontSize: 12.5, color: '#991b1b' }}>
+                      Tuyệt Kỹ: {detailMagic?.name || 'Cửu Thiên Thần Công'}
                     </div>
-                  );
-                })}
+                    <div style={{ fontSize: 11, color: '#5c3310', lineHeight: 1.35 }}>{detailDef.desc}</div>
+                  </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5 }}>
+                  <button onClick={() => levelUpHero(detailHero.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '6px 3px', fontSize: 11 }}>
+                    Tăng Cấp
+                  </button>
+                  <button onClick={() => setEvolveModalUid(detailHero.uid)} className="mhv-btn mhv-btn-emerald" style={{ padding: '6px 3px', fontSize: 11 }}>
+                    Hóa Thần (+{detailHero.evolve + 1})
+                  </button>
+                  <button onClick={() => upgradeJinshen(detailHero.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '6px 3px', fontSize: 11 }}>
+                    Kim Thân {detailHero.jinshenLv || 0}
+                  </button>
+                  <button onClick={() => upgradeMifa(detailHero.uid)} className="mhv-btn mhv-btn-blue" style={{ padding: '6px 3px', fontSize: 11 }}>
+                    Mật Pháp {detailHero.mifaLv || 0}
+                  </button>
+                  <button onClick={() => setTransferSourceUid(detailHero.uid)} className="mhv-btn mhv-btn-dark" style={{ padding: '6px 3px', fontSize: 11 }}>
+                    Truyền Công ({state.bagItems.transferScroll})
+                  </button>
+                  <button
+                    onClick={() => {
+                      dismissHero(detailHero.uid);
+                      setDetailUid(null);
+                    }}
+                    className="mhv-btn"
+                    style={{ padding: '6px 3px', fontSize: 11 }}
+                  >
+                    Siêu Độ
+                  </button>
+                </div>
+
+                {/* Thiên Duyên Box */}
+                <div style={{ borderTop: '1px solid rgba(146,64,14,0.35)', paddingTop: 6 }}>
+                  <div style={{ fontWeight: 900, fontSize: 12.5, color: '#991b1b', marginBottom: 4 }}>
+                    Thiên Duyên ({detailStats.activeRelations.length}/{detailDef.relations.length})
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    {detailDef.relations.map((rel, i) => {
+                      const active = detailStats.activeRelations.includes(rel.name);
+                      return (
+                        <div key={i} style={{ fontSize: 11, color: active ? '#b91c1c' : '#57534e', fontWeight: active ? 800 : 600 }}>
+                          {active ? '♦ ' : '◇ '}
+                          <strong>{rel.name}:</strong> {rel.desc}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Authentic "Tiên Hữu Hóa Thần" Modal (Screenshot 3) */}
       {evolveModalUid && (() => {
