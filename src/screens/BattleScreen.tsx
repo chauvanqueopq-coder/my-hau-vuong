@@ -407,10 +407,102 @@ export const BattleScreen: React.FC = () => {
             zIndex: 20,
             pointerEvents: 'none',
             background:
-              'radial-gradient(circle at 60% 45%, rgba(220,38,38,0.42) 0%, rgba(249,115,22,0.18) 45%, transparent 75%)',
-            animation: 'skillBanner 0.55s ease-out forwards',
+              'radial-gradient(circle at 50% 45%, rgba(220,38,38,0.34) 0%, rgba(249,115,22,0.16) 46%, transparent 76%)',
+            animation: 'skillBanner 0.58s ease-out forwards',
           }}
-        />
+        >
+          {/* Celestial Light Pillars + Blooming Lotus Halo (Screenshot 8 style, no SVG sticks) */}
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 24,
+              left: '20%',
+              width: 34,
+              background:
+                'linear-gradient(180deg, rgba(186,230,253,0.75) 0%, rgba(56,189,248,0.45) 60%, rgba(244,114,182,0.22) 100%)',
+              filter: 'blur(5px)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 18,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: 58,
+              background:
+                'linear-gradient(180deg, rgba(254,249,195,0.85) 0%, rgba(56,189,248,0.52) 55%, rgba(244,114,182,0.3) 100%)',
+              filter: 'blur(6px)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              top: 0,
+              bottom: 24,
+              right: '20%',
+              width: 34,
+              background:
+                'linear-gradient(180deg, rgba(186,230,253,0.75) 0%, rgba(56,189,248,0.45) 60%, rgba(244,114,182,0.22) 100%)',
+              filter: 'blur(5px)',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 34,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: 170,
+              height: 48,
+              borderRadius: '50%',
+              background:
+                'radial-gradient(ellipse at center, rgba(251,207,232,0.92) 0%, rgba(244,114,182,0.65) 45%, rgba(56,189,248,0.35) 75%, transparent 100%)',
+              boxShadow: '0 0 24px rgba(244,114,182,0.75)',
+            }}
+          />
+        </div>
+      )}
+
+      {/* Fiery Calligraphy Ultimate Skill Banner (Screenshot 11: "Như Lai Thần Chưởng" style) */}
+      {activeAttacker?.skillName && !finished && (
+        <div
+          key={`ult_${stepIdx}`}
+          style={{
+            position: 'absolute',
+            top: '44%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 38,
+            pointerEvents: 'none',
+            width: '92%',
+            textAlign: 'center',
+            padding: '7px 14px',
+            background:
+              'linear-gradient(90deg, transparent 0%, rgba(153,27,27,0.88) 18%, rgba(234,88,12,0.92) 50%, rgba(153,27,27,0.88) 82%, transparent 100%)',
+            borderTop: '1.5px solid rgba(254,240,138,0.85)',
+            borderBottom: '1.5px solid rgba(254,240,138,0.85)',
+            boxShadow: '0 0 26px rgba(249,115,22,0.85)',
+            animation: 'skillBanner 0.65s ease-out forwards',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+              fontWeight: 900,
+              fontSize: 22,
+              letterSpacing: 0.6,
+              color: '#fef08a',
+              WebkitTextStroke: '1px #7f1d1d',
+              textShadow: '0 0 12px #f97316, 0 2px 5px #000',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            🔥 {activeAttacker.skillName} 🔥
+          </span>
+        </div>
       )}
 
       {/* Floating Circular 1X / 2X Speed Button at Top-Right (Exact Video 00:13-00:19) */}

@@ -132,17 +132,19 @@ export const CampaignScreen: React.FC = () => {
                 key={sc.id}
                 onClick={() => setSceneId(sc.id)}
                 style={{
+                  position: 'relative',
                   flexShrink: 0,
-                  padding: '6px 12px',
-                  borderRadius: 5,
-                  border: active ? '2px solid #f59e0b' : '2px solid #57534e',
+                  padding: '6px 12px 6px 16px',
+                  borderRadius: '4px 6px 6px 4px',
+                  border: active ? '2px solid #f59e0b' : '2px solid #78350f',
+                  borderLeft: active ? '7px solid #facc15' : '7px solid #991b1b',
                   boxShadow: active
-                    ? 'inset 0 0 0 1px #fef08a, 0 2px 5px rgba(0,0,0,0.55)'
-                    : 'inset 0 0 0 1px #a8a29e, 0 2px 4px rgba(0,0,0,0.45)',
+                    ? 'inset 0 1px 0 #fef08a, 0 3px 8px rgba(245,158,11,0.55)'
+                    : 'inset 0 1px 0 rgba(255,251,235,0.4), 0 2px 4px rgba(0,0,0,0.45)',
                   background: active
-                    ? 'linear-gradient(180deg, #991b1b 0%, #6b1111 100%)'
-                    : 'linear-gradient(180deg, #b87c3e 0%, #8c5522 100%)',
-                  color: active ? '#fde047' : '#fffbeb',
+                    ? 'linear-gradient(180deg, #f97316 0%, #c2410c 55%, #9a3412 100%)'
+                    : 'linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%)',
+                  color: active ? '#fffbeb' : '#fde68a',
                   fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
                   fontWeight: 900,
                   fontSize: 12.5,
@@ -195,17 +197,19 @@ export const CampaignScreen: React.FC = () => {
                 gap: 10,
               }}
             >
-              {/* Square Framed Enemy Portrait */}
+              {/* Circular Framed Enemy Portrait (Screenshot 7 style) */}
               <div
                 style={{
-                  width: 54,
-                  height: 54,
-                  borderRadius: 6,
-                  border: isBoss ? '2px solid #fde047' : '2px solid #451a03',
+                  width: 56,
+                  height: 56,
+                  borderRadius: '50%',
+                  border: isBoss ? '2.5px solid #fde047' : '2.5px solid #15803d',
                   overflow: 'hidden',
                   background: '#1c0f08',
                   flexShrink: 0,
-                  boxShadow: '0 2px 5px rgba(0,0,0,0.55)',
+                  boxShadow: isBoss
+                    ? '0 0 10px rgba(250,204,21,0.65), 0 2px 5px rgba(0,0,0,0.6)'
+                    : '0 2px 5px rgba(0,0,0,0.55)',
                 }}
               >
                 <img
@@ -215,13 +219,13 @@ export const CampaignScreen: React.FC = () => {
                 />
               </div>
 
-              {/* Clean Calligraphic Stage Name + Subtle Stamina/Reward Info */}
+              {/* Clean Calligraphic Stage Name + 3-Star Progress Row (Screenshot 7) */}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
                     fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
                     fontWeight: 900,
-                    fontSize: 15.5,
+                    fontSize: 15,
                     color: isBoss ? '#fde047' : '#241105',
                     textShadow: isBoss ? '0 1px 3px rgba(0,0,0,0.9)' : '0 1px 0 rgba(255,251,235,0.55)',
                     whiteSpace: 'nowrap',
@@ -231,60 +235,54 @@ export const CampaignScreen: React.FC = () => {
                 >
                   {lv.name}
                 </div>
-                <div
-                  style={{
-                    fontSize: 10.5,
-                    fontWeight: 700,
-                    color: isBoss ? '#fecaca' : '#5c3310',
-                    marginTop: 2,
-                  }}
-                >
-                  Lv.{lv.lv} • +{lv.coin.toLocaleString()} Bạc • Tốn {lv.stamina} Thể Lực
+                <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 2 }}>
+                  {[1, 2, 3].map((s) => (
+                    <span
+                      key={s}
+                      style={{
+                        fontSize: 15,
+                        lineHeight: 1,
+                        color: stars >= s ? '#facc15' : isBoss ? 'rgba(255,255,255,0.28)' : 'rgba(120,53,15,0.32)',
+                        textShadow: stars >= s ? '0 1px 2px #78350f' : 'none',
+                      }}
+                    >
+                      ★
+                    </span>
+                  ))}
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      color: isBoss ? '#fecaca' : '#5c3310',
+                      marginLeft: 4,
+                    }}
+                  >
+                    Lv.{lv.lv} • {lv.stamina} TL
+                  </span>
                 </div>
               </div>
 
-              {/* Classic Bevelled "Đánh" Button with Stars Floating on Top Edge */}
-              <div style={{ position: 'relative', flexShrink: 0, paddingTop: 6 }}>
-                {stars > 0 && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: -4,
-                      left: '50%',
-                      transform: 'translateX(-50%)',
-                      display: 'flex',
-                      gap: 1,
-                      fontSize: 14,
-                      color: '#facc15',
-                      textShadow: '0 1px 2px #000, 0 0 4px rgba(0,0,0,0.85)',
-                      lineHeight: 1,
-                      zIndex: 3,
-                      pointerEvents: 'none',
-                    }}
-                  >
-                    {'★'.repeat(stars)}
-                  </div>
-                )}
-                <button
-                  onClick={() => launchStage(lv)}
-                  style={{
-                    minWidth: 82,
-                    padding: '8px 14px',
-                    borderRadius: 5,
-                    border: '2.5px solid #57534e',
-                    boxShadow: 'inset 0 1px 0 rgba(254,240,138,0.6), 0 2px 5px rgba(0,0,0,0.55)',
-                    background: 'linear-gradient(180deg, #c27829 0%, #8f4e14 60%, #6b3609 100%)',
-                    color: '#fffbeb',
-                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
-                    fontWeight: 900,
-                    fontSize: 14.5,
-                    textShadow: '0 1px 2px #000',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Đánh
-                </button>
-              </div>
+              {/* Golden-Wood "Đánh" Button (Screenshot 7) */}
+              <button
+                onClick={() => launchStage(lv)}
+                style={{
+                  minWidth: 78,
+                  padding: '9px 14px',
+                  borderRadius: 6,
+                  border: '2px solid #78350f',
+                  boxShadow: 'inset 0 1px 0 rgba(255,251,235,0.85), 0 2px 5px rgba(0,0,0,0.48)',
+                  background: 'linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #d97706 100%)',
+                  color: '#451a03',
+                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                  fontWeight: 900,
+                  fontSize: 14.5,
+                  textShadow: '0 1px 0 rgba(255,255,255,0.65)',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                Đánh
+              </button>
             </div>
           );
         })}

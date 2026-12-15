@@ -13,14 +13,41 @@ import {
 import type { BattleUnit } from '../types/game';
 
 export const TempleScreen: React.FC = () => {
-  const { state, prayTemple, completeTempleTask, upgradeTower, collectTowerMerit, startBattle } = useGame();
+  const { state, navigate, prayTemple, completeTempleTask, upgradeTower, collectTowerMerit, startBattle } = useGame();
   const [sub, setSub] = useState<'wish' | 'tower' | 'pray'>('wish');
+  const [swipeTask, setSwipeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
+  const [demonHp, setDemonHp] = useState(100);
+  const [slashFlash, setSlashFlash] = useState(false);
+  const [thankYouText, setThankYouText] = useState<string | null>(null);
 
   const curTower = TOWER_LEVELS.find((t) => t.level === state.towerLevel) || TOWER_LEVELS[1];
   const nextTower = TOWER_LEVELS.find((t) => t.level === state.towerLevel + 1);
+  const believerGoal = Math.max(1500, state.templeLevel * 1500);
+  const believerPct = Math.min(100, Math.round((state.believers / believerGoal) * 100));
 
   const startIdx = (state.templeTasksDoneToday * 3) % Math.max(1, TEMPLE_TASKS.length - 3);
   const activeTasks = TEMPLE_TASKS.slice(startIdx, startIdx + 3);
+
+  const startSwipeExorcism = (task: (typeof TEMPLE_TASKS)[number]) => {
+    setSwipeTask(task);
+    setDemonHp(100);
+    setThankYouText(null);
+  };
+
+  const handleSwipeStrike = () => {
+    if (!swipeTask || demonHp <= 0) return;
+    setSlashFlash(true);
+    setTimeout(() => setSlashFlash(false), 120);
+    const nextHp = Math.max(0, demonHp - 25);
+    setDemonHp(nextHp);
+    if (nextHp === 0) {
+      completeTempleTask(swipeTask.id);
+      setThankYouText('Đa Tạ Đại Tiên!');
+      setTimeout(() => {
+        setSwipeTask(null);
+      }, 1100);
+    }
+  };
 
   const launchTempleBattle = (task: (typeof TEMPLE_TASKS)[number]) => {
     completeTempleTask(task.id);
@@ -70,28 +97,80 @@ export const TempleScreen: React.FC = () => {
         gap: 10,
       }}
     >
-      <div className="mhv-panel" style={{ padding: 12, textAlign: 'center' }}>
-        <div className="mhv-title" style={{ fontSize: 19 }}>🏛️ THẦN MIẾU HƯƠNG HỎA</div>
-        <div style={{ fontSize: 12, color: '#fde68a', marginTop: 4 }}>
-          Miếu Cấp <strong>{state.templeLevel}</strong> • Tín đồ: <strong>{state.believers.toLocaleString()}</strong> • Công Đức Tháp: <strong>Lv.{state.towerLevel}</strong>
+      {/* Authentic Temple Header Plaque (Screenshots 10 & 13) */}
+      <div className="mhv-panel" style={{ padding: '10px 12px', textAlign: 'center' }}>
+        <div
+          style={{
+            display: 'inline-block',
+            background: 'linear-gradient(180deg, #5c2d12 0%, #3b1808 100%)',
+            border: '2px solid #f59e0b',
+            borderRadius: 10,
+            padding: '3px 16px',
+            color: '#fef08a',
+            fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+            fontWeight: 900,
+            fontSize: 15,
+            boxShadow: '0 3px 8px rgba(0,0,0,0.5)',
+          }}
+        >
+          🏛️ Thần Miếu của {state.name} • LV.{state.templeLevel}
         </div>
+
+        {/* Green Believer Progress Bar (1000/1500 style) */}
         <div
           style={{
             marginTop: 7,
-            padding: 7,
-            borderRadius: 8,
-            background: 'rgba(15, 7, 3, 0.78)',
-            border: '1px solid #926227',
-            fontSize: 11.5,
-            color: '#fef3c7',
+            height: 18,
+            borderRadius: 99,
+            background: '#1c0f08',
+            border: '1.5px solid #92400e',
+            overflow: 'hidden',
+            position: 'relative',
           }}
         >
-          Hào quang toàn đội: <strong style={{ color: '#4ade80' }}>+{state.templeLevel * 18} Công</strong> •{' '}
-          <strong style={{ color: '#93c5fd' }}>+{state.templeLevel * 12} Thủ</strong> •{' '}
-          <strong style={{ color: '#fca5a5' }}>+{state.templeLevel * 45} Máu</strong>
+          <div
+            style={{
+              width: `${believerPct}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, #16a34a 0%, #4ade80 100%)',
+              transition: 'width 0.3s ease',
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 11,
+              fontWeight: 900,
+              color: '#fffbeb',
+              textShadow: '0 1px 3px #000',
+            }}
+          >
+            Tín đồ: {state.believers.toLocaleString()} / {believerGoal.toLocaleString()}
+          </span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5, marginTop: 9 }}>
+        <div
+          style={{
+            marginTop: 6,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, 1fr)',
+            gap: 4,
+            fontSize: 11,
+            fontWeight: 900,
+            color: '#fde68a',
+          }}
+        >
+          <span style={{ color: '#fca5a5' }}>Máu +{state.templeLevel * 45}</span>
+          <span style={{ color: '#4ade80' }}>Công +{state.templeLevel * 18}</span>
+          <span style={{ color: '#93c5fd' }}>Thủ +{state.templeLevel * 12}</span>
+          <span style={{ color: '#fde047' }}>Pháp +{state.templeLevel * 15}</span>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5, marginTop: 8 }}>
           <button onClick={() => setSub('wish')} className={`mhv-btn ${sub === 'wish' ? 'mhv-btn-gold' : 'mhv-btn-dark'}`} style={{ padding: '6px 4px', fontSize: 11 }}>
             Cầu Nguyện ({state.templeTasksDoneToday}/10)
           </button>
@@ -103,6 +182,99 @@ export const TempleScreen: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Interactive Dream-Cloud Hall: "Vuốt... vuốt" Exorcism & "Đa Tạ Đại Tiên" (Screenshots 10 & 13) */}
+      {sub === 'wish' && (
+        <div
+          style={{
+            position: 'relative',
+            borderRadius: 12,
+            border: '2px solid #92400e',
+            background: 'radial-gradient(circle at 50% 42%, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.88) 46%, rgba(45,28,15,0.62) 100%)',
+            padding: '12px 10px',
+            textAlign: 'center',
+            boxShadow: '0 6px 16px rgba(0,0,0,0.55)',
+            userSelect: 'none',
+          }}
+        >
+          {swipeTask ? (
+            <div
+              onClick={handleSwipeStrike}
+              onPointerMove={(e) => {
+                if (e.buttons === 1) handleSwipeStrike();
+              }}
+              style={{
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 4px',
+              }}
+            >
+              {/* Demon HP bar in cloud */}
+              <div style={{ width: '82%', maxWidth: 240, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 11, fontWeight: 900, color: '#991b1b' }}>👹 Yêu Quái</span>
+                <div style={{ flex: 1, height: 11, borderRadius: 99, background: '#292524', border: '1px solid #78350f', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      width: `${demonHp}%`,
+                      height: '100%',
+                      background: 'linear-gradient(90deg, #dc2626, #22c55e)',
+                      transition: 'width 0.12s ease',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <img
+                src={spriteUrl('monster003_d.png')}
+                alt="Yêu Quái"
+                style={{
+                  width: 82,
+                  height: 82,
+                  objectFit: 'contain',
+                  transform: slashFlash ? 'scale(0.88) rotate(-8deg)' : 'scale(1)',
+                  filter: slashFlash ? 'brightness(1.8) drop-shadow(0 0 12px #ef4444)' : 'drop-shadow(0 4px 8px rgba(0,0,0,0.45))',
+                  transition: 'transform 0.1s ease',
+                }}
+              />
+
+              <div
+                style={{
+                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                  fontWeight: 900,
+                  fontSize: 20,
+                  color: '#0369a1',
+                  textShadow: '0 0 6px #fff, 0 2px 3px rgba(0,0,0,0.25)',
+                }}
+              >
+                {demonHp > 0 ? '👆 Vuốt... vuốt để Trừ Yêu!' : '✨ Đa Tạ Đại Tiên!'}
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#57534e' }}>
+                Chạm hoặc kéo nhanh vào yêu quái ({swipeTask.npcName})
+              </div>
+            </div>
+          ) : (
+            <div style={{ padding: '4px 0' }}>
+              <div
+                style={{
+                  fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                  fontWeight: 900,
+                  fontSize: 18,
+                  color: '#1c1917',
+                  textShadow: '0 1px 0 #fff',
+                }}
+              >
+                {thankYouText || '🙏 Bách Tính Đang Cầu Nguyện...'}
+              </div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#5c3310', marginTop: 2 }}>
+                Chọn nguyện vọng bên dưới để Hiển Linh hoặc Vuốt Trừ Yêu nhận Tín Đồ & Công Đức!
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {sub === 'wish' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -129,18 +301,31 @@ export const TempleScreen: React.FC = () => {
                     +{t.believerGain * 10 * (hasSpecial ? 2 : 1)} Tín đồ • +{t.meritGain * 25 * (hasSpecial ? 2 : 1)} Công Đức
                   </span>
                   {t.type === 0 ? (
-                    <button
-                      disabled={state.templeTasksDoneToday >= 10}
-                      onClick={() => launchTempleBattle(t)}
-                      className="mhv-btn"
-                      style={{ padding: '5px 11px', fontSize: 11.5 }}
-                    >
-                      Trừ Yêu
-                    </button>
+                    <div style={{ display: 'flex', gap: 5 }}>
+                      <button
+                        disabled={state.templeTasksDoneToday >= 10}
+                        onClick={() => startSwipeExorcism(t)}
+                        className="mhv-btn mhv-btn-gold"
+                        style={{ padding: '5px 9px', fontSize: 11 }}
+                      >
+                        👆 Vuốt
+                      </button>
+                      <button
+                        disabled={state.templeTasksDoneToday >= 10}
+                        onClick={() => launchTempleBattle(t)}
+                        className="mhv-btn"
+                        style={{ padding: '5px 9px', fontSize: 11 }}
+                      >
+                        Đánh
+                      </button>
+                    </div>
                   ) : (
                     <button
                       disabled={state.templeTasksDoneToday >= 10}
-                      onClick={() => completeTempleTask(t.id)}
+                      onClick={() => {
+                        completeTempleTask(t.id);
+                        setThankYouText('Đa Tạ Đại Tiên!');
+                      }}
                       className="mhv-btn mhv-btn-gold"
                       style={{ padding: '5px 11px', fontSize: 11.5 }}
                     >
@@ -206,6 +391,49 @@ export const TempleScreen: React.FC = () => {
           </button>
         </div>
       )}
+      {/* Bottom Row of 6 Rolled Red-Scroll Quick Tabs (Screenshots 10 & 13) */}
+      <div
+        style={{
+          marginTop: 'auto',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(6, 1fr)',
+          gap: 4,
+          paddingTop: 6,
+        }}
+      >
+        {[
+          { label: 'Xếp hạng', onClick: () => navigate('arena') },
+          { label: 'Hộ Pháp', onClick: () => navigate('formation') },
+          { label: 'Cướp', onClick: () => navigate('duobao') },
+          { label: 'Tụ Bảo', onClick: () => navigate('adventure') },
+          { label: 'Kim Thân', onClick: () => navigate('heroes') },
+          { label: 'Phù Đồ', onClick: () => setSub('tower') },
+        ].map((item) => (
+          <button
+            key={item.label}
+            onClick={item.onClick}
+            style={{
+              position: 'relative',
+              padding: '8px 2px',
+              borderRadius: 5,
+              borderTop: '2px solid #991b1b',
+              borderBottom: '2px solid #7f1d1d',
+              borderLeft: '4px solid #dc2626',
+              borderRight: '4px solid #b91c1c',
+              background: 'linear-gradient(180deg, #fde68a 0%, #f59e0b 60%, #d97706 100%)',
+              color: '#450a0a',
+              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+              fontWeight: 900,
+              fontSize: 10,
+              cursor: 'pointer',
+              boxShadow: '0 3px 6px rgba(0,0,0,0.55)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

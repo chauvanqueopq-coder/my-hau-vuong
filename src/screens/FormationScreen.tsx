@@ -306,37 +306,39 @@ export const FormationScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${spriteUrl('bg_longgong_03.png')})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        background:
+          'radial-gradient(circle at 50% 42%, #fffcf2 0%, #f8ebd0 52%, #e8ce9e 100%)',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
       }}
     >
-      {/* Soft jade-mist tint matching Screenshot 2 */}
+      {/* Subtle parchment grain & classical edge vignette (Screenshot 6 style) */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          background:
-            'linear-gradient(180deg, rgba(14,48,46,0.25) 0%, rgba(120,210,190,0.22) 45%, rgba(20,55,44,0.65) 100%)',
+          backgroundImage: `url(${spriteUrl('bg_tujian_01.png')})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          opacity: 0.14,
+          mixBlendMode: 'multiply',
           pointerEvents: 'none',
         }}
       />
 
-      {/* TOP AVATAR BAR (matching bg_zhengrong_01 + round avatars + red Bố Trận button) */}
+      {/* TOP AVATAR BAR (Warm parchment + golden circular hero rings like Screenshot 6) */}
       <div
         style={{
           position: 'relative',
           zIndex: 4,
           display: 'flex',
           alignItems: 'center',
-          background: 'linear-gradient(180deg, #0b4a4b 0%, #072c2e 100%)',
-          borderBottom: '2px solid #2dd4bf',
+          background: 'linear-gradient(180deg, #f8ebd2 0%, #e7caa0 100%)',
+          borderBottom: '2px solid #92400e',
           padding: '6px 6px',
           gap: 6,
-          boxShadow: '0 4px 10px rgba(0,0,0,0.55)',
+          boxShadow: '0 3px 8px rgba(69,26,3,0.28)',
         }}
       >
         <div
@@ -362,11 +364,13 @@ export const FormationScreen: React.FC = () => {
                   width: 56,
                   height: 56,
                   borderRadius: active ? 10 : '50%',
-                  border: active ? '2.5px solid #67e8f9' : '2px solid #134e4a',
+                  border: active ? '2.5px solid #06b6d4' : '2.5px solid #b45309',
                   background: active
-                    ? 'radial-gradient(circle, #0e7490, #083344)'
-                    : 'radial-gradient(circle, #1e293b, #0f172a)',
-                  boxShadow: active ? '0 0 12px rgba(103,232,249,0.8)' : 'inset 0 2px 6px rgba(0,0,0,0.8)',
+                    ? 'radial-gradient(circle, #cffafe, #0e7490)'
+                    : 'radial-gradient(circle, #fef3c7, #92400e)',
+                  boxShadow: active
+                    ? '0 0 12px rgba(6,182,212,0.85), inset 0 0 6px rgba(255,255,255,0.6)'
+                    : '0 2px 5px rgba(69,26,3,0.45)',
                   overflow: 'hidden',
                   flexShrink: 0,
                   cursor: 'pointer',
@@ -593,25 +597,70 @@ export const FormationScreen: React.FC = () => {
                 </button>
               </div>
 
+              {/* Floating Thiên Thư badge at top-right of character (Screenshot 6) */}
+              <button
+                onClick={() => setPickingGear('book')}
+                title="Lắp Thiên Thư"
+                style={{
+                  position: 'absolute',
+                  top: 38,
+                  right: -2,
+                  zIndex: 9,
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                }}
+              >
+                <img
+                  src={spriteUrl('book001_b.png')}
+                  alt="Thiên Thư"
+                  style={{
+                    width: 38,
+                    height: 38,
+                    objectFit: 'contain',
+                    filter: 'drop-shadow(0 2px 4px rgba(69,26,3,0.65))',
+                  }}
+                />
+                <span
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 900,
+                    color: '#7c2d12',
+                    background: 'rgba(254,243,199,0.92)',
+                    border: '1px solid #b45309',
+                    borderRadius: 4,
+                    padding: '0 4px',
+                    marginTop: -4,
+                  }}
+                >
+                  Thiên Thư
+                </span>
+              </button>
+
               {/* Position + Tiên Lực row */}
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
-                  marginTop: 4,
+                  marginTop: 2,
                   marginBottom: 4,
                 }}
               >
                 <span
                   style={{
-                    background: 'rgba(254, 243, 199, 0.9)',
+                    background: 'linear-gradient(180deg, #fffbeb 0%, #fde68a 100%)',
                     border: '1.5px solid #78350f',
                     borderRadius: 6,
                     padding: '1px 7px',
                     fontSize: 11,
                     fontWeight: 900,
                     color: '#451a03',
+                    boxShadow: '0 2px 4px rgba(69,26,3,0.25)',
                   }}
                 >
                   Vị trí {selectedSlot + 1}
@@ -619,10 +668,10 @@ export const FormationScreen: React.FC = () => {
                 <img src={spriteUrl('vn_ic_020.png')} alt="Tiên Lực" style={{ height: 22, width: 'auto' }} />
                 <span
                   style={{
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: 900,
-                    color: '#fef08a',
-                    textShadow: '0 2px 4px #000',
+                    color: '#b91c1c',
+                    textShadow: '0 1px 0 #fef08a',
                   }}
                 >
                   {stats.power.toLocaleString()}
