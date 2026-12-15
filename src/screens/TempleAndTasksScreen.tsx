@@ -15,8 +15,17 @@ import { buildScaledEventSquad } from '../engine/combat';
 import type { BattleUnit } from '../types/game';
 
 export const TempleScreen: React.FC = () => {
-  const { state, navigate, prayTemple, completeTempleTask, upgradeTower, collectTowerMerit, startBattle } = useGame();
+  const { state, navigate, prayTemple, completeTempleTask, upgradeTower, collectTowerMerit, startBattle, showToast } = useGame();
   const [sub, setSub] = useState<'wish' | 'tower' | 'pray' | 'rob'>('wish');
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const [robRuns, setRobRuns] = useState<number>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('mhv_temple_rob_v1') || '{}');
+      return raw.date === todayKey ? Number(raw.runs || 0) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [swipeTask, setSwipeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
   const [shakeTask, setShakeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
   const [shakeProgress, setShakeProgress] = useState(0);
@@ -555,7 +564,19 @@ export const TempleScreen: React.FC = () => {
                   </div>
                 </div>
                 <button
+                  disabled={robRuns >= 5}
                   onClick={() => {
+                    if (robRuns >= 5) {
+                      showToast('Hôm nay đã hết 5/5 lượt Cướp Tín Đồ Thần Miếu!');
+                      return;
+                    }
+                    const nextRob = robRuns + 1;
+                    setRobRuns(nextRob);
+                    try {
+                      localStorage.setItem('mhv_temple_rob_v1', JSON.stringify({ date: todayKey, runs: nextRob }));
+                    } catch {
+                      // ignore
+                    }
                     startBattle({
                       mode: 'duobao',
                       title: `Cướp Tín Đồ • ${rv.name}`,

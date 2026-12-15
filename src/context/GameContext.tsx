@@ -1036,6 +1036,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const spinJubaopen = useCallback(() => {
     setState((prev) => {
+      if (prev.jubaopenLevel >= 8) {
+        showToast('Bạn đã khai mở tối đa 8/8 tầng Tụ Bảo Bồn!');
+        return prev;
+      }
       const cost = 100 + prev.jubaopenLevel * 80;
       if (prev.gold < cost) {
         showToast(`Không đủ Vàng (cần ${cost})`);
@@ -1044,7 +1048,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const rewardGold = Math.round(cost * (1.25 + Math.random() * 0.45));
       const rewardSilver = 20000 + prev.jubaopenLevel * 8000;
       audioEngine.playSfx('award');
-      showToast(`Tụ Bảo Bồn phát tài! Nhận +${rewardGold} Vàng & +${rewardSilver.toLocaleString()} Bạc!`);
+      showToast(`Tụ Bảo Bồn Tầng ${prev.jubaopenLevel + 1}/8 phát tài! Nhận +${rewardGold} Vàng & +${rewardSilver.toLocaleString()} Bạc!`);
       return {
         ...prev,
         gold: prev.gold - cost + rewardGold,

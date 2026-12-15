@@ -47,9 +47,23 @@ export const AdventureScreen: React.FC = () => {
     showToast,
   } = useGame();
 
+  const todayKey = new Date().toISOString().slice(0, 10);
   const savedEv = (() => {
     try {
-      return JSON.parse(localStorage.getItem('mhv_events_v1') || '{}');
+      const raw = JSON.parse(localStorage.getItem('mhv_events_v1') || '{}');
+      if (raw.dailyDate !== todayKey) {
+        return {
+          ...raw,
+          dailyDate: todayKey,
+          qiyunUsedToday: false,
+          hongbaoGrabbed: false,
+          monthlyClaimed: false,
+          wanshenRuns: 0,
+          minhChuRuns: 0,
+          peachRuns: 0,
+        };
+      }
+      return raw;
     } catch {
       return {};
     }
@@ -75,13 +89,17 @@ export const AdventureScreen: React.FC = () => {
   const [giftcode, setGiftcode] = useState('');
   const [usedCodes, setUsedCodes] = useState<string[]>(savedEv.usedCodes || []);
   const [signedDays, setSignedDays] = useState<number[]>(savedEv.signedDays || [1]);
+  const [lastSignDate, setLastSignDate] = useState<string>(savedEv.lastSignDate || '');
   const [firstPayClaimed, setFirstPayClaimed] = useState<boolean>(Boolean(savedEv.firstPayClaimed));
   const [monthlyClaimed, setMonthlyClaimed] = useState<boolean>(Boolean(savedEv.monthlyClaimed));
+  const [wanshenRuns, setWanshenRuns] = useState<number>(Number(savedEv.wanshenRuns || 0));
+  const [minhChuRuns, setMinhChuRuns] = useState<number>(Number(savedEv.minhChuRuns || 0));
+  const [peachRuns, setPeachRuns] = useState<number>(Number(savedEv.peachRuns || 0));
 
   const persistEv = (patch: Record<string, unknown>) => {
     try {
       const cur = JSON.parse(localStorage.getItem('mhv_events_v1') || '{}');
-      localStorage.setItem('mhv_events_v1', JSON.stringify({ ...cur, ...patch }));
+      localStorage.setItem('mhv_events_v1', JSON.stringify({ ...cur, dailyDate: todayKey, ...patch }));
     } catch {
       // ignore storage errors
     }
@@ -292,14 +310,19 @@ export const AdventureScreen: React.FC = () => {
             {Array.from({ length: 30 }, (_, i) => i + 1).map((day) => {
               const done = signedDays.includes(day);
               const isBig = day % 5 === 0;
+              const nextDay = signedDays.length + 1;
+              const signedToday = lastSignDate === todayKey;
+              const canSign = !done && !signedToday && day === nextDay;
               return (
                 <button
                   key={day}
-                  disabled={done}
+                  disabled={!canSign}
                   onClick={() => {
+                    if (!canSign) return;
                     const nextDays = [...signedDays, day];
                     setSignedDays(nextDays);
-                    persistEv({ signedDays: nextDays });
+                    setLastSignDate(todayKey);
+                    persistEv({ signedDays: nextDays, lastSignDate: todayKey });
                     if (isBig) {
                       grantEventReward({
                         gold: 150,
@@ -309,9 +332,9 @@ export const AdventureScreen: React.FC = () => {
                       });
                     } else {
                       grantEventReward({
-                        gold: day * 20,
+                        gold: Math.min(200, day * 20),
                         silver: 5000 + day * 500,
-                        message: `Điểm danh Ngày ${day} thành công! (+${day * 20} Vàng • +${(5000 + day * 500).toLocaleString()} Bạc)`,
+                        message: `Điểm danh Ngày ${day} thành công! (+${Math.min(200, day * 20)} Vàng • +${(5000 + day * 500).toLocaleString()} Bạc)`,
                       });
                     }
                   }}
@@ -362,22 +385,29 @@ export const AdventureScreen: React.FC = () => {
               </div>
             </div>
             <button
-              disabled={firstPayClaimed}
+              disabled={firstPayClaimed || (state.spentGoldTotal < 500 && state.vip < 2)}
               onClick={() => {
+                if (state.spentGoldTotal < 500 && state.vip < 2) {
+                  showToast('Cần tích lũy tiêu 500 Vàng hoặc đạt VIP2 để mở khóa Quà Nạp Đầu!');
+                  return;
+                }
                 setFirstPayClaimed(true);
                 persistEv({ firstPayClaimed: true });
-                claimSevenDay(7);
                 grantEventReward({
-                  gold: 1500,
+                  gold: 888,
                   silver: 50000,
                   goldChest: 2,
-                  message: 'Đã nhận trọn bộ Quà Nạp Đầu (+1.500 Vàng • +50.000 Bạc • 2 Rương Vàng)!',
+                  message: 'Đã nhận trọn bộ Quà Nạp Đầu (+888 Vàng • +50.000 Bạc • 2 Rương Vàng)!',
                 });
               }}
-              className={`mhv-btn ${firstPayClaimed ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
+              className={`mhv-btn ${firstPayClaimed || (state.spentGoldTotal < 500 && state.vip < 2) ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
               style={{ width: '100%', padding: 10, fontSize: 13.5 }}
             >
-              {firstPayClaimed ? '✓ Đã Nhận Quà Nạp Đầu' : 'Nhận Quà Nạp Đầu Ngay'}
+              {firstPayClaimed
+                ? '✓ Đã Nhận Quà Nạp Đầu'
+                : state.spentGoldTotal < 500 && state.vip < 2
+                ? `Tiêu ${state.spentGoldTotal}/500 Vàng để Mở Khóa`
+                : 'Nhận Quà Nạp Đầu Ngay'}
             </button>
           </div>
 
@@ -455,7 +485,9 @@ export const AdventureScreen: React.FC = () => {
         ];
         return (
           <div className="mhv-parchment" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div className="mhv-title" style={{ textAlign: 'center', fontSize: 18 }}>VẠN THẦN ĐIỆN • THỬ THÁCH CHƯ THẦN</div>
+            <div className="mhv-title" style={{ textAlign: 'center', fontSize: 18 }}>
+              VẠN THẦN ĐIỆN • THỬ THÁCH CHƯ THẦN ({3 - wanshenRuns}/3 lượt)
+            </div>
             {halls.map((h) => (
               <div
                 key={h.name}
@@ -480,7 +512,15 @@ export const AdventureScreen: React.FC = () => {
                   <div style={{ fontSize: 10.5, color: '#15803d', fontWeight: 800 }}>Thưởng: +{h.gold} Vàng • +{h.merit} Công Đức</div>
                 </div>
                 <button
+                  disabled={wanshenRuns >= 3}
                   onClick={() => {
+                    if (wanshenRuns >= 3) {
+                      showToast('Hôm nay đã hết 3/3 lượt khiêu chiến Vạn Thần Điện!');
+                      return;
+                    }
+                    const nextW = wanshenRuns + 1;
+                    setWanshenRuns(nextW);
+                    persistEv({ wanshenRuns: nextW });
                     const hallIdx = halls.findIndex((x) => x.name === h.name);
                     const ratio = 0.82 + Math.max(0, hallIdx) * 0.14;
                     startBattle({
@@ -653,6 +693,8 @@ export const AdventureScreen: React.FC = () => {
           </div>
           {sevenDays.map((d) => {
             const claimed = state.sevenDayClaimed.includes(d.day);
+            const reqLv = [1, 1, 3, 6, 10, 15, 20, 25][d.day] || 1;
+            const locked = state.level < reqLv;
             return (
               <div
                 key={d.day}
@@ -670,17 +712,17 @@ export const AdventureScreen: React.FC = () => {
               >
                 <div>
                   <div style={{ fontWeight: 900, fontSize: 13, color: d.day === 7 ? '#991b1b' : '#451a03' }}>
-                    {d.title}
+                    {d.title} <span style={{ fontSize: 10, color: '#78350f' }}>(Yêu cầu LV.{reqLv})</span>
                   </div>
                   <div style={{ fontSize: 11, color: '#15803d', fontWeight: 800 }}>{d.reward}</div>
                 </div>
                 <button
-                  disabled={claimed}
+                  disabled={claimed || locked}
                   onClick={() => claimSevenDay(d.day)}
-                  className={`mhv-btn ${claimed ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
+                  className={`mhv-btn ${claimed || locked ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
                   style={{ padding: '6px 11px', fontSize: 11.5, flexShrink: 0 }}
                 >
-                  {claimed ? 'Đã nhận' : 'Nhận'}
+                  {claimed ? 'Đã nhận' : locked ? `Cần LV.${reqLv}` : 'Nhận'}
                 </button>
               </div>
             );
@@ -696,6 +738,13 @@ export const AdventureScreen: React.FC = () => {
           { rank: 3, name: 'Bồ Đề Tổ Sư', code: 'friend059', power: 158900, lv: state.level + 2 },
         ];
         const launchMinhChuDuel = (champ: (typeof champions)[number]) => {
+          if (minhChuRuns >= 5) {
+            showToast('Hôm nay đã hết 5/5 lượt khiêu chiến Đại Minh Chủ!');
+            return;
+          }
+          const nextM = minhChuRuns + 1;
+          setMinhChuRuns(nextM);
+          persistEv({ minhChuRuns: nextM });
           const ratio = champ.rank === 3 ? 0.86 : champ.rank === 2 ? 0.98 : 1.12;
           const enemies: BattleUnit[] = buildScaledEventSquad(
             state,
@@ -741,6 +790,13 @@ export const AdventureScreen: React.FC = () => {
         };
 
         const launchTwelveGodsBoss = () => {
+          if (minhChuRuns >= 5) {
+            showToast('Hôm nay đã hết 5/5 lượt khiêu chiến Đại Minh Chủ!');
+            return;
+          }
+          const nextM = minhChuRuns + 1;
+          setMinhChuRuns(nextM);
+          persistEv({ minhChuRuns: nextM });
           const enemies: BattleUnit[] = buildScaledEventSquad(
             state,
             [
@@ -1741,6 +1797,13 @@ export const AdventureScreen: React.FC = () => {
       {/* 6. TIỆC BÀN ĐÀO — VƯƠNG MẪU CHỦ TRÌ + HỘ ĐÀO TRỪ YÊU */}
       {tab === 'peach' && (() => {
         const launchPeachDefense = () => {
+          if (peachRuns >= 2) {
+            showToast('Hôm nay đã hết 2/2 lượt Hộ Vệ Vườn Bàn Đào!');
+            return;
+          }
+          const nextP = peachRuns + 1;
+          setPeachRuns(nextP);
+          persistEv({ peachRuns: nextP });
           startBattle({
             mode: 'campaign',
             title: 'Hộ Vệ Vườn Bàn Đào',
@@ -1858,7 +1921,12 @@ export const AdventureScreen: React.FC = () => {
             Dâng <strong>{nextBowlCost} Vàng</strong> vào Tụ Bảo Bồn — chắc chắn sinh lời <strong>125%–170% Vàng</strong> cùng hàng vạn Bạc!
           </p>
           <button
+            disabled={state.jubaopenLevel >= 8}
             onClick={() => {
+              if (state.jubaopenLevel >= 8) {
+                showToast('Bạn đã khai mở tối đa 8/8 tầng Tụ Bảo Bồn!');
+                return;
+              }
               if (state.gold >= nextBowlCost) {
                 setBowlHistory((prev) => [
                   `Tầng ${state.jubaopenLevel + 1}: Dâng ${nextBowlCost} Vàng → Sinh lời lớn!`,
@@ -1870,10 +1938,12 @@ export const AdventureScreen: React.FC = () => {
               }
               spinJubaopen();
             }}
-            className="mhv-btn mhv-btn-gold"
+            className={`mhv-btn ${state.jubaopenLevel >= 8 ? 'mhv-btn-dark' : 'mhv-btn-gold'}`}
             style={{ width: '100%', padding: 12, fontSize: 14.5 }}
           >
-            Khai Mở Tụ Bảo Bồn ({nextBowlCost} Vàng)
+            {state.jubaopenLevel >= 8
+              ? 'Đã Khai Mở Tối Đa 8/8 Tầng Tụ Bảo Bồn'
+              : `Khai Mở Tụ Bảo Bồn (${nextBowlCost} Vàng)`}
           </button>
           {bowlHistory.length > 0 && (
             <div style={{ background: 'rgba(15,7,3,0.8)', border: '1px solid #92400e', borderRadius: 8, padding: 7, textAlign: 'left', fontSize: 10.5, color: '#fde68a' }}>

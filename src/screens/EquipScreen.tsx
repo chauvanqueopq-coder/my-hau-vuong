@@ -387,9 +387,10 @@ export const EquipScreen: React.FC = () => {
                 </div>
                 <button
                   onClick={() => {
-                    const cost = lv * 4000;
-                    if (state.silver < cost) {
-                      showToast(`Không đủ Bạc hợp ngọc (cần ${cost.toLocaleString()} Bạc)!`);
+                    const silverCost = 12000 + lv * 6000;
+                    const meritCost = 120 + lv * 60;
+                    if (state.silver < silverCost || state.merit < meritCost) {
+                      showToast(`Cần ${silverCost.toLocaleString()} Bạc & ${meritCost} Công Đức để hợp ngọc!`);
                       return;
                     }
                     const nextMap = { ...stoneLv, [st.id]: lv + 1 };
@@ -402,7 +403,8 @@ export const EquipScreen: React.FC = () => {
                     gmApply(
                       (prev) => ({
                         ...prev,
-                        silver: Math.max(0, prev.silver - cost),
+                        silver: Math.max(0, prev.silver - silverCost),
+                        merit: Math.max(0, prev.merit - meritCost),
                         longChauLv: st.id === 'atk' || st.id === 'mag' ? prev.longChauLv + 1 : prev.longChauLv,
                         luyenDanLv: st.id === 'hp' || st.id === 'def' ? prev.luyenDanLv + 1 : prev.luyenDanLv,
                       }),
@@ -410,9 +412,9 @@ export const EquipScreen: React.FC = () => {
                     );
                   }}
                   className="mhv-btn mhv-btn-gold"
-                  style={{ padding: '6px 10px', fontSize: 10.5 }}
+                  style={{ padding: '6px 9px', fontSize: 10 }}
                 >
-                  Hợp ({(lv * 4000).toLocaleString()} Bạc)
+                  Hợp ({Math.round((12000 + lv * 6000) / 1000)}k Bạc • {120 + lv * 60} CĐ)
                 </button>
               </div>
             );

@@ -4,21 +4,27 @@ import { spriteUrl } from '../data/gameDb';
 import { buildScaledEventSquad } from '../engine/combat';
 
 export const GuildScreen: React.FC = () => {
-  const { state, navigate, donateGuild, buyGuildShop, startBattle, grantEventReward } = useGame();
+  const { state, navigate, donateGuild, buyGuildShop, startBattle, grantEventReward, showToast } = useGame();
   const [tab, setTab] = useState<'build' | 'war' | 'shop' | 'rank'>('build');
+  const todayKey = new Date().toISOString().slice(0, 10);
   const savedWar = (() => {
     try {
-      return JSON.parse(localStorage.getItem('mhv_guild_war_v1') || '{}');
+      const raw = JSON.parse(localStorage.getItem('mhv_guild_war_v1') || '{}');
+      if (raw.dailyDate !== todayKey) {
+        return { ...raw, dailyDate: todayKey, taxClaimed: false, warRuns: 0 };
+      }
+      return raw;
     } catch {
       return {};
     }
   })();
   const [capturedTemples, setCapturedTemples] = useState<string[]>(savedWar.capturedTemples || ['Nam Thiên Môn']);
   const [taxClaimed, setTaxClaimed] = useState<boolean>(Boolean(savedWar.taxClaimed));
+  const [warRuns, setWarRuns] = useState<number>(Number(savedWar.warRuns || 0));
   const persistWar = (patch: Record<string, unknown>) => {
     try {
       const cur = JSON.parse(localStorage.getItem('mhv_guild_war_v1') || '{}');
-      localStorage.setItem('mhv_guild_war_v1', JSON.stringify({ ...cur, ...patch }));
+      localStorage.setItem('mhv_guild_war_v1', JSON.stringify({ ...cur, dailyDate: todayKey, ...patch }));
     } catch {
       // ignore
     }
@@ -137,7 +143,7 @@ export const GuildScreen: React.FC = () => {
           return (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontSize: 11.5, color: '#fde68a', background: 'rgba(69,26,3,0.78)', padding: '6px 9px', borderRadius: 8, border: '1px solid #b45309' }}>
-                <span><b>Tiên Minh Chiến</b> • Đã chiếm: <b style={{ color: '#4ade80' }}>{capturedTemples.length}/5</b></span>
+                <span><b>Tiên Minh Chiến</b> • Chiếm: <b style={{ color: '#4ade80' }}>{capturedTemples.length}/5</b> • Lượt: <b style={{ color: '#fef08a' }}>{5 - warRuns}/5</b></span>
                 <button
                   disabled={taxClaimed || capturedTemples.length === 0}
                   onClick={() => {
@@ -184,6 +190,13 @@ export const GuildScreen: React.FC = () => {
                       className="btn-gold"
                       style={{ padding: '6px 10px', fontSize: 11.5, flexShrink: 0 }}
                       onClick={() => {
+                        if (warRuns >= 5) {
+                          showToast('Hôm nay đã hết 5/5 lượt Tiên Minh Chiến!');
+                          return;
+                        }
+                        const nextRuns = warRuns + 1;
+                        setWarRuns(nextRuns);
+                        persistWar({ warRuns: nextRuns });
                         if (!owned) {
                           const next = [...capturedTemples, wt.name];
                           setCapturedTemples(next);
