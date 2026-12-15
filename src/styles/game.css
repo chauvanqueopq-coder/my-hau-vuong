@@ -208,6 +208,13 @@ html, body, #root {
   50% { transform: translateY(-6px); }
 }
 
+@keyframes craneGlide {
+  0% { transform: translate(-110px, 14px) scale(0.92); opacity: 0; }
+  8% { opacity: 0.95; }
+  92% { opacity: 0.95; }
+  100% { transform: translate(510px, -22px) scale(0.78); opacity: 0; }
+}
+
 @keyframes pulseGlow {
   0%, 100% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.55)); }
   50% { filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.95)); }

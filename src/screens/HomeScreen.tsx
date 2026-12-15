@@ -104,12 +104,21 @@ export const HomeScreen: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      {/* Authentic Ambient Sky-Island Effects: Drifting Celestial Clouds & Flying Cranes (APK uiEffect) */}
-      <div style={{ position: 'absolute', top: 18, left: '50%', transform: 'translateX(-50%)', zIndex: 2, pointerEvents: 'none', opacity: 0.72 }}>
-        <SpriteFxPlayer fxKey="ui_xianhecloud" width={360} height={150} fps={10} loop />
+      {/* Authentic Ambient Sky-Island Effects: Gliding Immortal Crane & Soaring Bird Flock (APK uiEffect) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 52,
+          left: 0,
+          zIndex: 3,
+          pointerEvents: 'none',
+          animation: 'craneGlide 15s linear infinite',
+        }}
+      >
+        <SpriteFxPlayer fxKey="ui_xianhecloud" width={92} height={92} fps={14} loop />
       </div>
-      <div style={{ position: 'absolute', top: 68, left: '50%', transform: 'translateX(-50%)', zIndex: 3, pointerEvents: 'none', opacity: 0.9 }}>
-        <SpriteFxPlayer fxKey="ui_birdae" width={360} height={220} fps={24} loop />
+      <div style={{ position: 'absolute', top: 62, left: '50%', transform: 'translateX(-50%)', zIndex: 2, pointerEvents: 'none', opacity: 0.88 }}>
+        <SpriteFxPlayer fxKey="ui_birdae" width={400} height={210} fps={24} loop />
       </div>
 
       {/* Top Floating Quick-Access Row (Original Circular Icons) */}
