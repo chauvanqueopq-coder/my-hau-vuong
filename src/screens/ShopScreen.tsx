@@ -72,9 +72,9 @@ export const ShopScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${rawUrl('ui/common/disable/renwu_chouka_dk.png')})`,
+        backgroundImage: `url(${spriteUrl('bg_19.png')})`,
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundPosition: 'center top',
         padding: 10,
         display: 'flex',
         flexDirection: 'column',
@@ -305,8 +305,9 @@ export const ShopScreen: React.FC = () => {
             style={{
               position: 'absolute',
               inset: 0,
-              background:
-                'linear-gradient(180deg, #5eead4 0%, #99f6e4 26%, #14b8a6 58%, #0f766e 80%, #042f2e 100%)',
+              backgroundImage: `url(${rawUrl('ui/xianyou/disable/cardInfo_allBg.jpg')})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center bottom',
               zIndex: 60,
               display: 'flex',
               flexDirection: 'column',
@@ -316,19 +317,6 @@ export const ShopScreen: React.FC = () => {
               overflowY: 'auto',
             }}
           >
-            {/* Misty Celestial Mountain Layer */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                backgroundImage: `url(${spriteUrl('bg_longgong_03.png')})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                opacity: 0.28,
-                mixBlendMode: 'overlay',
-                pointerEvents: 'none',
-              }}
-            />
 
             {/* Top Floating Wooden Name Banner (like "Hao Thiên Khuyển") */}
             <div style={{ position: 'relative', zIndex: 4, textAlign: 'center', width: '100%' }}>
@@ -363,7 +351,7 @@ export const ShopScreen: React.FC = () => {
             </div>
 
             {pulled.length === 1 ? (
-              /* Single Pull: Hero standing dramatically ON the glowing Jade-Gold Altar */
+              /* Single Pull: Hero standing directly ON the original illustrated Đài Chiêu Tiên pedestal */
               <div
                 style={{
                   position: 'relative',
@@ -373,11 +361,10 @@ export const ShopScreen: React.FC = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: 4,
+                  justifyContent: 'flex-end',
+                  paddingBottom: 22,
                 }}
               >
-                {/* Full-body hero floating above the altar */}
                 <img
                   src={getHeroFullBody(featured.code)}
                   alt={featured.name}
@@ -385,52 +372,27 @@ export const ShopScreen: React.FC = () => {
                   style={{
                     position: 'relative',
                     zIndex: 6,
-                    width: 245,
-                    height: 310,
+                    width: 260,
+                    height: 330,
                     objectFit: 'contain',
                     objectPosition: 'center bottom',
-                    filter: 'drop-shadow(0 0 18px rgba(254,240,138,0.85)) drop-shadow(0 10px 14px rgba(0,0,0,0.55))',
-                    marginBottom: -38,
+                    filter: 'drop-shadow(0 0 18px rgba(254,240,138,0.85)) drop-shadow(0 12px 14px rgba(0,0,0,0.55))',
+                    marginBottom: 14,
                   }}
                 />
-
-                {/* Glowing Jade-Gold Summoning Pedestal (Đài Chiêu Tiên) */}
-                <div
-                  style={{
-                    position: 'relative',
-                    zIndex: 4,
-                    width: 280,
-                    height: 82,
-                    borderRadius: '50%',
-                    background:
-                      'radial-gradient(ellipse at center, #fef08a 0%, #5eead4 36%, #0f766e 66%, #451a03 100%)',
-                    border: '4px solid #b45309',
-                    boxShadow:
-                      '0 0 28px rgba(254,240,138,0.85), inset 0 0 18px rgba(255,255,255,0.85), 0 14px 24px rgba(0,0,0,0.75)',
-                  }}
-                >
-                  <div
-                    style={{
-                      position: 'absolute',
-                      inset: 8,
-                      borderRadius: '50%',
-                      border: '2px dashed rgba(254,240,138,0.85)',
-                    }}
-                  />
-                </div>
 
                 <div
                   style={{
                     position: 'relative',
                     zIndex: 6,
-                    marginTop: 10,
-                    background: 'rgba(4,47,46,0.78)',
+                    background: 'rgba(4,47,46,0.82)',
                     border: '1px solid #5eead4',
                     borderRadius: 99,
                     padding: '4px 14px',
                     fontSize: 12,
                     fontWeight: 800,
                     color: '#fef08a',
+                    boxShadow: '0 4px 10px rgba(0,0,0,0.45)',
                   }}
                 >
                   Công {featured.atk} • Thủ {featured.def} • Máu {featured.hp} • Pháp {featured.mag}

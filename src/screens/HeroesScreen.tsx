@@ -10,7 +10,7 @@ import {
   RECRUITABLE_HEROES,
   computeHeroStats,
   getHeroAvatar,
-  rawUrl,
+  spriteUrl,
 } from '../data/gameDb';
 
 export const HeroesScreen: React.FC = () => {
@@ -64,8 +64,9 @@ export const HeroesScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${rawUrl('ui/xianyou/disable/cardInfo_allBg.jpg')})`,
+        backgroundImage: `url(${spriteUrl('bg_19.png')})`,
         backgroundSize: 'cover',
+        backgroundPosition: 'center top',
         padding: 10,
         display: 'flex',
         flexDirection: 'column',
@@ -561,7 +562,9 @@ export const HeroesScreen: React.FC = () => {
               className="mhv-panel"
               style={{
                 width: '100%',
-                background: 'linear-gradient(180deg, #f8f0dc 0%, #e7d3ab 100%)',
+                backgroundImage: `url(${spriteUrl('bg_19.png')})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center top',
                 color: '#3b1808',
                 borderColor: '#78350f',
                 padding: 14,

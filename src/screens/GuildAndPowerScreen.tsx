@@ -24,7 +24,9 @@ export const GuildScreen: React.FC = () => {
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        background: `linear-gradient(180deg, rgba(24,10,5,0.88), rgba(14,7,4,0.96)), url(${spriteUrl('bg_baishenxian_02.png')}) center/cover`,
+        backgroundImage: `linear-gradient(180deg, rgba(28,14,6,0.38), rgba(20,10,5,0.52)), url(${spriteUrl(tab === 'war' ? 'bg_jiaopai_11.png' : 'bg_27.png')})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
         overflow: 'hidden',
       }}
     >
@@ -347,7 +349,9 @@ export const PowerSystemsScreen: React.FC = () => {
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
-        background: `linear-gradient(180deg, rgba(16,8,24,0.9), rgba(10,6,14,0.96)), url(${spriteUrl('bg_longgong_03.png')}) center/cover`,
+        backgroundImage: `linear-gradient(180deg, rgba(28,14,6,0.34), rgba(18,8,4,0.55)), url(${spriteUrl('bg_shennongding_02.png')})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center top',
         overflow: 'hidden',
       }}
     >

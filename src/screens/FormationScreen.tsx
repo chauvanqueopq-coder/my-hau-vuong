@@ -310,23 +310,22 @@ export const FormationScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        background:
-          'radial-gradient(circle at 50% 42%, #fffcf2 0%, #f8ebd0 52%, #e8ce9e 100%)',
+        backgroundImage: `url(${spriteUrl('bg_19.png')})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center top',
+        backgroundColor: '#e8d8b5',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
       }}
     >
-      {/* Subtle parchment grain & classical edge vignette (Screenshot 6 style) */}
+      {/* Soft warm sunlight glow behind character stage without hiding mountain/maple scenery */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: `url(${spriteUrl('bg_tujian_01.png')})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          opacity: 0.14,
-          mixBlendMode: 'multiply',
+          background:
+            'radial-gradient(circle at 50% 48%, rgba(255,250,235,0.22) 0%, rgba(244,225,186,0.08) 58%, rgba(92,51,16,0.22) 100%)',
           pointerEvents: 'none',
         }}
       />
@@ -378,14 +377,14 @@ export const FormationScreen: React.FC = () => {
         </button>
       </div>
 
-      {/* TOP AVATAR BAR (Warm parchment + golden circular hero rings like Screenshot 6) */}
+      {/* TOP AVATAR BAR (Warm translucent parchment + golden circular hero rings like Screenshot 6) */}
       <div
         style={{
           position: 'relative',
           zIndex: 4,
           display: 'flex',
           alignItems: 'center',
-          background: 'linear-gradient(180deg, #f8ebd2 0%, #e7caa0 100%)',
+          background: 'linear-gradient(180deg, rgba(248,235,210,0.82) 0%, rgba(231,202,160,0.74) 100%)',
           borderBottom: '2px solid #92400e',
           padding: '6px 6px',
           gap: 6,

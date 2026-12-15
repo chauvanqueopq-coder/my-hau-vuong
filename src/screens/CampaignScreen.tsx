@@ -7,7 +7,7 @@ import {
   NPCS,
   SCENES,
   getHeroAvatar,
-  rawUrl,
+  spriteUrl,
 } from '../data/gameDb';
 import { buildEnemySquad } from '../engine/combat';
 
@@ -63,9 +63,9 @@ export const CampaignScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `linear-gradient(180deg, rgba(62,38,20,0.88), rgba(38,21,10,0.95)), url(${rawUrl('ui/task/disable/bg_fuben_06.png')})`,
+        backgroundImage: `linear-gradient(180deg, rgba(12,56,58,0.22), rgba(45,25,10,0.42)), url(${spriteUrl('bg_01.png')})`,
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundPosition: 'center top',
         padding: '8px 6px 12px',
         display: 'flex',
         flexDirection: 'column',

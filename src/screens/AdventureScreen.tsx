@@ -188,11 +188,34 @@ export const AdventureScreen: React.FC = () => {
   const nextBowlCost = 100 + state.jubaopenLevel * 80;
   const nextBookCost = 300 + state.booksUnlocked * 180;
 
+  const tabBgMap: Record<ActTab, string> = {
+    checkin30: 'bg_huodong_05.png',
+    firstpay: 'bg_huodong_05.png',
+    sevenDay: 'bg_huodong_05.png',
+    exchange: 'bg_huodong_05.png',
+    shennong: 'bg_shennongding_02.png',
+    wanshen: 'bg_01.png',
+    tournament: 'bg_01.png',
+    boss: 'bg_liudao_09.png',
+    island: 'bg_longgong_03.png',
+    seclusion: 'bg_lundao_05.png',
+    peach: 'bg_tili_01.png',
+    temple: 'bg_baishenxian_02.png',
+    books: 'bg_tujian_01.png',
+    qiyun: 'bg_27.png',
+    lantern: 'bg_27.png',
+    wilderness: 'bg_27.png',
+    bowl: 'bg_27.png',
+  };
+
   return (
     <div
       style={{
         minHeight: '100%',
-        background: 'linear-gradient(180deg, #f8efd8 0%, #ecd6ab 55%, #dec08b 100%)',
+        backgroundImage: `url(${spriteUrl(tabBgMap[tab])})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center top',
+        backgroundColor: '#e8d4ac',
         padding: '8px 8px 12px',
         display: 'flex',
         flexDirection: 'column',

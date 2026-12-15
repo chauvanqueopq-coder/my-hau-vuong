@@ -109,11 +109,18 @@ export const TempleScreen: React.FC = () => {
     });
   };
 
+  const templeBg =
+    state.templeLevel >= 6
+      ? 'ui/shenmiao/disable/bg_shenmiao_05.png'
+      : state.templeLevel >= 3
+        ? 'ui/shenmiao/disable/bg_shenmiao_07.png'
+        : 'ui/shenmiao/disable/bg_shenmiao_06.png';
+
   return (
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${rawUrl('ui/shenmiao/disable/bg_shenmiao_06.png')})`,
+        backgroundImage: `url(${rawUrl(templeBg)})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         padding: 10,

@@ -9,7 +9,7 @@ import {
   getEquipIcon,
   getHorseFullBody,
   getMagicIcon,
-  rawUrl,
+  spriteUrl,
 } from '../data/gameDb';
 import type { PlayerState } from '../types/game';
 
@@ -35,8 +35,9 @@ export const EquipScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${rawUrl('ui/common/disable/bg_sanjijiemian_002.png')})`,
+        backgroundImage: `url(${spriteUrl(tab === 'horse' ? 'bg_01.png' : 'bg_19.png')})`,
         backgroundSize: 'cover',
+        backgroundPosition: 'center top',
         padding: 10,
         display: 'flex',
         flexDirection: 'column',

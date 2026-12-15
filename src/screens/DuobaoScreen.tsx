@@ -64,9 +64,9 @@ export const DuobaoScreen: React.FC = () => {
     <div
       style={{
         minHeight: '100%',
-        backgroundImage: `url(${spriteUrl('bg_tujian_01.png')})`,
+        backgroundImage: `url(${spriteUrl('bg_27.png')})`,
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        backgroundPosition: 'center top',
         padding: 10,
         display: 'flex',
         flexDirection: 'column',
