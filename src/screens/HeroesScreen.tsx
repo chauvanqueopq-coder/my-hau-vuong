@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { HeroScrollCard } from '../components/HeroScrollCard';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 import {
   COMBINES,
   HERO_MAP,
@@ -32,6 +33,15 @@ export const HeroesScreen: React.FC = () => {
   const [releaseSelected, setReleaseSelected] = useState<string[]>([]);
   const [autoBinh, setAutoBinh] = useState(false);
   const [autoAt, setAutoAt] = useState(false);
+  const [uiFx, setUiFx] = useState<{ key: string; id: number } | null>(null);
+
+  const playUiFx = (key: 'ui_huashen' | 'ui_heti' | 'ui_chuancheng') => {
+    const id = Date.now();
+    setUiFx({ key, id });
+    setTimeout(() => {
+      setUiFx((cur) => (cur?.id === id ? null : cur));
+    }, 1500);
+  };
 
   const galleryList = useMemo(() => {
     const base = qFilter === 'all' ? RECRUITABLE_HEROES : RECRUITABLE_HEROES.filter((h) => h.quality === qFilter);
@@ -644,7 +654,10 @@ export const HeroesScreen: React.FC = () => {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <button
-                  onClick={() => evolveHero(eh.uid)}
+                  onClick={() => {
+                    evolveHero(eh.uid);
+                    playUiFx('ui_huashen');
+                  }}
                   className="mhv-btn mhv-btn-gold"
                   style={{ padding: 10, fontSize: 14 }}
                 >
@@ -694,6 +707,7 @@ export const HeroesScreen: React.FC = () => {
                       key={h.uid}
                       onClick={() => {
                         transferHero(transferSourceUid, h.uid);
+                        playUiFx('ui_chuancheng');
                         setTransferSourceUid(null);
                       }}
                       className="mhv-btn mhv-btn-dark"
@@ -706,6 +720,23 @@ export const HeroesScreen: React.FC = () => {
                 })}
             </div>
           </div>
+        </div>
+      )}
+      {/* Original APK UI Effect Overlay (HuaShen / HeTi / ChuanCheng) */}
+      {uiFx && (
+        <div
+          key={uiFx.id}
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 95,
+            pointerEvents: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <SpriteFxPlayer fxKey={uiFx.key} width={360} height={360} fps={24} />
         </div>
       )}
     </div>

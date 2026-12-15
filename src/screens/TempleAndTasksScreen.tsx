@@ -14,7 +14,7 @@ import type { BattleUnit } from '../types/game';
 
 export const TempleScreen: React.FC = () => {
   const { state, navigate, prayTemple, completeTempleTask, upgradeTower, collectTowerMerit, startBattle } = useGame();
-  const [sub, setSub] = useState<'wish' | 'tower' | 'pray'>('wish');
+  const [sub, setSub] = useState<'wish' | 'tower' | 'pray' | 'rob'>('wish');
   const [swipeTask, setSwipeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
   const [shakeTask, setShakeTask] = useState<(typeof TEMPLE_TASKS)[number] | null>(null);
   const [shakeProgress, setShakeProgress] = useState(0);
@@ -467,6 +467,79 @@ export const TempleScreen: React.FC = () => {
           </button>
         </div>
       )}
+      {sub === 'rob' && (() => {
+        const rivals = [
+          { id: 1, name: 'Miếu Hắc Phong', leader: 'Hắc Hùng Tinh', code: 'friend066', lv: state.level + 1, believers: 420, coin: 16000 },
+          { id: 2, name: 'Miếu Hỏa Diệm', leader: 'Hồng Hài Nhi', code: 'friend048', lv: state.level + 3, believers: 680, coin: 24000 },
+          { id: 3, name: 'Miếu Động Bàn Tơ', leader: 'Nhện Tinh-Đỏ', code: 'friend029', lv: state.level + 4, believers: 850, coin: 32000 },
+          { id: 4, name: 'Miếu Đông Hải', leader: 'Đông Hải Long Vương', code: 'friend028', lv: state.level + 6, believers: 1200, coin: 46000 },
+        ];
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+            <div className="mhv-panel" style={{ padding: 9, textAlign: 'center', fontSize: 11.5, color: '#fde68a' }}>
+              <b>Cướp Tín Đồ Thần Miếu</b> — Khiêu chiến miếu đối thủ để đoạt Tín Đồ, Bạc & Công Đức!
+            </div>
+            {rivals.map((rv) => (
+              <div
+                key={rv.id}
+                className="mhv-panel"
+                style={{ padding: 9, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 9 }}
+              >
+                <img
+                  src={spriteUrl(`${rv.code}_d.png`)}
+                  alt={rv.leader}
+                  style={{ width: 46, height: 46, borderRadius: '50%', border: '2px solid #f59e0b', objectFit: 'cover', flexShrink: 0 }}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 900, fontSize: 13, color: '#fde047' }}>{rv.name}</div>
+                  <div style={{ fontSize: 11, color: '#fed7aa' }}>Hộ Pháp: {rv.leader} (Lv.{rv.lv})</div>
+                  <div style={{ fontSize: 10.5, color: '#86efac' }}>
+                    Đoạt +{rv.believers} Tín đồ • +{rv.coin.toLocaleString()} Bạc
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    const hp = 3200 + rv.lv * 420;
+                    startBattle({
+                      mode: 'duobao',
+                      title: `Cướp Tín Đồ • ${rv.name}`,
+                      subtitle: `Đánh bại ${rv.leader} đoạt +${rv.believers} Tín Đồ`,
+                      bgIndex: 5,
+                      staminaCost: 0,
+                      rewards: { coin: rv.coin, exp: 700, merit: 140 },
+                      enemies: [
+                        {
+                          uid: `rob_${rv.id}`,
+                          side: 'enemy',
+                          slot: 0,
+                          name: rv.leader,
+                          code: rv.code,
+                          quality: 4,
+                          level: rv.lv,
+                          maxHp: hp,
+                          hp,
+                          atk: 190 + rv.lv * 24,
+                          def: 110 + rv.lv * 14,
+                          mag: 200 + rv.lv * 22,
+                          magicName: 'Hộ Miếu Thần Uy',
+                          magicScope: 1,
+                          magicElement: 1,
+                          magicPower: 35,
+                        },
+                      ],
+                    });
+                  }}
+                  className="mhv-btn mhv-btn-gold"
+                  style={{ padding: '6px 11px', fontSize: 11.5, flexShrink: 0 }}
+                >
+                  Cướp
+                </button>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
       {/* Bottom Row of 6 Rolled Red-Scroll Quick Tabs (Screenshots 10 & 13) */}
       <div
         style={{
@@ -480,7 +553,7 @@ export const TempleScreen: React.FC = () => {
         {[
           { label: 'Xếp hạng', onClick: () => navigate('arena') },
           { label: 'Hộ Pháp', onClick: () => navigate('formation') },
-          { label: 'Cướp', onClick: () => navigate('duobao') },
+          { label: 'Cướp', onClick: () => setSub('rob') },
           { label: 'Tụ Bảo', onClick: () => navigate('adventure') },
           { label: 'Kim Thân', onClick: () => navigate('heroes') },
           { label: 'Phù Đồ', onClick: () => setSub('tower') },

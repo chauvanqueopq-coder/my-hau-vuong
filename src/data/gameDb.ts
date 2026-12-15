@@ -232,6 +232,11 @@ export function getHorseIcon(code: string): string {
   return spriteUrl('pet001_b.png');
 }
 
+export function getHorseFullBody(code: string): string {
+  if (SPRITE_MANIFEST[`${code}_a.png`]) return spriteUrl(`${code}_a.png`);
+  return getHorseIcon(code);
+}
+
 const BATTLE_BGS = [
   './assets/sprites/bg_longgong_03.png',
   './assets/sprites/bg_baishenxian_02.png',

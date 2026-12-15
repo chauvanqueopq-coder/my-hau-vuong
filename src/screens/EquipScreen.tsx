@@ -7,14 +7,14 @@ import {
   MAGIC_MAP,
   QUALITY_META,
   getEquipIcon,
-  getHorseIcon,
+  getHorseFullBody,
   getMagicIcon,
   rawUrl,
 } from '../data/gameDb';
 import type { PlayerState } from '../types/game';
 
 export const EquipScreen: React.FC = () => {
-  const { state, strengthenEquip, upgradeMagic, trainHorse, rerollHorseGenius, useBagItem, navigate } = useGame();
+  const { state, strengthenEquip, upgradeMagic, trainHorse, rerollHorseGenius, useBagItem, buyShopBundle, navigate } = useGame();
   const [tab, setTab] = useState<'bag' | 'equip' | 'magic' | 'horse'>('bag');
 
   const bagCatalog: {
@@ -203,6 +203,42 @@ export const EquipScreen: React.FC = () => {
 
       {tab === 'horse' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {/* Authentic Horse Catching Panel (HorseCatchPanel.ccbi) */}
+          <div
+            className="mhv-panel"
+            style={{
+              padding: 10,
+              background: 'linear-gradient(180deg, #f8efd8 0%, #e5cfa6 100%)',
+              color: '#3b1808',
+              borderColor: '#92400e',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+            }}
+          >
+            <img
+              src={getHorseFullBody('pet020')}
+              alt="Linh Thú"
+              style={{ width: 68, height: 68, objectFit: 'contain', filter: 'drop-shadow(0 3px 6px rgba(69,26,3,0.4))', flexShrink: 0 }}
+            />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: 'Playfair Display, Be Vietnam Pro, serif', fontWeight: 900, fontSize: 14, color: '#7c2d12' }}>
+                Bắt Thú Cưỡi • Thuần Linh Thú
+              </div>
+              <div style={{ fontSize: 11, color: '#5c3310', marginTop: 2 }}>
+                Sở hữu <b>{state.horses.length}</b> Linh Thú (đủ 36 ảnh toàn thân gốc)
+              </div>
+            </div>
+            <button
+              onClick={() => buyShopBundle('horse_chest')}
+              className="mhv-btn mhv-btn-gold"
+              style={{ padding: '7px 10px', fontSize: 11, flexShrink: 0 }}
+            >
+              Bắt Thú (260 💎)
+            </button>
+          </div>
+
           {state.horses.map((hs) => {
             const def = HORSE_MAP.get(hs.horseId);
             if (!def) return null;
@@ -214,26 +250,41 @@ export const EquipScreen: React.FC = () => {
             return (
               <div key={hs.uid} className="mhv-panel" style={{ padding: 10, borderColor: qm.border, display: 'flex', flexDirection: 'column', gap: 7 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <img
-                    src={getHorseIcon(def.code)}
-                    alt={def.name}
-                    style={{ width: 54, height: 54, borderRadius: 8, border: `1.5px solid ${qm.border}`, background: qm.bg, objectFit: 'contain' }}
-                  />
+                  <div
+                    style={{
+                      width: 82,
+                      height: 82,
+                      borderRadius: 10,
+                      border: `2px solid ${qm.border}`,
+                      background: 'radial-gradient(circle, #fffbeb 0%, #ead5ae 70%, #b88a4a 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <img
+                      src={getHorseFullBody(def.code)}
+                      alt={def.name}
+                      style={{ width: '96%', height: '96%', objectFit: 'contain', filter: 'drop-shadow(0 3px 5px rgba(0,0,0,0.4))' }}
+                    />
+                  </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 800, fontSize: 13, color: qm.color }}>
+                    <div style={{ fontWeight: 800, fontSize: 13.5, color: qm.color }}>
                       [{qm.label}] {def.name} Lv.{hs.level}
                     </div>
-                    <div style={{ fontSize: 11, color: '#fde68a' }}>
+                    <div style={{ fontSize: 11, color: '#fde68a', marginTop: 2 }}>
                       Pháp +{def.mag + def.magG * (hs.level - 1)} • Công +{def.atk + def.atkG * (hs.level - 1)} • Máu +{def.hp + def.hpG * (hs.level - 1)}
                     </div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <button onClick={() => trainHorse(hs.uid)} className="mhv-btn mhv-btn-emerald" style={{ padding: '5px 8px', fontSize: 10.5 }}>
-                      🐎 {cost.toLocaleString()}
-                    </button>
-                    <button onClick={() => rerollHorseGenius(hs.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '4px 8px', fontSize: 10.5 }}>
-                      🔮 Tẩy Thiên Phú (100 CĐ)
-                    </button>
+                    <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
+                      <button onClick={() => trainHorse(hs.uid)} className="mhv-btn mhv-btn-emerald" style={{ padding: '4px 8px', fontSize: 10.5 }}>
+                        Cho Ăn ({cost.toLocaleString()})
+                      </button>
+                      <button onClick={() => rerollHorseGenius(hs.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '4px 8px', fontSize: 10.5 }}>
+                        Tẩy Thiên Phú (100 CĐ)
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>

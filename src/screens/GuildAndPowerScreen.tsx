@@ -3,8 +3,9 @@ import { useGame } from '../context/GameContext';
 import { spriteUrl } from '../data/gameDb';
 
 export const GuildScreen: React.FC = () => {
-  const { state, navigate, donateGuild, buyGuildShop } = useGame();
-  const [tab, setTab] = useState<'build' | 'shop' | 'rank'>('build');
+  const { state, navigate, donateGuild, buyGuildShop, startBattle } = useGame();
+  const [tab, setTab] = useState<'build' | 'war' | 'shop' | 'rank'>('build');
+  const [capturedTemples, setCapturedTemples] = useState<string[]>(['Nam Thiên Môn']);
   const g = state.guild;
   const needExp = g.level * 300;
   const pct = Math.min(100, Math.round((g.exp / needExp) * 100));
@@ -79,9 +80,10 @@ export const GuildScreen: React.FC = () => {
       {/* Sub-tabs */}
       <div style={{ display: 'flex', gap: 6, padding: '4px 10px' }}>
         {[
-          { id: 'build' as const, label: 'Xây Dựng Bang' },
-          { id: 'shop' as const, label: 'Cửa Hàng Bang' },
-          { id: 'rank' as const, label: 'Bảng Liên Minh' },
+          { id: 'build' as const, label: 'Xây Dựng' },
+          { id: 'war' as const, label: 'Tiên Minh Chiến' },
+          { id: 'shop' as const, label: 'Cửa Hàng' },
+          { id: 'rank' as const, label: 'Xếp Hạng' },
         ].map((t) => (
           <button
             key={t.id}
@@ -105,6 +107,86 @@ export const GuildScreen: React.FC = () => {
 
       {/* Content */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '6px 10px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {tab === 'war' && (() => {
+          const warTemples = [
+            { name: 'Nam Thiên Môn', guard: 'Thác Tháp Thiên Vương', code: 'friend026', lv: state.level + 2, merit: 220, coin: 28000 },
+            { name: 'Linh Tiêu Bảo Điện', guard: 'Ngọc Hoàng Đại Đế', code: 'friend008', lv: state.level + 5, merit: 360, coin: 42000 },
+            { name: 'Bàn Đào Viên', guard: 'Vương Mẫu Nương Nương', code: 'friend009', lv: state.level + 4, merit: 300, coin: 36000 },
+            { name: 'Đâu Suất Cung', guard: 'Thái Thượng Lão Quân', code: 'friend011', lv: state.level + 6, merit: 420, coin: 52000 },
+            { name: 'Đại Lôi Âm Tự', guard: 'Như Lai Phật Tổ', code: 'friend010', lv: state.level + 8, merit: 550, coin: 68000 },
+          ];
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ fontSize: 11.5, color: '#fde68a', textAlign: 'center', background: 'rgba(69,26,3,0.75)', padding: '6px 8px', borderRadius: 8, border: '1px solid #b45309' }}>
+                <b>Tiên Minh Chiến</b> • Đã chiếm: <b style={{ color: '#4ade80' }}>{capturedTemples.length}/5 Thần Miếu</b>
+              </div>
+              {warTemples.map((wt) => {
+                const owned = capturedTemples.includes(wt.name);
+                return (
+                  <div
+                    key={wt.name}
+                    className="parchment-card"
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 9, gap: 8 }}
+                  >
+                    <img
+                      src={spriteUrl(`${wt.code}_d.png`)}
+                      alt={wt.guard}
+                      style={{ width: 44, height: 44, borderRadius: '50%', border: '2px solid #92400e', objectFit: 'cover', flexShrink: 0 }}
+                    />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 900, fontSize: 13.5, color: '#4a1d08' }}>
+                        {wt.name} {owned ? '✓' : ''}
+                      </div>
+                      <div style={{ fontSize: 11, color: '#6b3b16' }}>Trấn thủ: {wt.guard} (Lv.{wt.lv})</div>
+                      <div style={{ fontSize: 10.5, color: '#15803d', fontWeight: 700 }}>
+                        +{wt.merit} CĐ • +{wt.coin.toLocaleString()} Bạc
+                      </div>
+                    </div>
+                    <button
+                      className="btn-gold"
+                      style={{ padding: '6px 10px', fontSize: 11.5, flexShrink: 0 }}
+                      onClick={() => {
+                        if (!owned) setCapturedTemples((prev) => [...prev, wt.name]);
+                        const hp = 4200 + wt.lv * 520;
+                        startBattle({
+                          mode: 'arena',
+                          title: `Tiên Minh Chiến • ${wt.name}`,
+                          subtitle: `Công chiếm cứ điểm ${wt.name}`,
+                          bgIndex: 2,
+                          staminaCost: 0,
+                          rewards: { coin: wt.coin, exp: 1200, merit: wt.merit, dollar: 60 },
+                          enemies: [
+                            {
+                              uid: `war_${wt.code}`,
+                              side: 'enemy',
+                              slot: 0,
+                              name: wt.guard,
+                              code: wt.code,
+                              quality: 5,
+                              level: wt.lv,
+                              maxHp: hp,
+                              hp,
+                              atk: 260 + wt.lv * 30,
+                              def: 150 + wt.lv * 18,
+                              mag: 280 + wt.lv * 30,
+                              magicName: 'Tiên Minh Thần Trận',
+                              magicScope: 1,
+                              magicElement: 3,
+                              magicPower: 46,
+                            },
+                          ],
+                        });
+                      }}
+                    >
+                      {owned ? 'Thủ Miếu' : 'Công Chiếm'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
+
         {tab === 'build' && (
           <>
             <div style={{ fontSize: 12, color: '#f3d49c', textAlign: 'center' }}>

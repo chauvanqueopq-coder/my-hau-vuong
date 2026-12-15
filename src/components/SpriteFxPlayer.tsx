@@ -43,6 +43,32 @@ function loadSheet(url: string, cb: (img: HTMLImageElement) => void) {
 
 export function pickSkillFxKey(skillName?: string, element?: number): string {
   const s = (skillName || '').toLowerCase();
+  if (s.includes('định hải') || s.includes('kim cô') || s.includes('như ý bổng')) return 'dinghaib';
+  if (s.includes('hồ lô')) return 'hulu';
+  if (s.includes('hỗn thiên')) return 'huntian';
+  if (s.includes('càn khôn')) return 'qiankun';
+  if (s.includes('hỗn nguyên') || s.includes('kim đấu')) return 'hunyuan';
+  if (s.includes('chiếu yêu') || s.includes('kính')) return 'zhaoyaojing';
+  if (s.includes('lạc hồn')) return 'luohunzhong';
+  if (s.includes('khổn tiên') || s.includes('thằng')) return 'kunxian';
+  if (s.includes('kim giao') || s.includes('tiễn')) return 'jinjiao';
+  if (s.includes('trấn hồn')) return 'zhenhun';
+  if (s.includes('lạc bảo') || s.includes('kim tiền')) return 'luobao';
+  if (s.includes('độn long')) return 'dunlong';
+  if (s.includes('định phong')) return 'dingfeng';
+  if (s.includes('hoàng kim')) return 'huangjin';
+  if (s.includes('kim bát') || s.includes('bát vàng')) return 'jinnao';
+  if (s.includes('tứ tượng')) return 'sixiang';
+  if (s.includes('liệt thiên')) return 'lietian';
+  if (s.includes('thất tinh') || s.includes('thất sát')) return 'qishi';
+  if (s.includes('thủy hỏa')) return 'shuihuo';
+  if (s.includes('phù dao')) return 'fuyao';
+  if (s.includes('nhân chủng')) return 'renzhong';
+  if (s.includes('toản tâm') || s.includes('đinh')) return 'zuanxin';
+  if (s.includes('tử kim linh') || s.includes('linh')) return 'zijin';
+  if (s.includes('cương thôn')) return 'gangtun';
+  if (s.includes('kim thân')) return 'jinshen';
+  if (s.includes('quỷ trụ') || s.includes('quỷ')) return 'guizhu';
   if (s.includes('như lai') || s.includes('phật chưởng') || s.includes('thần chưởng')) return 'rulai';
   if (s.includes('phổ độ') || s.includes('liên hoa') || s.includes('tịnh thủy') || s.includes('phật')) return 'pudu';
   if (s.includes('cửu long') || s.includes('thần hỏa')) return 'jiulong';
@@ -65,7 +91,7 @@ export function pickSkillFxKey(skillName?: string, element?: number): string {
   if (element === 1) return 'sanwei';
   if (element === 2) return 'wulei';
   if (element === 3) return 'pudu';
-  return 'rulai';
+  return 'dinghaib';
 }
 
 interface SpriteFxPlayerProps {

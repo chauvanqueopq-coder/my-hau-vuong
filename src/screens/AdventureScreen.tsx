@@ -7,6 +7,9 @@ type ActTab =
   | 'tournament'
   | 'lantern'
   | 'wilderness'
+  | 'shennong'
+  | 'wanshen'
+  | 'qiyun'
   | 'sevenDay'
   | 'boss'
   | 'island'
@@ -52,9 +55,16 @@ export const AdventureScreen: React.FC = () => {
     '⛵ Hạm đội đã sẵn sàng xuất kích tại Đông Hải Long Cung.',
   ]);
   const [bowlHistory, setBowlHistory] = useState<string[]>([]);
+  const [qiyunResult, setQiyunResult] = useState<string | null>(null);
+  const [hongbaoGrabbed, setHongbaoGrabbed] = useState(false);
+  const [giftcode, setGiftcode] = useState('');
+  const [usedCodes, setUsedCodes] = useState<string[]>([]);
 
   const tabs: { id: ActTab; label: string; sprite: string }[] = [
     { id: 'tournament', label: 'Đại Minh Chủ', sprite: 'vn_ic_045.png' },
+    { id: 'shennong', label: 'Thần Nông', sprite: 'ic_shennongding_01.png' },
+    { id: 'wanshen', label: 'Vạn Thần', sprite: 'vn_ic_040.png' },
+    { id: 'qiyun', label: 'Kỳ Vận', sprite: 'item004_b.png' },
     { id: 'lantern', label: 'Hoa Đăng', sprite: 'ic_huodong_019.png' },
     { id: 'wilderness', label: 'Dã Ngoại', sprite: 'vn_ic_042.png' },
     { id: 'sevenDay', label: 'Quà 7 Ngày', sprite: 'item005_b.png' },
@@ -230,6 +240,211 @@ export const AdventureScreen: React.FC = () => {
           })}
         </div>
       </div>
+
+      {/* A. THẦN NÔNG ĐỈNH (ShennongDingPanel.ccbi) */}
+      {tab === 'shennong' && (
+        <div
+          className="mhv-panel"
+          style={{
+            padding: 14,
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            backgroundImage: `linear-gradient(180deg, rgba(24,14,8,0.72), rgba(14,8,4,0.94)), url(${spriteUrl('bg_shennongding_02.png')})`,
+            backgroundSize: 'cover',
+          }}
+        >
+          <div className="mhv-title" style={{ fontSize: 20 }}>THẦN NÔNG ĐỈNH • LUYỆN BẢO</div>
+          <img
+            src={spriteUrl('bg_shennongding_01.png')}
+            alt="Thần Nông Đỉnh"
+            className="anim-float"
+            style={{ width: 150, height: 175, margin: '0 auto', objectFit: 'contain' }}
+          />
+          <div style={{ fontSize: 12, color: '#fde68a', lineHeight: 1.45 }}>
+            Dùng Thần Nông Đỉnh luyện hóa tài nguyên thành <b>Công Đức</b>, <b>Rương Vàng</b> và <b>Thần Tướng 5★</b>!
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <button onClick={() => exchangeEventItem('silver_to_merit')} className="mhv-btn mhv-btn-gold" style={{ padding: 10, fontSize: 12 }}>
+              Luyện Công Đức (20k Bạc)
+            </button>
+            <button onClick={() => exchangeEventItem('gold_to_scroll')} className="mhv-btn mhv-btn-emerald" style={{ padding: 10, fontSize: 12 }}>
+              Luyện Bảo Rương (120 💎)
+            </button>
+          </div>
+          <button onClick={() => exchangeEventItem('merit_to_god')} className="mhv-btn" style={{ width: '100%', padding: 11, fontSize: 13.5 }}>
+            Luyện Hồn Triệu Hồi Thần Tướng (1.500 Công Đức)
+          </button>
+        </div>
+      )}
+
+      {/* B. VẠN THẦN ĐIỆN (wanshenLayer.ccbi) */}
+      {tab === 'wanshen' && (() => {
+        const halls = [
+          { name: 'Thiên Đình Điện', boss: 'Ngọc Hoàng Đại Đế', code: 'friend008', lv: state.level + 4, gold: 80, merit: 260 },
+          { name: 'Linh Sơn Điện', boss: 'Như Lai Phật Tổ', code: 'friend010', lv: state.level + 6, gold: 110, merit: 340 },
+          { name: 'Đạo Tổ Điện', boss: 'Thái Thượng Lão Quân', code: 'friend011', lv: state.level + 7, gold: 130, merit: 400 },
+          { name: 'Hồng Hoang Điện', boss: 'Đông Hoàng Thái Nhất', code: 'friend223', lv: state.level + 9, gold: 180, merit: 520 },
+        ];
+        return (
+          <div className="mhv-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ textAlign: 'center', fontSize: 19 }}>VẠN THẦN ĐIỆN • THỬ THÁCH CHƯ THẦN</div>
+            {halls.map((h) => (
+              <div
+                key={h.name}
+                style={{
+                  padding: 9,
+                  borderRadius: 9,
+                  border: '1.5px solid #b45309',
+                  background: 'rgba(22,10,5,0.88)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 9,
+                }}
+              >
+                <img
+                  src={getHeroFullBody(h.code)}
+                  alt={h.boss}
+                  style={{ width: 58, height: 74, objectFit: 'contain', flexShrink: 0 }}
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 900, fontSize: 13.5, color: '#fde047' }}>{h.name}</div>
+                  <div style={{ fontSize: 11, color: '#fed7aa' }}>Chủ Điện: {h.boss} (Lv.{h.lv})</div>
+                  <div style={{ fontSize: 10.5, color: '#86efac' }}>Thưởng: +{h.gold} Vàng • +{h.merit} Công Đức</div>
+                </div>
+                <button
+                  onClick={() => {
+                    const hp = 5200 + h.lv * 620;
+                    startBattle({
+                      mode: 'boss',
+                      title: `Vạn Thần Điện • ${h.name}`,
+                      subtitle: `Khiêu chiến ${h.boss}`,
+                      bgIndex: 3,
+                      staminaCost: 0,
+                      rewards: { coin: 35000, exp: 1500, merit: h.merit, dollar: h.gold },
+                      enemies: [
+                        {
+                          uid: `ws_${h.code}`,
+                          side: 'enemy',
+                          slot: 0,
+                          name: h.boss,
+                          code: h.code,
+                          quality: 5,
+                          level: h.lv,
+                          maxHp: hp,
+                          hp,
+                          atk: 310 + h.lv * 34,
+                          def: 180 + h.lv * 20,
+                          mag: 340 + h.lv * 36,
+                          magicName: 'Vạn Thần Pháp Giới',
+                          magicScope: 1,
+                          magicElement: 3,
+                          magicPower: 52,
+                        },
+                      ],
+                    });
+                  }}
+                  className="mhv-btn mhv-btn-gold"
+                  style={{ padding: '6px 10px', fontSize: 11.5, flexShrink: 0 }}
+                >
+                  Khiêu Chiến
+                </button>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
+      {/* C. KỲ VẬN • GIẬT HỒNG BAO • GIFTCODE (QiyunPanel + Qianghongbao + CDKey) */}
+      {tab === 'qiyun' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+          <div className="mhv-panel" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ fontSize: 18 }}>KỲ VẬN TAM GIỚI • BỐC QUẺ</div>
+            <div style={{ fontSize: 12, color: '#fef3c7' }}>
+              {qiyunResult || 'Bốc quẻ Kỳ Vận hằng ngày nhận lộc Đại Cát (Vàng, Bạc, Công Đức)!'}
+            </div>
+            <button
+              onClick={() => {
+                const outcomes = [
+                  'Quẻ ĐẠI CÁT: Vạn sự hanh thông! (+200 Vàng • +20.000 Bạc)',
+                  'Quẻ THƯỢNG CÁT: Quý nhân phù trợ! (+150 Vàng • +300 Công Đức)',
+                  'Quẻ HỒNG VẬN: Tài lộc dồi dào! (+300 Vàng • +15 Thể Lực)',
+                ];
+                const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+                setQiyunResult(pick);
+                claimCheckin();
+                showToast(pick);
+              }}
+              className="mhv-btn mhv-btn-gold"
+              style={{ width: '100%', padding: 10, fontSize: 13 }}
+            >
+              Gieo Quẻ Kỳ Vận
+            </button>
+          </div>
+
+          <div className="mhv-panel" style={{ padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ fontSize: 18 }}>GIẬT HỒNG BAO TOÀN SERVER</div>
+            <button
+              disabled={hongbaoGrabbed}
+              onClick={() => {
+                setHongbaoGrabbed(true);
+                claimSpendMilestone(200);
+                showToast('Chúc mừng! Bạn giật được Hồng Bao Lì Xì Đại Cát!');
+              }}
+              className={`mhv-btn ${hongbaoGrabbed ? 'mhv-btn-dark' : 'mhv-btn-emerald'}`}
+              style={{ width: '100%', padding: 10, fontSize: 13 }}
+            >
+              {hongbaoGrabbed ? 'Đã Giật Hồng Bao Hôm Nay' : 'Giật Hồng Bao Ngay'}
+            </button>
+          </div>
+
+          <div className="mhv-panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="mhv-title" style={{ fontSize: 17, textAlign: 'center' }}>NHẬP GIFTCODE (CDKEY)</div>
+            <div style={{ fontSize: 11, color: '#fde68a', textAlign: 'center' }}>
+              Mã gợi ý: <b>MHV2026</b> • <b>DAITHANH</b> • <b>VIP999</b>
+            </div>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input
+                value={giftcode}
+                onChange={(e) => setGiftcode(e.target.value.toUpperCase())}
+                placeholder="Nhập mã Giftcode..."
+                style={{
+                  flex: 1,
+                  padding: '7px 10px',
+                  borderRadius: 7,
+                  border: '1.5px solid #b45309',
+                  background: '#1c0f08',
+                  color: '#fef08a',
+                  fontWeight: 800,
+                  fontSize: 12.5,
+                }}
+              />
+              <button
+                onClick={() => {
+                  const code = giftcode.trim().toUpperCase();
+                  if (!['MHV2026', 'DAITHANH', 'VIP999', 'TANTHU'].includes(code)) {
+                    showToast('Mã Giftcode không hợp lệ! Thử: MHV2026, DAITHANH, VIP999.');
+                    return;
+                  }
+                  if (usedCodes.includes(code)) {
+                    showToast(`Mã ${code} đã được sử dụng!`);
+                    return;
+                  }
+                  setUsedCodes((prev) => [...prev, code]);
+                  setGiftcode('');
+                  claimSevenDay(1);
+                  showToast(`Đổi thành công Giftcode ${code}! Quà đã gửi vào hành trang.`);
+                }}
+                className="mhv-btn mhv-btn-gold"
+                style={{ padding: '7px 14px', fontSize: 12.5 }}
+              >
+                Đổi Mã
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 1. QUÀ 7 NGÀY OPEN BETA */}
       {tab === 'sevenDay' && (
