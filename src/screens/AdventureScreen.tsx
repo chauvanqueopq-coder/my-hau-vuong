@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { HERO_MAP, getHeroAvatar, getHeroFullBody, rawUrl, spriteUrl } from '../data/gameDb';
 import { buildScaledEventSquad } from '../engine/combat';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 import type { BattleUnit } from '../types/game';
 
 type ActTab =
@@ -67,6 +68,7 @@ export const AdventureScreen: React.FC = () => {
     'Hạm đội đã sẵn sàng xuất kích tại Đông Hải Long Cung.',
   ]);
   const [bowlHistory, setBowlHistory] = useState<string[]>([]);
+  const [bowlFxId, setBowlFxId] = useState<number | null>(null);
   const [qiyunResult, setQiyunResult] = useState<string | null>(null);
   const [qiyunUsedToday, setQiyunUsedToday] = useState<boolean>(Boolean(savedEv.qiyunUsedToday));
   const [hongbaoGrabbed, setHongbaoGrabbed] = useState<boolean>(Boolean(savedEv.hongbaoGrabbed));
@@ -1862,6 +1864,9 @@ export const AdventureScreen: React.FC = () => {
                   `Tầng ${state.jubaopenLevel + 1}: Dâng ${nextBowlCost} Vàng → Sinh lời lớn!`,
                   ...prev.slice(0, 3),
                 ]);
+                const fid = Date.now();
+                setBowlFxId(fid);
+                setTimeout(() => setBowlFxId((cur) => (cur === fid ? null : cur)), 1600);
               }
               spinJubaopen();
             }}
@@ -1875,6 +1880,14 @@ export const AdventureScreen: React.FC = () => {
               {bowlHistory.map((h, i) => (
                 <div key={i}>{h}</div>
               ))}
+            </div>
+          )}
+          {bowlFxId && (
+            <div
+              key={bowlFxId}
+              style={{ position: 'absolute', inset: 0, zIndex: 50, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <SpriteFxPlayer fxKey="ui_jubaopen" width={340} height={340} fps={22} />
             </div>
           )}
         </div>

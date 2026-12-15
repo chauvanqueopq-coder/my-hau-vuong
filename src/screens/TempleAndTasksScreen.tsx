@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 import {
   COLLECTION_AWARDS,
   HERO_MAP,
@@ -390,17 +391,22 @@ export const TempleScreen: React.FC = () => {
                   Chọn nguyện vọng bên dưới để Hiển Linh hoặc Vuốt Trừ Yêu!
                 </div>
               </div>
-              {/* Original APK Kneeling Villager Sprite */}
-              <img
-                src={spriteUrl(`rw_shenmiao_0${(state.templeTasksDoneToday % 5) + 1}.png`)}
-                alt="Tín Đồ Cầu Nguyện"
-                style={{
-                  width: 92,
-                  height: 92,
-                  objectFit: 'contain',
-                  filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.55))',
-                }}
-              />
+              {/* Original APK Kneeling Villager Sprite + Rising Incense Smoke (ui_xianghuo) */}
+              <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <img
+                  src={spriteUrl(`rw_shenmiao_0${(state.templeTasksDoneToday % 5) + 1}.png`)}
+                  alt="Tín Đồ Cầu Nguyện"
+                  style={{
+                    width: 92,
+                    height: 92,
+                    objectFit: 'contain',
+                    filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.55))',
+                  }}
+                />
+                <div style={{ position: 'absolute', bottom: -6, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none', opacity: 0.85 }}>
+                  <SpriteFxPlayer fxKey="ui_xianghuo" width={120} height={120} fps={16} loop />
+                </div>
+              </div>
             </div>
           )}
         </div>

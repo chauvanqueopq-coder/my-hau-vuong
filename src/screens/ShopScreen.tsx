@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { HeroScrollCard } from '../components/HeroScrollCard';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 import { QUALITY_META, VIP_CONFIGS, getHeroFullBody, rawUrl, spriteUrl } from '../data/gameDb';
 import type { HeroDef } from '../types/game';
 
@@ -319,6 +320,9 @@ export const ShopScreen: React.FC = () => {
           >
 
             {/* Top Floating Wooden Name Banner (like "Hao Thiên Khuyển") */}
+            <div style={{ position: 'absolute', inset: 0, zIndex: 8, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <SpriteFxPlayer fxKey="ui_summon" width={360} height={420} fps={22} />
+            </div>
             <div style={{ position: 'relative', zIndex: 4, textAlign: 'center', width: '100%' }}>
               <div
                 style={{

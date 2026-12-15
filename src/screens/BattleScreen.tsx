@@ -803,11 +803,16 @@ export const BattleScreen: React.FC = () => {
               boxShadow: sim.win ? '0 0 36px rgba(250,204,21,0.45)' : '0 0 28px rgba(100,116,139,0.4)',
             }}
           >
-            <img
-              src={spriteUrl(sim.win ? 'vn_bg_zhandou_04.png' : 'vn_bg_zhandou_05.png')}
-              alt={sim.win ? 'Đại Thắng' : 'Thất Bại'}
-              style={{ width: 156, height: 'auto', margin: '0 auto 6px', display: 'block' }}
-            />
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+              <img
+                src={spriteUrl(sim.win ? 'vn_bg_zhandou_04.png' : 'vn_bg_zhandou_05.png')}
+                alt={sim.win ? 'Đại Thắng' : 'Thất Bại'}
+                style={{ width: 156, height: 'auto', display: 'block', position: 'relative', zIndex: 2 }}
+              />
+              <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 3, pointerEvents: 'none' }}>
+                <SpriteFxPlayer fxKey={sim.win ? 'ui_win' : 'ui_lose'} width={280} height={220} fps={22} />
+              </div>
+            </div>
 
             {/* 3-Star Rating Row */}
             <div style={{ display: 'flex', justifyContent: 'center', gap: 6, margin: '4px 0 6px' }}>

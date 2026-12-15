@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { HERO_MAP, STARTER_PROFILES, getHeroAvatar, getHeroFullBody, spriteUrl } from '../data/gameDb';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 import { ChatModal } from './GuildAndPowerScreen';
 
 export const HomeScreen: React.FC = () => {
@@ -103,6 +104,14 @@ export const HomeScreen: React.FC = () => {
         overflow: 'hidden',
       }}
     >
+      {/* Authentic Ambient Sky-Island Effects: Drifting Celestial Clouds & Flying Cranes (APK uiEffect) */}
+      <div style={{ position: 'absolute', top: 18, left: '50%', transform: 'translateX(-50%)', zIndex: 2, pointerEvents: 'none', opacity: 0.72 }}>
+        <SpriteFxPlayer fxKey="ui_xianhecloud" width={360} height={150} fps={10} loop />
+      </div>
+      <div style={{ position: 'absolute', top: 68, left: '50%', transform: 'translateX(-50%)', zIndex: 3, pointerEvents: 'none', opacity: 0.9 }}>
+        <SpriteFxPlayer fxKey="ui_birdae" width={360} height={220} fps={24} loop />
+      </div>
+
       {/* Top Floating Quick-Access Row (Original Circular Icons) */}
       <div
         style={{

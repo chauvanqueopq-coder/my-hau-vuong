@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGame } from '../context/GameContext';
 import { HeroScrollCard } from '../components/HeroScrollCard';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 import {
   BOOK_MAP,
   EQUIP_MAP,
@@ -46,6 +47,7 @@ export const FormationScreen: React.FC = () => {
   const [inspectingGearSlot, setInspectingGearSlot] = useState<GearSlot | null>(null);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [pickingTransferTarget, setPickingTransferTarget] = useState(false);
+  const [lvUpFxId, setLvUpFxId] = useState<number | null>(null);
 
   const heroUid = state.formation[selectedSlot];
   const owned = heroUid ? state.heroes.find((h) => h.uid === heroUid) : undefined;
@@ -953,7 +955,16 @@ export const FormationScreen: React.FC = () => {
 
               {/* Cultivation Row: Tăng Cấp / Hóa Thần / Kim Thân / Mật Pháp */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 5 }}>
-                <button onClick={() => levelUpHero(owned.uid)} className="mhv-btn mhv-btn-gold" style={{ padding: '6px 2px', fontSize: 10.5 }}>
+                <button
+                  onClick={() => {
+                    levelUpHero(owned.uid);
+                    const id = Date.now();
+                    setLvUpFxId(id);
+                    setTimeout(() => setLvUpFxId((cur) => (cur === id ? null : cur)), 950);
+                  }}
+                  className="mhv-btn mhv-btn-gold"
+                  style={{ padding: '6px 2px', fontSize: 10.5 }}
+                >
                   Tăng Cấp
                 </button>
                 <button onClick={() => evolveHero(owned.uid)} className="mhv-btn mhv-btn-emerald" style={{ padding: '6px 2px', fontSize: 10.5 }}>
@@ -1286,6 +1297,14 @@ export const FormationScreen: React.FC = () => {
       })()}
 
       {renderGearPicker()}
+      {lvUpFxId && (
+        <div
+          key={lvUpFxId}
+          style={{ position: 'absolute', inset: 0, zIndex: 90, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <SpriteFxPlayer fxKey="ui_lvr" width={320} height={320} fps={20} />
+        </div>
+      )}
     </div>
   );
 };

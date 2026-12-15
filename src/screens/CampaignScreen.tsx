@@ -10,11 +10,13 @@ import {
   spriteUrl,
 } from '../data/gameDb';
 import { buildEnemySquad } from '../engine/combat';
+import { SpriteFxPlayer } from '../components/SpriteFxPlayer';
 
 export const CampaignScreen: React.FC = () => {
   const { state, startBattle, finishBattle, showToast } = useGame();
   const storyScenes = useMemo(() => SCENES.filter((s) => s.type === 0), []);
   const [sceneId, setSceneId] = useState(storyScenes[0]?.id || 1);
+  const [raidFxId, setRaidFxId] = useState<number | null>(null);
 
   const stageList = useMemo(
     () => LEVELS.filter((lv) => lv.groupId === sceneId),
@@ -311,6 +313,9 @@ export const CampaignScreen: React.FC = () => {
                         3
                       );
                       showToast(`Càn Quét x${times} "${lv.name}" thành công!`);
+                      const rid = Date.now();
+                      setRaidFxId(rid);
+                      setTimeout(() => setRaidFxId((cur) => (cur === rid ? null : cur)), 2000);
                     }}
                     style={{
                       minWidth: 78,
@@ -333,6 +338,14 @@ export const CampaignScreen: React.FC = () => {
           );
         })}
       </div>
+      {raidFxId && (
+        <div
+          key={raidFxId}
+          style={{ position: 'absolute', inset: 0, zIndex: 80, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <SpriteFxPlayer fxKey="ui_raid" width={340} height={340} fps={28} />
+        </div>
+      )}
     </div>
   );
 };

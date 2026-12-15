@@ -100,6 +100,7 @@ interface SpriteFxPlayerProps {
   height?: number;
   fps?: number;
   flipX?: boolean;
+  loop?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -109,6 +110,7 @@ export const SpriteFxPlayer: React.FC<SpriteFxPlayerProps> = ({
   height = 320,
   fps = 22,
   flipX = false,
+  loop = false,
   style,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -131,12 +133,13 @@ export const SpriteFxPlayer: React.FC<SpriteFxPlayerProps> = ({
 
       const draw = (now: number) => {
         if (cancelled) return;
-        const idx = Math.floor((now - startTime) / frameDur);
+        const rawIdx = Math.floor((now - startTime) / frameDur);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        if (idx >= entry.frames.length) {
+        if (!loop && rawIdx >= entry.frames.length) {
           return;
         }
+        const idx = loop ? rawIdx % entry.frames.length : rawIdx;
 
         const f = entry.frames[idx];
         const scale = Math.min(canvas.width / Math.max(1, f.sw), canvas.height / Math.max(1, f.sh));
@@ -166,7 +169,7 @@ export const SpriteFxPlayer: React.FC<SpriteFxPlayerProps> = ({
       cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [fxKey, fps, flipX]);
+  }, [fxKey, fps, flipX, loop]);
 
   return (
     <canvas
