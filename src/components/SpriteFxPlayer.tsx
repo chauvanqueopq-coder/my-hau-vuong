@@ -30,7 +30,6 @@ function loadSheet(url: string, cb: (img: HTMLImageElement) => void) {
     return;
   }
   const img = cached || new Image();
-  img.crossOrigin = 'anonymous';
   SHEET_CACHE.set(url, img);
   const onLoad = () => cb(img);
   if (img.complete && img.naturalWidth > 0) {
@@ -127,6 +126,9 @@ export const SpriteFxPlayer: React.FC<SpriteFxPlayerProps> = ({
     let cancelled = false;
     const frameDur = 1000 / fps;
 
+    const playableFrames = entry.frames.filter((fr) => fr.w > 0 && fr.h > 0);
+    if (playableFrames.length === 0) return;
+
     loadSheet(entry.sheet, (img) => {
       if (cancelled) return;
       const startTime = performance.now();
@@ -136,28 +138,30 @@ export const SpriteFxPlayer: React.FC<SpriteFxPlayerProps> = ({
         const rawIdx = Math.floor((now - startTime) / frameDur);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        if (!loop && rawIdx >= entry.frames.length) {
+        if (!loop && rawIdx >= playableFrames.length) {
           return;
         }
-        const idx = loop ? rawIdx % entry.frames.length : rawIdx;
+        const idx = loop ? rawIdx % playableFrames.length : rawIdx;
 
-        const f = entry.frames[idx];
-        const scale = Math.min(canvas.width / Math.max(1, f.sw), canvas.height / Math.max(1, f.sh));
+        const f = playableFrames[idx];
+        if (f && f.w > 0 && f.h > 0) {
+          const scale = Math.min(canvas.width / Math.max(1, f.sw), canvas.height / Math.max(1, f.sh));
 
-        ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        if (flipX) ctx.scale(-1, 1);
-        ctx.scale(scale, scale);
-        ctx.translate(f.ox, -f.oy);
+          ctx.save();
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          if (flipX) ctx.scale(-1, 1);
+          ctx.scale(scale, scale);
+          ctx.translate(f.ox, -f.oy);
 
-        if (f.r) {
-          // Cocos2d TexturePacker rotated=true: stored 90deg clockwise as (f.h x f.w)
-          ctx.rotate(-Math.PI / 2);
-          ctx.drawImage(img, f.x, f.y, f.h, f.w, -f.h / 2, -f.w / 2, f.h, f.w);
-        } else {
-          ctx.drawImage(img, f.x, f.y, f.w, f.h, -f.w / 2, -f.h / 2, f.w, f.h);
+          if (f.r) {
+            // Cocos2d TexturePacker rotated=true: stored 90deg clockwise as (f.h x f.w)
+            ctx.rotate(-Math.PI / 2);
+            ctx.drawImage(img, f.x, f.y, f.h, f.w, -f.h / 2, -f.w / 2, f.h, f.w);
+          } else {
+            ctx.drawImage(img, f.x, f.y, f.w, f.h, -f.w / 2, -f.h / 2, f.w, f.h);
+          }
+          ctx.restore();
         }
-        ctx.restore();
 
         rafId = requestAnimationFrame(draw);
       };
