@@ -58,7 +58,7 @@ export const GuildScreen: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <img src={spriteUrl('ic_zhujiemian_04.png')} alt="" style={{ width: 26, height: 26 }} />
+          <img src={spriteUrl('vn_ic_040.png')} alt="" style={{ width: 28, height: 28, objectFit: 'contain' }} />
           <div>
             <div style={{ fontSize: 15, fontWeight: 800, color: '#ffe59c' }}>{g.name}</div>
             <div style={{ fontSize: 11, color: '#f3c987' }}>
