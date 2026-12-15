@@ -5,6 +5,7 @@ import {
   STARTER_PROFILES,
   getBattleBg,
   getHeroAvatar,
+  getHeroFullBody,
   spriteUrl,
 } from '../data/gameDb';
 import { audioEngine } from '../engine/audio';
@@ -43,6 +44,8 @@ export const BattleScreen: React.FC = () => {
   const [activeAttacker, setActiveAttacker] = useState<{
     uid: string;
     side: 'player' | 'enemy';
+    code: string;
+    name: string;
     skillName?: string;
     element?: number;
   } | null>(null);
@@ -67,9 +70,15 @@ export const BattleScreen: React.FC = () => {
       const ev: BattleEvent = sim.events[next];
       setStepIdx(next);
       setRoundNum(ev.round);
+      const casterUnit =
+        (ev.attackerSide === 'player' ? sim.initialPlayers : sim.initialEnemies).find(
+          (u) => u.uid === ev.attackerUid
+        );
       setActiveAttacker({
         uid: ev.attackerUid,
         side: ev.attackerSide,
+        code: casterUnit?.code || 'friend001',
+        name: casterUnit?.name || '',
         skillName: ev.isSkill ? ev.skillName : undefined,
         element: ev.skillElement || 1,
       });
@@ -298,74 +307,93 @@ export const BattleScreen: React.FC = () => {
           />
         </div>
 
-        {/* Inline Glowing Skill Callout on Attacker Row (Video 00:14-00:19) */}
-        {isAttacking && activeAttacker?.skillName && (
-          <div
-            key={`sk_${stepIdx}`}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: isLeft ? '10%' : undefined,
-              right: isLeft ? undefined : '10%',
-              transform: 'translateY(-50%)',
-              zIndex: 30,
-              pointerEvents: 'none',
-              padding: '2px 8px',
-              borderRadius: 6,
-              background: 'rgba(12, 22, 42, 0.86)',
-              border: '1.5px solid #38bdf8',
-              color: '#7dd3fc',
-              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
-              fontWeight: 900,
-              fontSize: 12.5,
-              textShadow: '0 0 8px #0ea5e9, 0 1px 2px #000',
-              whiteSpace: 'nowrap',
-              boxShadow: '0 0 14px rgba(56,189,248,0.7)',
-            }}
-          >
-            ✦ {activeAttacker.skillName}
-          </div>
-        )}
-
-        {/* Fiery Hit Burst + Bold Damage Number */}
+        {/* Crisp Elemental Impact Ring + 4-Point Star Flare + Bold Damage Number */}
         {dmg && (
           <div
             key={dmg.id}
             style={{
               position: 'absolute',
-              top: '42%',
+              top: '44%',
               left: '50%',
               zIndex: 35,
               pointerEvents: 'none',
-              animation: 'dmgFloat 0.72s ease-out forwards',
             }}
           >
+            {/* Expanding Shockwave Ring */}
             <div
               style={{
                 position: 'absolute',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                width: 74,
-                height: 58,
+                top: 0,
+                left: 0,
+                width: dmg.isCrit ? 62 : 46,
+                height: dmg.isCrit ? 62 : 46,
                 borderRadius: '50%',
-                background:
-                  'radial-gradient(circle, rgba(255,244,170,0.95) 0%, rgba(239,68,68,0.82) 45%, rgba(220,38,38,0) 76%)',
-                zIndex: -1,
+                border: dmg.isCrit ? '2.5px solid #fde047' : '2px solid rgba(254,240,138,0.9)',
+                boxShadow: dmg.isCrit
+                  ? '0 0 14px rgba(250,204,21,0.95), inset 0 0 10px rgba(239,68,68,0.8)'
+                  : '0 0 10px rgba(249,115,22,0.85)',
+                animation: 'impactRingPop 0.42s ease-out forwards',
               }}
             />
-            <span
+            {/* Crisp 4-Point Star Impact Core */}
+            <div
               style={{
-                fontWeight: 900,
-                fontSize: dmg.isCrit ? 26 : 22,
-                color: '#ff2e2e',
-                WebkitTextStroke: '1.3px #290404',
-                textShadow: '0 2px 5px rgba(0,0,0,0.95), 0 0 10px rgba(251,146,60,0.95)',
-                whiteSpace: 'nowrap',
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: dmg.isCrit ? 48 : 34,
+                height: dmg.isCrit ? 48 : 34,
+                background:
+                  'radial-gradient(circle, #ffffff 0%, rgba(254,240,138,0.95) 28%, rgba(249,115,22,0.55) 58%, transparent 78%)',
+                clipPath:
+                  'polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%)',
+                animation: 'impactStarFlash 0.36s ease-out forwards',
+              }}
+            />
+            {/* Floating Damage Number + CRIT Tag */}
+            <div
+              style={{
+                position: 'relative',
+                animation: 'dmgFloat 0.72s ease-out forwards',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
               }}
             >
-              -{dmg.damage}
-            </span>
+              {dmg.isCrit && (
+                <span
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 900,
+                    letterSpacing: 0.6,
+                    color: '#fef08a',
+                    background: 'linear-gradient(90deg, #991b1b, #dc2626)',
+                    border: '1px solid #fde047',
+                    borderRadius: 4,
+                    padding: '0 5px',
+                    marginBottom: -3,
+                    boxShadow: '0 1px 4px rgba(0,0,0,0.8)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  BẠO KÍCH
+                </span>
+              )}
+              <span
+                style={{
+                  fontWeight: 900,
+                  fontSize: dmg.isCrit ? 26 : 21,
+                  color: dmg.isCrit ? '#fde047' : '#ff3b30',
+                  WebkitTextStroke: dmg.isCrit ? '1.3px #7f1d1d' : '1.2px #290404',
+                  textShadow: dmg.isCrit
+                    ? '0 2px 6px rgba(0,0,0,0.95), 0 0 12px rgba(249,115,22,0.95)'
+                    : '0 2px 4px rgba(0,0,0,0.95)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                -{dmg.damage.toLocaleString()}
+              </span>
+            </div>
           </div>
         )}
       </div>
@@ -388,122 +416,191 @@ export const BattleScreen: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      {/* Subtle Battle Mist + Skill Crimson Splash Wash (Video 00:14-00:19) */}
+      {/* Subtle Battle Mist */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(180deg, rgba(232,226,216,0.48) 0%, rgba(210,198,186,0.34) 55%, rgba(45,32,26,0.58) 100%)',
+            'linear-gradient(180deg, rgba(232,226,216,0.46) 0%, rgba(210,198,186,0.32) 55%, rgba(45,32,26,0.58) 100%)',
           pointerEvents: 'none',
         }}
       />
-      {crimsonWash > 0 && !finished && (
-        <div
-          key={`wash_${crimsonWash}`}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 20,
-            pointerEvents: 'none',
-            background:
-              'radial-gradient(circle at 50% 45%, rgba(220,38,38,0.34) 0%, rgba(249,115,22,0.16) 46%, transparent 76%)',
-            animation: 'skillBanner 0.58s ease-out forwards',
-          }}
-        >
-          {/* Celestial Light Pillars + Blooming Lotus Halo (Screenshot 8 style, no SVG sticks) */}
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 24,
-              left: '20%',
-              width: 34,
-              background:
-                'linear-gradient(180deg, rgba(186,230,253,0.75) 0%, rgba(56,189,248,0.45) 60%, rgba(244,114,182,0.22) 100%)',
-              filter: 'blur(5px)',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 18,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 58,
-              background:
-                'linear-gradient(180deg, rgba(254,249,195,0.85) 0%, rgba(56,189,248,0.52) 55%, rgba(244,114,182,0.3) 100%)',
-              filter: 'blur(6px)',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 24,
-              right: '20%',
-              width: 34,
-              background:
-                'linear-gradient(180deg, rgba(186,230,253,0.75) 0%, rgba(56,189,248,0.45) 60%, rgba(244,114,182,0.22) 100%)',
-              filter: 'blur(5px)',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 34,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: 170,
-              height: 48,
-              borderRadius: '50%',
-              background:
-                'radial-gradient(ellipse at center, rgba(251,207,232,0.92) 0%, rgba(244,114,182,0.65) 45%, rgba(56,189,248,0.35) 75%, transparent 100%)',
-              boxShadow: '0 0 24px rgba(244,114,182,0.75)',
-            }}
-          />
-        </div>
-      )}
 
-      {/* Fiery Calligraphy Ultimate Skill Banner (Screenshot 11: "Như Lai Thần Chưởng" style) */}
-      {activeAttacker?.skillName && !finished && (
-        <div
-          key={`ult_${stepIdx}`}
-          style={{
-            position: 'absolute',
-            top: '44%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 38,
-            pointerEvents: 'none',
-            width: '92%',
-            textAlign: 'center',
-            padding: '7px 14px',
-            background:
-              'linear-gradient(90deg, transparent 0%, rgba(153,27,27,0.88) 18%, rgba(234,88,12,0.92) 50%, rgba(153,27,27,0.88) 82%, transparent 100%)',
-            borderTop: '1.5px solid rgba(254,240,138,0.85)',
-            borderBottom: '1.5px solid rgba(254,240,138,0.85)',
-            boxShadow: '0 0 26px rgba(249,115,22,0.85)',
-            animation: 'skillBanner 0.65s ease-out forwards',
-          }}
-        >
-          <span
+      {/* CINEMATIC ELEMENTAL SKILL VFX + HERO CUT-IN RIBBON (Crisp, No Blurry Bars, No Emojis, No SVG Sticks) */}
+      {activeAttacker?.skillName && !finished && (() => {
+        const el = activeAttacker.element ?? 1;
+        const theme =
+          el === 2
+            ? {
+                name: 'LÔI PHÁP',
+                ring: '#38bdf8',
+                glow: 'rgba(14,165,233,0.75)',
+                wash: 'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.34) 0%, rgba(12,74,110,0.22) 52%, transparent 80%)',
+                strip: 'linear-gradient(90deg, rgba(8,47,73,0.96) 0%, rgba(3,105,161,0.92) 55%, rgba(8,47,73,0.45) 100%)',
+                border: '#7dd3fc',
+                sealBg: '#0284c7',
+                text: '#e0f2fe',
+              }
+            : el === 3
+            ? {
+                name: 'PHẬT QUANG',
+                ring: '#facc15',
+                glow: 'rgba(192,132,252,0.78)',
+                wash: 'radial-gradient(circle at 50% 48%, rgba(250,204,21,0.32) 0%, rgba(126,34,206,0.24) 54%, transparent 80%)',
+                strip: 'linear-gradient(90deg, rgba(59,7,100,0.96) 0%, rgba(126,34,206,0.9) 55%, rgba(59,7,100,0.45) 100%)',
+                border: '#fde047',
+                sealBg: '#7e22ce',
+                text: '#fef08a',
+              }
+            : {
+                name: 'TUYỆT KỸ',
+                ring: '#f97316',
+                glow: 'rgba(234,88,12,0.8)',
+                wash: 'radial-gradient(circle at 50% 48%, rgba(251,146,60,0.34) 0%, rgba(153,27,27,0.24) 54%, transparent 80%)',
+                strip: 'linear-gradient(90deg, rgba(69,10,10,0.96) 0%, rgba(153,27,27,0.92) 55%, rgba(69,10,10,0.45) 100%)',
+                border: '#fde047',
+                sealBg: '#b91c1c',
+                text: '#fef08a',
+              };
+        const fromLeft = activeAttacker.side === 'player';
+
+        return (
+          <div
+            key={`fx_${crimsonWash}_${stepIdx}`}
             style={{
-              fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
-              fontWeight: 900,
-              fontSize: 22,
-              letterSpacing: 0.6,
-              color: '#fef08a',
-              WebkitTextStroke: '1px #7f1d1d',
-              textShadow: '0 0 12px #f97316, 0 2px 5px #000',
-              whiteSpace: 'nowrap',
+              position: 'absolute',
+              inset: 0,
+              zIndex: 32,
+              pointerEvents: 'none',
+              overflow: 'hidden',
+              animation: 'arenaMicroShake 0.34s ease-out',
             }}
           >
-            🔥 {activeAttacker.skillName} 🔥
-          </span>
-        </div>
-      )}
+            {/* Elemental Ambient Wash */}
+            <div style={{ position: 'absolute', inset: 0, background: theme.wash }} />
+
+            {/* Crisp Rotating Sacred Mandala / Dharma Halo Ring */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '48%',
+                left: '50%',
+                width: 220,
+                height: 220,
+                borderRadius: '50%',
+                border: `2px solid ${theme.border}`,
+                boxShadow: `0 0 26px ${theme.glow}, inset 0 0 22px ${theme.glow}`,
+                background: `repeating-conic-gradient(from 0deg, ${theme.glow} 0deg 10deg, transparent 10deg 30deg)`,
+                WebkitMaskImage: 'radial-gradient(circle, transparent 42%, black 46%, black 68%, transparent 74%)',
+                maskImage: 'radial-gradient(circle, transparent 42%, black 46%, black 68%, transparent 74%)',
+                animation: `skillMandalaSpin ${speed === 2 ? '0.42s' : '0.72s'} ease-out forwards`,
+              }}
+            />
+
+            {/* Crisp Expanding Shockwave Ring */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '48%',
+                left: '50%',
+                width: 170,
+                height: 170,
+                borderRadius: '50%',
+                border: `2.5px solid ${theme.ring}`,
+                boxShadow: `0 0 20px ${theme.glow}`,
+                animation: `skillShockwave ${speed === 2 ? '0.38s' : '0.62s'} ease-out forwards`,
+              }}
+            />
+
+            {/* Cinematic Hero Cut-In Ribbon with Full-Body Transparent Cutout */}
+            <div
+              style={{
+                position: 'absolute',
+                top: '44%',
+                left: 0,
+                right: 0,
+                height: 76,
+                display: 'flex',
+                flexDirection: fromLeft ? 'row' : 'row-reverse',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: fromLeft ? '0 18px 0 8px' : '0 8px 0 18px',
+                background: theme.strip,
+                borderTop: `2px solid ${theme.border}`,
+                borderBottom: `2px solid ${theme.border}`,
+                boxShadow: `0 8px 28px rgba(0,0,0,0.75), 0 0 22px ${theme.glow}`,
+                animation: `${fromLeft ? 'skillCutInLeft' : 'skillCutInRight'} ${speed === 2 ? '0.42s' : '0.76s'} cubic-bezier(0.22, 1, 0.36, 1) forwards`,
+              }}
+            >
+              {/* Full-Body Casting Hero Cutout Bursting Out of the Ribbon */}
+              <img
+                src={getHeroFullBody(activeAttacker.code)}
+                alt={activeAttacker.name}
+                style={{
+                  width: 112,
+                  height: 142,
+                  objectFit: 'contain',
+                  objectPosition: 'center top',
+                  transform: fromLeft ? 'translateY(-6px)' : 'scaleX(-1) translateY(-6px)',
+                  filter: `drop-shadow(0 0 12px ${theme.glow}) drop-shadow(0 6px 10px rgba(0,0,0,0.85))`,
+                  flexShrink: 0,
+                }}
+              />
+
+              {/* Gold-Embossed Calligraphy Skill Name + Cinnabar Seal */}
+              <div
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: fromLeft ? 'flex-start' : 'flex-end',
+                  padding: '0 8px',
+                  minWidth: 0,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span
+                    style={{
+                      background: theme.sealBg,
+                      border: `1px solid ${theme.border}`,
+                      color: '#fffbeb',
+                      fontSize: 9.5,
+                      fontWeight: 900,
+                      letterSpacing: 0.8,
+                      padding: '1px 6px',
+                      borderRadius: 3,
+                    }}
+                  >
+                    {theme.name}
+                  </span>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: '#fde68a', textShadow: '0 1px 3px #000' }}>
+                    {activeAttacker.name}
+                  </span>
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'Playfair Display, Be Vietnam Pro, serif',
+                    fontWeight: 900,
+                    fontSize: 22,
+                    letterSpacing: 0.5,
+                    color: theme.text,
+                    WebkitTextStroke: '0.8px #1c0b05',
+                    textShadow: `0 0 14px ${theme.glow}, 0 3px 6px rgba(0,0,0,0.95)`,
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                    marginTop: 2,
+                  }}
+                >
+                  {activeAttacker.skillName}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Floating Circular 1X / 2X Speed Button at Top-Right */}
       <button
